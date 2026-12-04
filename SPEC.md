@@ -1,0 +1,181 @@
+# SPEC — FinAll Derja assistant (frozen)
+
+Frozen architecture and contracts. Change only with the user's explicit approval, and log every
+change in DECISIONS.md.
+
+Change log:
+- 2026-12-05: added `TUNISIAN_LEXICON_PATH` to the .env variables (approved by user, Phase 0).
+
+## Objective
+
+A chatbot for financial inclusion in Tunisia, inside a catalogue platform of micro-insurance and
+microfinance offers (Lloyd is one provider among several). It speaks Derja in Arabic script,
+Arabizi, and French. It does three things:
+
+1. Explains a notion (account, wallet, microcredit, rate, premium, guarantor, savings) and its
+   procedures.
+2. Orients a stated need toward a product type (payment, savings, credit, insurance).
+3. Recommends one or two catalogue offers, each with its source displayed.
+
+It never subscribes anyone to anything, never decides final eligibility, and never states a figure
+that is not in the data it was given.
+
+## Core principle: code decides, the model only writes
+
+There is no model-driven tool calling. A fixed pipeline of about 150 lines of Python fetches the
+facts; the model only phrases them. This is what lets three very different models give the same
+answer, and lets a template answer with no model at all.
+
+## Stack
+
+FastAPI + Pydantic backend, two JSON knowledge files, a React single-page chat, and three
+interchangeable model providers behind one interface.
+
+## Folder structure
+
+    assistant/
+      api.py                 FastAPI routes
+      pipeline.py            one conversation turn
+      policy.py              which provider chain to use
+      settings.py            pydantic-settings, reads .env
+      runtime.py             bounded worker pool (copied from Dalila)
+      providers/
+        base.py              generate(system, facts, history) -> dict
+        claude.py            native Anthropic SDK
+        openai_compat.py     Groq and Ollama (same protocol, different base URL)
+        template.py          reply with no model
+      knowledge/
+        offres.json
+        notions.json
+        store.py             load, filter, keyword search
+        discovery.py         missing-slot questions
+      guard/
+        sensitivity.py       health, income, identity -> route to local model
+        pii.py               scrubber before any cloud call
+        validate.py          check IDs and numbers against the facts pack
+      lang/                  copied from Dalila, logic untouched
+      prompts/system.md
+      tests/golden.jsonl, test_contract.py
+    data/                    lexicons
+    reference/               Dalila modules to adapt by hand
+    frontend/                React, added last
+
+## Data shapes
+
+An offer:
+
+    {
+      "id": "OFF-012",
+      "institution": "...",
+      "type": "micro_assurance_sante",
+      "public_cible": ["artisan"],
+      "conditions": {"age_min": 18, "age_max": 60},
+      "montant_max_dt": 0,
+      "prime_dt_mois": 0,
+      "garanties": [], "exclusions": [], "pieces": [],
+      "source": {"titre": "...", "date": "2026-11", "url": "..."},
+      "resume_derja_ar": "...", "resume_arabizi": "...", "resume_fr": "..."
+    }
+
+A notion has the same core (id, type: "notion", mots_cles, source, the three summaries) without the
+numeric fields. Every notion must cite an official or institutional document.
+
+The three pre-written summaries are what the template reply and the weak local model lean on, so
+they carry the quality of the whole system.
+
+## API contract
+
+- POST /assistant/chat — in: message, session_id, lang (default auto), contexte (the fiche open on
+  screen), secure (bool). Out: reply_text, offer_ids, notion_ids, choices, lang, provider.
+- GET /catalogue, GET /health
+- The UI draws offer cards and source chips from the returned IDs, never from the model's text, so
+  a source cannot be invented.
+
+## One turn
+
+1. Detect language and script, normalise the Derja.
+2. Classify the intent in code: notion, besoin, or hors_sujet.
+3. Update the session need (type, amount, profile, region).
+4. If a required slot is missing, ask the templated question and stop.
+5. Build the facts pack: 3 to 8 filtered offers, or 1 to 2 notions.
+6. Pick the provider chain.
+7. Call the first provider; on error or failed validation, fall to the next.
+8. Return, and log provider, tokens, and any question with no matching fiche.
+
+Pseudo-code:
+
+    def handle_turn(req, session):
+        lang = detect_language(req.message, session)
+        intent = classify(req.message, session)
+        if intent == "hors_sujet":
+            return template.refus(lang)
+        session.need.update(extract_slots(req.message))
+        if intent == "besoin" and (q := discovery.missing(session.need)):
+            return template.question(q, lang)
+        facts = store.build_facts(intent, session.need, req.contexte)
+        if facts.empty:
+            log_unanswered(req.message)
+            return template.sans_source(lang)
+        for provider in policy.chain(req, facts):
+            try:
+                out = provider.generate(SYSTEM, facts, session.history)
+                if validate(out, facts):
+                    return reply(out, provider.name)
+            except ProviderError:
+                policy.report_failure(provider)
+        return template.from_facts(facts, lang)
+
+## Router
+
+    def chain(req, facts):
+        if settings.secure_mode or req.secure or is_sensitive(req.message):
+            return [local]
+        if settings.llm_mode == "test":
+            return [groq, local]
+        if breaker.open("claude") or budget.exceeded():
+            return [local]
+        return [claude, local]
+
+The template is always the last resort, outside the chain. In test mode the Claude key is not
+loaded at all, so a test can never spend paid tokens. A request goes local when the message
+contains a name, phone, CIN, account number, health detail, or raw transaction question.
+
+## Model output and validator
+
+The model returns only this JSON: reply_text, offer_ids, notion_ids. Parse it with a Pydantic
+model and retry once on invalid JSON. The validator then checks: every ID is in the facts pack,
+every number in the text appears in the fiches sent, the script matches the user's, and there is no
+commitment wording (garanti, مضمون, accepté).
+
+## .env variables
+
+    LLM_MODE=test            # test | prod
+    SECURE_MODE=off
+    FORCE_PROVIDER=          # empty, groq, local, claude, template
+    GROQ_API_KEY=            GROQ_MODEL=
+    ANTHROPIC_API_KEY=       CLAUDE_MODEL=claude-haiku-5-5
+    OLLAMA_BASE_URL=http://127.0.0.1:11434/v1   OLLAMA_MODEL=
+    DAILY_TOKEN_BUDGET=
+    DERJA_LEXICON_PATH=data/derja_lexicon.json
+    TUNISIAN_LEXICON_PATH=data/tunisian_lexicon.json
+
+The values shown are the intended defaults. `.env.example` ships with every value empty; the
+user fills `.env` (never read, printed or committed by an agent). `settings.py` (Phase 1+) should
+apply the defaults above when a value is empty.
+
+## Roadmap
+
+- Phase 0 — scaffolding, copied modules, the four markdown files
+- Phase 1 — make assistant/lang/ import and run under the new paths, with a language-detection test
+- Phase 2 — Pydantic models Offre and Notion, knowledge/store.py, 3 fictitious samples of each
+- Phase 3 — discovery, template provider, pipeline with an empty provider loop, api.py.
+  The demo must work end to end with no model at all. This is the safety net; it cannot be cut.
+- Phase 4 — providers/base.py and openai_compat.py on Groq, prompts/system.md, guard/validate.py
+- Phase 5 — Ollama through the same adapter, guard/pii.py and sensitivity.py, policy.py.
+  Must survive the network being switched off. Cannot be cut.
+- Phase 6 — tests/golden.jsonl, 20 questions across the three scripts, run on every provider
+- Phase 7 — providers/claude.py, native SDK, one paid smoke run
+- Phase 8 — React chat UI
+
+If time runs short we cut from the bottom. Phases 3 and 5 are not negotiable, because they are
+what we demonstrate when the network or the tokens fail.
