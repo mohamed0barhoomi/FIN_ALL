@@ -2,7 +2,7 @@ import pytest
 
 from assistant import pipeline
 from assistant.metrics import METRICS
-from assistant.providers import keypool
+from assistant.providers import keypool, status
 from assistant.settings import settings
 
 
@@ -21,11 +21,21 @@ def _isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "groq_demo_key_index", "")
     monkeypatch.setattr(settings, "groq_wait_max_s", 0.0)
     monkeypatch.setattr(keypool, "_make_client", _no_network_client)
+    # No local model, no Claude, test mode, and no /health probe leaves the machine.
+    monkeypatch.setattr(settings, "ollama_model", "")
+    monkeypatch.setattr(settings, "anthropic_api_key", "")
+    monkeypatch.setattr(settings, "llm_mode", "test")
+    monkeypatch.setattr(settings, "secure_mode", False)
+    monkeypatch.setattr(status, "http_probe", _no_network_probe)
     keypool.reset_pool()
     pipeline.SESSIONS.clear()
     yield
     pipeline.SESSIONS.clear()
     keypool.reset_pool()
+
+
+def _no_network_probe(url):
+    raise AssertionError(f"a test tried to probe the network: {url}")
 
 
 def _no_network_client(api_key, base_url):

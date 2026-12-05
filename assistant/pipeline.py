@@ -29,6 +29,9 @@ from assistant.knowledge.store import (Categorie, Need, blocking_criteria, build
                                        load_offres, search_notions)
 from assistant.lang.language import detect_language_and_script
 from assistant.providers import template
+from assistant import runtime
+from assistant.providers.claude import claude_provider
+from assistant.providers.ollama import ollama_provider
 from assistant.providers.openai_compat import groq_provider
 from assistant.providers.template import Reply, Style
 from assistant.settings import settings
@@ -56,7 +59,7 @@ class ChatRequest(BaseModel):
     session_id: Optional[str] = Field(default=None, max_length=100)
     lang: Literal["auto", "fr", "en", "ar", "tn"] = "auto"
     contexte: Optional[str] = Field(default=None, max_length=50)  # id of the fiche open on screen
-    secure: bool = False  # accepted now, wired in Phase 5 (forces the local model); ignored until then
+    secure: bool = False  # true -> the local model only (Ollama), then the template: nothing leaves the machine
     stt: Optional[SttMeta] = None  # present only when the message came from the microphone
 
 
@@ -201,21 +204,30 @@ def log_unanswered(message: str, session_id: str, kind: str, lang: str) -> None:
 
 # ------------------------------------------------------------------ the turn
 
-def chain(secure: bool = False) -> list:
-    """Providers to try, in order, before the template (always the last resort, outside the chain).
+_FORCED = {"template": (), "groq": ("groq",), "local": ("ollama",), "claude": ("claude",)}
 
-    Secure mode (SECURE_MODE=on or the request's `secure`) -> no cloud provider at all: nothing typed leaves the
-    machine. Until Phase 5 brings the local model, that means the template.
 
-    FORCE_PROVIDER=template -> none: exactly the no-model demo. Empty or groq -> Groq when key and model are
-    set. local / claude arrive in Phases 5 and 7 (Phase 5's policy.py replaces this function).
+def chain_names(secure: bool = False) -> tuple[str, ...]:
+    """The layers a turn tries, in order, before the template (SPEC "Router"). First rule that applies wins:
+
+        secure mode on, or request secure=true -> ollama          (never Groq or Claude, even with keys)
+        FORCE_PROVIDER set                     -> that one        (template = none: the no-model demo)
+        LLM_MODE=test                          -> groq, ollama
+        LLM_MODE=prod                          -> claude, groq, ollama
     """
-    if settings.force_provider == "template" or settings.secure_mode or secure:
-        return []
-    if settings.force_provider in ("", "groq"):
-        groq = groq_provider()
-        return [groq] if groq else []
-    return []
+    if settings.secure_mode or secure:
+        return ("ollama",)
+    if settings.force_provider:
+        return _FORCED[settings.force_provider]
+    return ("claude", "groq", "ollama") if settings.llm_mode == "prod" else ("groq", "ollama")
+
+
+def chain(secure: bool = False) -> list:
+    """The configured providers of chain_names(), in order. A layer that is not configured (no model, no key, Claude
+    outside prod) is skipped; only the layers named are ever constructed. The template is always the last resort,
+    outside the chain."""
+    factories = {"claude": claude_provider, "groq": groq_provider, "ollama": ollama_provider}
+    return [p for p in (factories[n]() for n in chain_names(secure)) if p is not None]
 
 
 def handle_turn(req: ChatRequest) -> ChatResponse:
@@ -336,14 +348,25 @@ def _next_question(session: Session, ex, style: Style, show: bool) -> Optional[s
 
 
 def _generate(pack, style: Style, categorie: Optional[Categorie] = None, secure: bool = False) -> tuple[Reply, str]:
-    """(reply, provider name). The first provider whose reply passes the validator wins; else the template.
-    MODEL_TIMEOUT_SECONDS is the budget of the whole chain (key rotation and waits included), not per provider."""
+    """(reply, provider name). The first provider whose reply passes the validator wins; any error or rejection
+    moves to the next layer; the template answers last.
+
+    Budgets: the cloud layers (Claude, Groq) share MODEL_TIMEOUT_SECONDS (key rotation and waits included). The
+    local layer (Ollama) has LOCAL_MODEL_TIMEOUT_SECONDS, which is also the deadline of the whole turn when it is
+    in the chain: after a cloud failure it gets whatever remains. A deadline set on the request thread
+    (runtime.remaining_request_seconds) caps both. When time runs out, the template still answers."""
     if style in settings.model_style_set:
-        deadline = time.monotonic() + settings.model_timeout_seconds
-        for p in chain(secure):
+        providers = chain(secure)
+        start = time.monotonic()
+        has_local = any(getattr(p, "local", False) for p in providers)
+        turn = settings.local_model_timeout_seconds if has_local else settings.model_timeout_seconds
+        turn_deadline = start + runtime.remaining_request_seconds(turn)
+        cloud_deadline = min(turn_deadline, start + settings.model_timeout_seconds)
+        for p in providers:
+            deadline = turn_deadline if getattr(p, "local", False) else cloud_deadline
             remaining = deadline - time.monotonic()
             if remaining <= 0:
-                break
+                continue  # an exhausted cloud budget must not skip the local layer behind it
             try:
                 out = generation.generate(p, pack, style, timeout=remaining, categorie=categorie)
             except Exception:

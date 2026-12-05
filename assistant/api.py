@@ -21,7 +21,7 @@ from assistant import pipeline, voice
 from assistant.knowledge.store import fiches_report
 from assistant.metrics import METRICS
 from assistant.pipeline import ChatRequest, ChatResponse
-from assistant.providers import keypool, template
+from assistant.providers import keypool, status, template
 from assistant.settings import settings
 
 log = logging.getLogger("finall.api")
@@ -136,9 +136,12 @@ def health() -> dict:
         "secure_mode": settings.secure_mode,
         "show_fictitious": settings.show_fictitious,
         "force_provider": settings.force_provider,
-        "providers": [p.name for p in pipeline.chain()] + [template.NAME],
+        "providers": [p.name for p in pipeline.chain()] + [template.NAME],  # what a turn tries now, in order
+        "chain_rule": list(pipeline.chain_names()) + [template.NAME],  # what the mode asks for, configured or not
+        "layers": status.layers(),  # per layer: configured, reachable now, live; groq: key count and per-key state
         "model_styles": sorted(settings.model_style_set),
         "model_timeout_seconds": settings.model_timeout_seconds,
+        "local_model_timeout_seconds": settings.local_model_timeout_seconds,
         "stt_provider": settings.stt_provider,
         "stt_path": voice.stt_path(),  # what a non-secure recording uses first: the consent text names it
         "groq_keys": keypool.health(),  # count, and per 1-based index: available / minute_limited / day_exhausted

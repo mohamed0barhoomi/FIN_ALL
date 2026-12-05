@@ -60,7 +60,7 @@ def test_empty_infra_values_fall_back_to_defaults(monkeypatch):
     for key in ("OLLAMA_BASE_URL", "CLAUDE_MODEL", "DAILY_TOKEN_BUDGET"):
         monkeypatch.setenv(key, "")
     s = Settings(_env_file=None)
-    assert s.ollama_base_url == "http://127.0.0.1:11434/v1"
+    assert s.ollama_base_url == "http://127.0.0.1:11434"  # the native API root, no /v1
     assert s.claude_model == "claude-haiku-5-5"
     assert s.daily_token_budget == 200000
 

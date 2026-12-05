@@ -16,7 +16,7 @@ from openai import OpenAI
 from assistant import generation, pipeline, voice
 from assistant.api import app
 from assistant.metrics import METRICS
-from assistant.providers import keypool
+from assistant.providers import keypool, status
 from assistant.providers.base import ProviderError
 from assistant.providers.keypool import KeyPool, KeysUnavailable, nature_limite
 from assistant.providers.openai_compat import GroqPoolProvider, groq_provider
@@ -275,6 +275,7 @@ def shared(monkeypatch):
     monkeypatch.setattr(settings, "groq_api_keys", ",".join(KEYS[:3]))
     monkeypatch.setattr(settings, "groq_model", "m")
     monkeypatch.setattr(settings, "stt_provider", "groq_whisper")
+    monkeypatch.setattr(status, "http_probe", lambda url: (True, None))  # /health probes Groq: answered offline
     monkeypatch.setattr(settings, "secure_mode", False)
     monkeypatch.setattr(keypool, "_make_client", groq.factory)
     keypool.reset_pool()

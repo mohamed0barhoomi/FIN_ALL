@@ -1,4 +1,4 @@
-"""Groq (and, in Phase 5, Ollama): the same OpenAI-compatible protocol behind a different base URL.
+"""Groq: the OpenAI-compatible protocol (Ollama uses its native API instead: providers/ollama.py).
 
 Written against the installed SDK (openai 3.63.0, checked with inspect): OpenAI(api_key, base_url, max_retries)
 and chat.completions.create(model, messages, response_format, temperature, max_completion_tokens, timeout).
@@ -21,6 +21,12 @@ from assistant.settings import settings
 MAX_COMPLETION_TOKENS = 400
 
 
+def reasoning_kwargs(model: str) -> dict:
+    """gpt-oss models reason: keep it short (GROQ_REASONING_EFFORT). Sent ONLY to a gpt-oss id: other models refuse
+    it (Ollama answers 400 "does not support thinking")."""
+    return {"reasoning_effort": settings.groq_reasoning_effort} if "gpt-oss" in (model or "").lower() else {}
+
+
 class OpenAICompatProvider:
     def __init__(self, name: str, base_url: str, api_key: str, model: str) -> None:
         self.name = name
@@ -36,6 +42,7 @@ class OpenAICompatProvider:
                 temperature=0.2,
                 max_completion_tokens=MAX_COMPLETION_TOKENS,
                 timeout=timeout,
+                **reasoning_kwargs(self.model),
             )
         except openai.RateLimitError as e:  # 429: a normal fallback, not an error
             raise ProviderError("rate_limit", str(e)[:200]) from e
@@ -69,7 +76,8 @@ class GroqPoolProvider:
         def op(client, remaining):
             return client.chat.completions.with_raw_response.create(
                 model=self.model, messages=messages, response_format={"type": "json_object"},
-                temperature=0.2, max_completion_tokens=MAX_COMPLETION_TOKENS, timeout=remaining)
+                temperature=0.2, max_completion_tokens=MAX_COMPLETION_TOKENS, timeout=remaining,
+                **reasoning_kwargs(self.model))
 
         try:
             r, key = self.pool.run(op, timeout=timeout, estimate=estimate, label="groq")
@@ -92,3 +100,4 @@ def groq_provider() -> Optional[GroqPoolProvider]:
         return None
     pool = get_pool()
     return _groq(pool, settings.groq_model) if pool else None
+

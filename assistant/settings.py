@@ -29,14 +29,23 @@ class Settings(BaseSettings):
     groq_api_key: str = Field(default="", repr=False)  # single-key fallback
     groq_demo_key_index: str = ""  # 1-based index of the key reserved for the pitch; empty / out of range = none
     groq_wait_max_s: float = 20.0  # every key busy: wait this long at most for one to free up, then fall back
-    groq_model: str = ""
+    groq_model: str = ""  # openai/gpt-oss-20b (llama-3.3-70b-versatile / llama-3.1-8b-instant: shut down Aug 2026)
+    # gpt-oss are reasoning models: reasoning_effort is sent only when the model id contains "gpt-oss".
+    groq_reasoning_effort: Literal["low", "medium", "high"] = "low"
     groq_base_url: str = "https://api.groq.com/openai/v1"
     anthropic_api_key: str = Field(default="", repr=False)
     claude_model: str = "claude-haiku-5-5"
-    ollama_base_url: str = "http://127.0.0.1:11434/v1"
-    ollama_model: str = ""
+    ollama_base_url: str = "http://127.0.0.1:11434"  # the NATIVE API root, no /v1 (providers/ollama.py)
+    ollama_model: str = ""  # qwen3:8b (a qwen3:4b tag is the Thinking build: it cannot be stopped from reasoning)
+    # Bounded local inference (Dalila's RTX 3050 profile): context, reply length, how long the model stays loaded.
+    ollama_num_ctx: int = 2048
+    ollama_num_predict: int = 192
+    ollama_keep_alive: str = "30m"
     daily_token_budget: int = 200000
-    model_timeout_seconds: float = 8.0  # whole model step of one turn (retry included); then the template answers
+    model_timeout_seconds: float = 8.0  # CLOUD providers (Claude, Groq): their whole step of one turn, retry included
+    # The LOCAL model (Ollama): on CPU / a small GPU it needs tens of seconds, so it gets its own budget; it is also
+    # the deadline of the whole turn when Ollama is in the chain (a cloud failure first leaves it what remains).
+    local_model_timeout_seconds: float = 45.0
     # Reply styles the model may write. A style left out always gets the template (e.g. drop arabizi if the
     # measurement in STATE.md shows the model cannot write it and the validator rejects it).
     model_styles: str = "fr,en,ar,arabizi"
@@ -76,7 +85,8 @@ class Settings(BaseSettings):
     @field_validator(
         "llm_mode", "secure_mode", "force_provider",
         "ollama_base_url", "claude_model", "daily_token_budget",
-        "groq_base_url", "model_timeout_seconds", "model_styles", "usage_log_path",
+        "groq_base_url", "model_timeout_seconds", "local_model_timeout_seconds", "groq_reasoning_effort",
+        "ollama_num_ctx", "ollama_num_predict", "ollama_keep_alive", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
         "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",
         "stt_provider", "groq_stt_model", "stt_timeout_seconds", "groq_wait_max_s", "groq_stt_prompt",

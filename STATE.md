@@ -7,7 +7,20 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
-**Substring rule anchored to the token end — DONE, 452 passed. CODE FROZEN (user).**
+**Providers wired: Ollama (native API), Claude (prod), chain per mode, /health layers — DONE, 497 passed. CODE FROZEN AGAIN (user).** Rollback before it: 6f94cdd.
+
+Measured on this laptop (RTX 3050 6 GB, i7-13650HX, 32 GB), one real turn through pipeline.handle_turn, native /api/chat, think=false, /no_think, format json:
+- qwen3:8b: cold 10.0 s (model load), warm 3.1 s (fr), 3.1 s (en), 4.1 s (arabizi), 4.6 s (Derja, Arabic script); 60-90 tokens; 5 / 5 accepted by the validator. Placement 25% CPU / 75% GPU (5.7 GB does not fit in 6 GB VRAM).
+- qwen3:4b (this tag is the Thinking-2507 build): through /v1 it failed 8 / 8 (invalid_json, 242-334 tokens of reasoning). Not to be used.
+- LOCAL_MODEL_TIMEOUT_SECONDS=45 leaves about 4x margin over the cold turn on this machine.
+- Derja-in-Arabic-script quality of qwen3:8b is weak (mixed Latin "كREDIT" passed the 70% Arabic check). Not tonight.
+
+Before going on stage:
+- `.env` must say: OLLAMA_BASE_URL=http://127.0.0.1:11434 (no /v1; a stale /v1 is stripped anyway), OLLAMA_MODEL=qwen3:8b, GROQ_MODEL=openai/gpt-oss-20b. The agent did not edit .env (never read; it was open in the editor).
+- The Ollama app on :11434 cannot see the models. `C:\Users\medra\.ollama` is a junction to `D:\AI_Data\Ollama_Models`; the files are intact (qwen3:8b, qwen3:4b, 7.2 GB), but the server logs "bad manifest ... cannot find the path specified" since 2026-12-04 21:49 and `ollama list` is empty. A second server started with OLLAMA_MODELS=`D:\AI_Data\Ollama_Models\models` sees both models (that is how the measurement was made, on :11435, now stopped). Fix: set the user variable OLLAMA_MODELS to that path and restart the Ollama app. /health `layers.ollama.model_pulled` tells the truth either way.
+- Groq models llama-3.3-70b-versatile and llama-3.1-8b-instant were SHUT DOWN in August 2026: never use them as a fallback. GROQ_MODEL=openai/gpt-oss-20b (reasoning model: GROQ_REASONING_EFFORT=low, sent only to gpt-oss ids).
+
+**Substring rule anchored to the token end — DONE, 452 passed.**
 
 **Part B approvals applied — DONE, 445 passed** (rollback before it: 5519e0d). SPEC.md updated (approved text + avantage template-only invariant + single-button guard); 13 choices approved; avantage list cut to 4 in FICHE_TEMPLATE.md; single-button guard ("n7eb assurance voiture" -> honest no-match); keyword glued inside a longer token matches (نفكريدي -> كريدي).
 

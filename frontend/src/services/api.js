@@ -46,7 +46,8 @@ export function sendChat({ message, sessionId, lang, contexte, secure, stt }) {
   return http('/assistant/chat', {
     method: 'POST',
     body: { message: message.slice(0, MAX_MESSAGE), session_id: sessionId || null, lang: lang || 'auto', contexte: contexte || null, secure: !!secure, stt: stt || null },
-    timeoutMs: 20000,
+    // Above the backend's LOCAL_MODEL_TIMEOUT_SECONDS (45): a local-model turn must not be cut by the browser.
+    timeoutMs: 60000,
   });
 }
 

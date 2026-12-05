@@ -21,6 +21,10 @@ Change log:
 - 2026-12-05: Phase 4 (requested by user): MODEL_TIMEOUT_SECONDS, MODEL_STYLES, GROQ_BASE_URL,
   USAGE_LOG_PATH; /health gains force_provider, model_styles, model_timeout_seconds and `model`
   counters. Roadmap reordered by user: frontend + voice next; golden tests cut.
+- 2026-12-05: providers wired (requested by user): Ollama via its native API (think=false, /no_think,
+  think stripping, raw generate for thinking-only builds), Claude via the Anthropic SDK (prod only),
+  explicit chain per mode, LOCAL_MODEL_TIMEOUT_SECONDS, GROQ_REASONING_EFFORT, OLLAMA_NUM_CTX /
+  OLLAMA_NUM_PREDICT / OLLAMA_KEEP_ALIVE; OLLAMA_BASE_URL loses its /v1; /health gains `layers`.
 
 ## Objective
 
@@ -126,18 +130,23 @@ they carry the quality of the whole system.
 
 - POST /assistant/chat — in: message (≤ 2000 chars), session_id (optional: the server creates one
   and returns it), lang (auto | fr | en | ar | tn, default auto), contexte (id of the fiche open on
-  screen), secure (bool; accepted from Phase 3, wired in Phase 5, ignored until then),
+  screen), secure (bool; true -> the local model only, then the template: nothing leaves the machine),
   stt (optional, voice messages only: {path: groq_whisper | faster_whisper | browser, lang_sent,
   raw (transcript before any correction), ms}; never logged, never used to answer).
   Out: session_id, reply_text, offer_ids, notion_ids, choices (button labels; the UI sends the
   label back as the next message), fictif_ids (shown fiches that are fictitious: the UI badges
-  them), lang, script (arabic | arabizi | latin), provider ("template" until Phase 4),
+  them), lang, script (arabic | arabizi | latin), provider (claude | groq | ollama | template: who wrote the reply),
   stt (the request's stt echoed, null for typed messages; the UI shows it under the voice bubble).
   Always HTTP 200 with a reply: any failure inside a turn returns a template apology in the
   visitor's language (`pipeline.safe_turn`).
 - GET /catalogue (respects SHOW_FICTITIOUS), GET /health: status, llm_mode, secure_mode,
-  show_fictitious, providers, and a `fiches` section (loaded/rejected counts and each rejected id
-  with its reason, from `store.fiches_report()`)
+  show_fictitious, providers (the chain a turn tries now, configured layers only, then template),
+  chain_rule (what the mode asks for), and `layers`: for claude, groq, ollama, template —
+  configured, reachable (probed on every call: an unauthenticated GET, no visitor text, no key;
+  cloud layers not probed in secure mode), live; groq adds key_count and each key's state by
+  index; ollama adds model_pulled (from /api/tags) and timeout_seconds. Pull the cable and the
+  cloud layers say live: false. Plus a `fiches` section (loaded/rejected counts and each rejected
+  id with its reason, from `store.fiches_report()`)
 - POST /api/voice/stt (Phase 4'): multipart `audio`, `lang` (UI language; tn/ar force Arabic),
   `secure`. Groq Whisper by default (STT_PROVIDER=groq_whisper); local faster-whisper in secure mode,
   without a Groq key, or when Groq fails. Kept in memory only. Out: ok, text, raw_text,
@@ -215,14 +224,31 @@ Pseudo-code:
 
 ## Router
 
-    def chain(req, facts):
-        if settings.secure_mode or req.secure or is_sensitive(req.message):
-            return [local]
-        if settings.llm_mode == "test":
-            return [groq, local]
-        if breaker.open("claude") or budget.exceeded():
-            return [local]
-        return [claude, local]
+    secure_mode on, or request secure=true  -> [ollama]                then template
+    FORCE_PROVIDER set                      -> [that one]              then template
+                                               (groq | local = ollama | claude | template = none)
+    LLM_MODE=test                           -> [groq, ollama]          then template
+    LLM_MODE=prod                           -> [claude, groq, ollama]  then template
+
+First rule that applies wins (`pipeline.chain_names`). A layer that is not configured (no model, no
+key, Claude outside prod) is skipped, and only the layers named are ever constructed. Any provider
+error, a validator rejection, or all Groq keys exhausted moves to the next entry. Secure mode never
+touches Groq or Claude, even when keys are present.
+
+Budgets: the cloud layers share MODEL_TIMEOUT_SECONDS (8). Ollama has LOCAL_MODEL_TIMEOUT_SECONDS
+(45), which is also the turn's deadline when it is in the chain: after a cloud failure it gets
+what remains, and a request deadline caps both. The local call runs on `runtime.CHAT_POOL`
+(bounded workers and queue), so a 45 s turn never blocks the API; a full queue or an expired
+deadline is a timeout like any other and the template answers with a 200.
+
+Ollama uses its native API (POST /api/chat, think=false, format json), not /v1: qwen3 is a
+thinking model and /v1 has no `think`. For qwen3 the Ollama system prompt gets `/no_think` (the
+Groq prompt stays byte-identical for its prompt cache); `<think>` blocks are stripped; a reply that
+is only chain-of-thought is a `reasoning_only` failure, never shown and never retried; a
+thinking-only build (a `qwen3:4b` tag without "instruct") goes through raw /api/generate with a
+pre-closed think block. Claude uses the Anthropic SDK with the same JSON contract; its key is
+loaded only when LLM_MODE=prod. `reasoning_effort` (GROQ_REASONING_EFFORT) is sent only to a
+model id containing "gpt-oss", never to Ollama.
 
 `settings.secure_mode` is a bool (`SECURE_MODE=off` → False, `on` → True), so the first test is a
 real boolean test, never the truthiness of a string ("off" would be truthy).
@@ -247,7 +273,7 @@ commitment wording (garanti, مضمون, accepté).
     GROQ_API_KEY=            # single-key fallback when GROQ_API_KEYS is empty
     GROQ_DEMO_KEY_INDEX=     # 1-based key reserved for the pitch (prod: first; test: only once the others are day-exhausted)
     GROQ_WAIT_MAX_S=20       # every key busy: wait at most this for one to free up, inside the request budget
-    GROQ_MODEL=
+    GROQ_MODEL=openai/gpt-oss-20b   GROQ_REASONING_EFFORT=low   # sent only to gpt-oss ids
     GROQ_STT_MODEL=whisper-large-v3   GROQ_STT_PROMPT=true   # language + finance vocabulary prompt sent to Groq
     WHISPER_MODEL=small      WHISPER_MODEL_TN=      # TN: optional Derja CTranslate2 model, used when the language is "ar"
     WHISPER_DEVICE=cpu       WHISPER_COMPUTE_TYPE=int8
@@ -255,7 +281,10 @@ commitment wording (garanti, مضمون, accepté).
     WHISPER_WORD_TIMESTAMPS=false  WHISPER_PROMPT=true  WHISPER_SECOND_PASS=true  WHISPER_RETRY_BUDGET_SECONDS=5
     # voice language sent by the UI: tn / ar -> forced "ar"; fr / en -> "auto" (probe fr/ar/en + second pass)
     ANTHROPIC_API_KEY=       CLAUDE_MODEL=claude-haiku-5-5
-    OLLAMA_BASE_URL=http://127.0.0.1:11434/v1   OLLAMA_MODEL=
+    OLLAMA_BASE_URL=http://127.0.0.1:11434   OLLAMA_MODEL=qwen3:8b   # native API root: no /v1
+    OLLAMA_NUM_CTX=2048   OLLAMA_NUM_PREDICT=192   OLLAMA_KEEP_ALIVE=30m
+    MODEL_TIMEOUT_SECONDS=8          # cloud layers (Claude, Groq), the whole step
+    LOCAL_MODEL_TIMEOUT_SECONDS=45   # Ollama; also the turn's deadline when it is in the chain
     DAILY_TOKEN_BUDGET=
     DERJA_LEXICON_PATH=data/derja_lexicon.json
     TUNISIAN_LEXICON_PATH=data/tunisian_lexicon.json
