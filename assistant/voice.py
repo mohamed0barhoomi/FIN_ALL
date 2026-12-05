@@ -54,6 +54,8 @@ _E = rf"(?![{_AR}])"    # Arabic word end
 FINANCE_STT_FIXES: list[tuple[re.Pattern, str]] = [
     # الكريدي heard glued to the word before it: "هو الكريدي" -> "واثكريدي"
     (re.compile(rf"{_B}[{_AR}]+ث(?:كريد|كريج)[يى]?{_E}"), "هو الكريدي"),
+    # "نحب كريدي" heard with the k glued to the verb: "نحبك ريدي" (measured, edge-tts ar-TN)
+    (re.compile(rf"{_B}نحبك\s+ريدي{_E}"), "نحب كريدي"),
     (re.compile(rf"{_B}(ال)?(?:كريد|كريج)[يى]?{_E}"), lambda m: (m.group(1) or "") + "كريدي"),  # كريد, كريجي
     (re.compile(rf"{_B}دينار[نهاة]{_E}"), "دينار"),          # دينارن, ديناره, دينارا
     (re.compile(rf"{_B}صحيحي{_E}"), "صحي"),                  # تأمين صحيحي

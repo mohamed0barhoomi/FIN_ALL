@@ -114,6 +114,11 @@ T: dict[str, dict[Style, str]] = {
                    "en": "You gave an amount per {periode}. To compare with the offers, how much is that per month?",
                    "ar": "عطيتني مبلغ في {periode}. باش نقارن مع العروض، قدّاش يجي في الشهر؟",
                    "arabizi": "3titni mablagh fel {periode}. Bech n9aren m3a el 3rodh, 9addeh yji fel chhar?"},
+    # The parser could not tell which amount was meant ("2 millions", "50.000 DT"): ask before recommending.
+    "q_confirm_montant": {"fr": "Pour être sûr du montant : vous voulez dire {options} ?",
+                          "en": "Just to be sure of the amount: do you mean {options}?",
+                          "ar": "باش نتأكد من المبلغ: تقصد {options}؟",
+                          "arabizi": "Bech net2akked mel mablagh: t9oss {options}?"},
     "notion_follow": {"fr": "Voulez-vous que je cherche une offre de ce type adaptée à votre situation ?",
                       "en": "Would you like me to look for an offer of this kind that fits your situation?",
                       "ar": "تحب نلوّجلك على عرض من النوع هذا يناسب وضعيتك؟",
@@ -305,6 +310,21 @@ def amount_choices(key: str, style: Style, show_fictitious: bool = True) -> list
             if filter_offres(Need(type=categorie, **{slot: float(v)}), show_fictitious=show_fictitious)]
     picks = fits if len(fits) <= 3 else [fits[0], fits[len(fits) // 2], fits[-1]]
     return [f"{v} {_CURRENCY[style]}" for v in picks]
+
+
+_OR: dict[Style, str] = {"fr": " ou ", "en": " or ", "ar": " ولا ", "arabizi": " walla "}
+
+
+def format_dt(value: float, style: Style) -> str:
+    """"2 000 000 DT": spaces group the thousands (amounts.bare_amount reads the label back unchanged)."""
+    n = f"{value:,.0f}" if float(value).is_integer() else f"{value:,.3f}"
+    return n.replace(",", " ") + " " + _CURRENCY[style]
+
+
+def confirm_amount(alternatives: list[float], style: Style) -> Reply:
+    """One button per reading of an ambiguous amount; the visitor's pick is read by discovery.consume_answer."""
+    labels = [format_dt(v, style) for v in alternatives]
+    return Reply(reply_text=t("q_confirm_montant", style, options=_OR[style].join(labels)), choices=labels)
 
 
 def simple(key: str, style: Style, with_type_choices: bool = False) -> Reply:

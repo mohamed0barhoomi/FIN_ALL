@@ -120,10 +120,13 @@ they carry the quality of the whole system.
 
 - POST /assistant/chat — in: message (≤ 2000 chars), session_id (optional: the server creates one
   and returns it), lang (auto | fr | en | ar | tn, default auto), contexte (id of the fiche open on
-  screen), secure (bool; accepted from Phase 3, wired in Phase 5, ignored until then).
+  screen), secure (bool; accepted from Phase 3, wired in Phase 5, ignored until then),
+  stt (optional, voice messages only: {path: groq_whisper | faster_whisper | browser, lang_sent,
+  raw (transcript before any correction), ms}; never logged, never used to answer).
   Out: session_id, reply_text, offer_ids, notion_ids, choices (button labels; the UI sends the
   label back as the next message), fictif_ids (shown fiches that are fictitious: the UI badges
-  them), lang, script (arabic | arabizi | latin), provider ("template" until Phase 4).
+  them), lang, script (arabic | arabizi | latin), provider ("template" until Phase 4),
+  stt (the request's stt echoed, null for typed messages; the UI shows it under the voice bubble).
   Always HTTP 200 with a reply: any failure inside a turn returns a template apology in the
   visitor's language (`pipeline.safe_turn`).
 - GET /catalogue (respects SHOW_FICTITIOUS), GET /health: status, llm_mode, secure_mode,

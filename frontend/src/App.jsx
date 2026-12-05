@@ -16,6 +16,20 @@ const displayText = (text, hasCards) =>
 
 let nextId = 1;
 
+// One grey line under a voice bubble: "groq-whisper · ar · 1.2 s", then what the recognizer really heard
+// (before the finance corrections) when it differs from the text sent.
+const STT_NAMES = { groq_whisper: 'groq-whisper', faster_whisper: 'faster-whisper', browser: 'browser' };
+function SttLine({ stt, text }) {
+  const parts = [STT_NAMES[stt.path] || stt.path, stt.lang_sent || 'auto'];
+  if (typeof stt.ms === 'number') parts.push(`${(stt.ms / 1000).toFixed(1)} s`);
+  return (
+    <div className="stt-line" dir="ltr">
+      <span>{parts.join(' · ')}</span>
+      {stt.raw && <span className="stt-raw" dir="auto">« {stt.raw} »{stt.raw.trim() === text.trim() ? '' : ' →'}</span>}
+    </div>
+  );
+}
+
 export default function App() {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
@@ -57,9 +71,10 @@ export default function App() {
     setInput('');
     setSending(true);
     setNetError(false);
-    setMessages((m) => [...m, { id: nextId++, role: 'user', text: message, voice: meta.provenance === 'voice' }]);
+    const stt = meta.provenance === 'voice' && meta.stt?.path ? meta.stt : null;
+    setMessages((m) => [...m, { id: nextId++, role: 'user', text: message, voice: meta.provenance === 'voice', stt }]);
     try {
-      const r = await sendChat({ message, sessionId, lang, secure });
+      const r = await sendChat({ message, sessionId, lang, secure, stt });
       setSessionId(r.session_id);
       setReplyLang(r.lang === 'tn' || r.lang === 'ar' || r.lang === 'fr' || r.lang === 'en' ? r.lang : 'fr');
       const msg = { id: nextId++, role: 'assistant', ...r, text: r.reply_text };
@@ -133,7 +148,12 @@ export default function App() {
         )}
         {messages.map((m) => {
           if (m.role === 'user') {
-            return <div key={m.id} className="bubble user" dir="auto">{m.voice && '🎤 '}{m.text}</div>;
+            return (
+              <div key={m.id} className="user-turn">
+                <div className="bubble user" dir="auto">{m.voice && '🎤 '}{m.text}</div>
+                {m.stt && <SttLine stt={m.stt} text={m.text} />}
+              </div>
+            );
           }
           const rtl = m.script === 'arabic';
           const offers = (m.offer_ids || []).map((id) => catalogue.offres[id]).filter(Boolean);

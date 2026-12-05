@@ -79,8 +79,123 @@ _BARE_RE = re.compile(
 )
 
 
+# ------------------------------------------------------------------ spoken numbers -> digits (a pre-pass)
+#
+# Speech-to-text writes numbers as words ("khamsa miya dinar", "خمسة مية دينار", "mille cinq cents dinars").
+# They are rewritten into digits BEFORE parse_quantities, which is not edited: its own logic (tunisian_millimes,
+# explicit_dinar, needs_confirmation, alternatives) then runs untouched on "500 dinar", "5 mlayen"...
+# French "un"/"une" are deliberately not numbers ("un crédit").
+
+def _words(table: dict[int, str]) -> dict[str, int]:
+    return {w: v for v, words in table.items() for w in words.split()}
+
+
+_UNIT_WORDS = _words({
+    1: "wahed wa7ed wehed we7ed waahed واحد",
+    2: "zouz zouj thnin thnine tnin ithnin deux زوز اثنين إثنين اثنان",
+    3: "tlatha tletha thletha thlatha tlath trois ثلاثة ثلاث ثلاثه",
+    4: "arb3a arba3a arb3aa rab3a quatre أربعة اربعة أربع اربعه",
+    5: "khamsa 5amsa khamssa cinq خمسة خمس خمسه",
+    6: "setta sitta seta six ستة ست سته",
+    7: "sab3a seb3a sab3aa sept سبعة سبع سبعه",
+    8: "thmanya thmenya tmanya thmania huit ثمانية ثمنية ثمانيه",
+    9: "tes3a tis3a tes3aa neuf تسعة تسع تسعه",
+    10: "3achra achra 3ashra dix عشرة عشره",
+})
+_HUNDRED_WORDS = _words({100: "miya mya mia meya cent cents مية مئة ميه مائة"})
+_THOUSAND_WORDS = _words({1000: "alef alf alaf ellef mille milles ألف الف آلاف الاف ألاف الآف"})
+_FIXED_WORDS = _words({
+    200: "mitin mitine mitein ميتين مئتين مائتين",
+    # Glued spoken hundreds, as Whisper writes them: خمسمية, khamsmiya...
+    300: "tletmiya tlethmiya thlathmiya ثلاثمية ثلاثمائة تلتمية ثلثمية",
+    400: "rab3amiya arba3miya ربعمية أربعمية اربعمية أربعمائة",
+    500: "khamsmiya khamesmiya خمسمية خمسمائة خمسمئة",
+    600: "settmiya setmiya ستمية ستمائة",
+    700: "sab3amiya seb3amiya سبعمية سبعمائة",
+    800: "thmenmiya thmanmiya ثمنمية ثمانمية ثمانمائة",
+    900: "tes3amiya tis3amiya تسعمية تسعمائة",
+    2000: "alfin alfine elfin ألفين الفين",
+})
+_CONNECTORS = {"w", "wa", "و", "et"}
+_TOKEN_RE = re.compile(r"[^\s.,;:!?؟،()]+")
+_DIGIT_TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)?")
+_BARE_BIG_RE = re.compile(r"(?<!\w)(melyoun|malyoun|مليون|malyar|مليار)(?!\w)", re.I)
+
+
+def _number_token(tok: str) -> Optional[tuple[str, float]]:
+    """('unit'|'hundred'|'thousand'|'fixed'|'digit', value) for a number token, else None."""
+    low = tok.lower()
+    if low.startswith("و") and len(low) > 2 and _number_token(low[1:]):  # "وخمسة": and-five
+        return _number_token(low[1:])
+    if _DIGIT_TOKEN_RE.fullmatch(low):
+        return "digit", float(low.replace(",", "."))
+    for kind, table in (("unit", _UNIT_WORDS), ("hundred", _HUNDRED_WORDS), ("thousand", _THOUSAND_WORDS),
+                        ("fixed", _FIXED_WORDS)):
+        if low in table:
+            return kind, float(table[low])
+    return None
+
+
+def _compose(parts: list[tuple[str, float]]) -> float:
+    """khamsa miya = 5*100; alef w khamsa miya = 1000 + 500; deux mille cinq cents = 2*1000 + 5*100."""
+    total, current = 0.0, 0.0
+    for kind, v in parts:
+        if kind == "hundred":
+            current = (current or 1) * 100
+        elif kind == "thousand":
+            total += (current or 1) * 1000
+            current = 0.0
+        elif kind == "fixed" and v >= 1000:
+            total += v
+        else:
+            current += v
+    return total + current
+
+
+def spoken_numbers_to_digits(text: str) -> str:
+    """Rewrite each run of number words (with "w" / "و" / "et" between them) into digits. A run made only of
+    digits is left alone (its grouping is the parser's business). A bare melyoun / مليون / malyar / مليار with no
+    number in front becomes "1 melyoun": one of them, then the parser decides millimes or dinars."""
+    toks = list(_TOKEN_RE.finditer(text))
+    out, last, i = [], 0, 0
+    while i < len(toks):
+        kind = _number_token(toks[i].group(0))
+        if kind is None:
+            i += 1
+            continue
+        j, parts, has_word, end = i, [], False, i
+        while j < len(toks):
+            tok = toks[j].group(0)
+            gap = text[toks[j - 1].end():toks[j].start()] if j > i else ""
+            if gap.strip():
+                break  # punctuation between tokens ends the run
+            nt = _number_token(tok)
+            if nt is not None:
+                parts.append(nt)
+                has_word = has_word or nt[0] != "digit" or tok.lower().startswith("و")
+                end = j
+                j += 1
+            elif tok.lower() in _CONNECTORS and j + 1 < len(toks) and _number_token(toks[j + 1].group(0)):
+                j += 1
+            else:
+                break
+        if has_word:
+            out.append(text[last:toks[i].start()])
+            out.append(_fmt(_compose(parts)))
+            last = toks[end].end()
+        i = end + 1
+    out.append(text[last:])
+    text = "".join(out)
+
+    def _one(m: re.Match) -> str:
+        before = text[:m.start()].rstrip()
+        return m.group(0) if before and before[-1].isdigit() else "1 " + m.group(0)
+    return _BARE_BIG_RE.sub(_one, text)
+
+
 def normalize_amount_text(text: str) -> str:
     text = (text or "").translate(_DIGITS)
+    text = spoken_numbers_to_digits(text)
     text = _N_THOUSAND_RE.sub(lambda m: _fmt(float(m.group(1).replace(",", ".")) * 1000), text)
     return _ONE_THOUSAND_RE.sub("1000", text)
 
@@ -132,6 +247,13 @@ class Amounts(BaseModel):
     montant_mensuel_dt: Optional[float] = None
     duree_mois: Optional[int] = None
     periodicite_autre: Optional[str] = None  # "semaine" | "trimestre" | "annee" | "<N> mois"
+    # From the parser, for the amount kept in a slot: how it was read (explicit_dinar, tunisian_millimes,
+    # ambiguous_unit, ambiguous_separator...) and, when it cannot tell ("2 millions", "50.000 DT"), the candidate
+    # values to put to the visitor before anything is recommended.
+    interpretation_mode: Optional[str] = None
+    needs_confirmation: bool = False
+    confirm_slot: Optional[str] = None  # "montant_total_dt" | "montant_mensuel_dt"
+    alternatives: list[float] = []
 
 
 def _periodicity(text: str, raw_text: str, start: int, end: int) -> Optional[str]:
@@ -164,14 +286,22 @@ def extract_amounts(text: str) -> Amounts:
         if item.value <= 0 or _NEGATIVE_RE.search(text[max(0, item.start - 3):item.start]):
             continue
         period = _periodicity(text, item.raw_text, item.start, item.end)
+        slot = None
         if period == "mois":
             if out.montant_mensuel_dt is None:
                 out.montant_mensuel_dt = float(item.value)
+                slot = "montant_mensuel_dt"
         elif period is not None:
             if out.periodicite_autre is None:
                 out.periodicite_autre = period
         elif item.kind == "total_budget" and out.montant_total_dt is None:
             out.montant_total_dt = float(item.value)
+            slot = "montant_total_dt"
+        if slot and out.interpretation_mode is None:
+            out.interpretation_mode = item.interpretation_mode
+            if item.needs_confirmation and item.alternatives:
+                out.needs_confirmation, out.confirm_slot = True, slot
+                out.alternatives = [float(a["value"]) for a in item.alternatives]
     for d in sorted(parsed.durations, key=lambda it: it.start):
         if _PERIODIC_DURATION_RE.search(text[max(0, d.start - 20):d.start]):
             continue  # "tous les 3 mois" is a frequency, not a duration

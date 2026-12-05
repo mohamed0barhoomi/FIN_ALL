@@ -44,8 +44,9 @@ def test_amount_credit_total_with_duration():
 
 def test_amounts_never_expose_square_metres():
     a = extract_amounts("prix 500 DT/m2")
-    assert set(a.model_dump()) == {"montant_total_dt", "montant_mensuel_dt", "duree_mois", "periodicite_autre"}
-    assert all(v is None for v in a.model_dump().values())
+    assert set(a.model_dump()) == {"montant_total_dt", "montant_mensuel_dt", "duree_mois", "periodicite_autre",
+                                   "interpretation_mode", "needs_confirmation", "confirm_slot", "alternatives"}
+    assert all(not v for v in a.model_dump().values())
 
 
 @pytest.mark.parametrize("text", [
@@ -322,3 +323,48 @@ def test_a_range_dash_is_not_a_minus_sign():
 def test_a_hyphen_after_a_letter_is_not_a_minus_sign():
     # faster-whisper writes the Arabic preposition bi- with a hyphen: "ب-3000 دينار" is 3000, not -3000.
     assert extract_amounts("نحب كريدي ب-3000 دينار").montant_total_dt == 3000.0
+
+
+# ------------------------------------------------------------------ spoken numbers (Part A3: pre-pass in amounts.py)
+
+@pytest.mark.parametrize("text,total,mode", [
+    ("khamsa miya dinar", 500, "explicit_dinar"),
+    ("alef w khamsa miya dinar", 1500, "explicit_dinar"),
+    ("خمسة مية دينار", 500, "explicit_dinar"),
+    ("ألف و خمسة مية دينار", 1500, "explicit_dinar"),
+    ("ألف وخمسمية دينار", 1500, "explicit_dinar"),
+    ("mille cinq cents dinars", 1500, "explicit_dinar"),
+    ("deux mille dinars", 2000, "explicit_dinar"),
+    ("khamsa mlayen", 5000, "tunisian_millimes"),
+    ("melyoun", 1000, "tunisian_millimes"),
+    ("n7eb kridi b melyoun", 1000, "tunisian_millimes"),
+    # Digit forms are unchanged by the pre-pass.
+    ("3000 dinar", 3000, "explicit_dinar"),
+    ("3 000 DT", 3000, "explicit_dinar"),
+    ("3 alef dinar", 3000, "explicit_dinar"),
+    ("un crédit de 3000 DT", 3000, "explicit_dinar"),
+])
+def test_spoken_amounts(text, total, mode):
+    a = extract_amounts(text)
+    assert (a.montant_total_dt, a.interpretation_mode, a.needs_confirmation) == (total, mode, False)
+
+
+@pytest.mark.parametrize("text,value", [("alef w khamsa miya", 1500), ("khamsa miya", 500), ("tlatha alef", 3000),
+                                        ("مية دينار", 100), ("3000", 3000), ("3 mille", 3000)])
+def test_spoken_bare_answers(text, value):
+    assert bare_amount(text) == (value, None)
+
+
+def test_spoken_monthly_amount():
+    assert extract_amounts("مية دينار في الشهر").montant_mensuel_dt == 100
+
+
+def test_number_word_without_amount_is_not_an_amount():
+    assert not bare_amount("behi, n7eb wa7ed") and extract_amounts("n7eb wa7ed").montant_total_dt is None
+
+
+@pytest.mark.parametrize("text,alternatives", [("crédit de 2 millions", [2000, 2_000_000]),
+                                               ("crédit de 50.000 DT", [50000, 50])])
+def test_ambiguous_amount_needs_confirmation(text, alternatives):
+    a = extract_amounts(text)
+    assert a.needs_confirmation and a.confirm_slot == "montant_total_dt" and a.alternatives == alternatives

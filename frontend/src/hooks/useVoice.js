@@ -197,7 +197,9 @@ export function useVoice({ lang, onFinal, secure = false }) {
           setLastSttPath(res?.stt_path || null);
           if (res?.ok && res.text) {
             const parsed = voiceResult(res);
-            finalRef.current?.(parsed.text, parsed.metadata);
+            // How it was heard, shown under the voice bubble: path, language forced, raw text before corrections.
+            const stt = { path: res.stt_path, lang_sent: res.language_forced || null, raw: (res.raw_text || '').slice(0, 2000), ms: res.latency_ms ?? null };
+            finalRef.current?.(parsed.text, { ...parsed.metadata, stt });
           } else {
             setError('unavailable');
           }
@@ -247,6 +249,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
     // final: the last interim text is then what the user said.
     let heard = '';
     let silenceTimer = null;
+    const recStarted = Date.now();
     let failed = false;
     const stopAfter = (ms) => {
       clearTimeout(silenceTimer);
@@ -275,7 +278,10 @@ export function useVoice({ lang, onFinal, secure = false }) {
       }
       listeningIntentRef.current = false;
       setListening(false);
-      if (heard.trim()) finalRef.current?.(heard.trim(), { provenance: 'voice' });
+      if (heard.trim()) {
+        const stt = { path: 'browser', lang_sent: rec.lang || null, raw: heard.trim().slice(0, 2000), ms: Date.now() - recStarted };
+        finalRef.current?.(heard.trim(), { provenance: 'voice', stt });
+      }
     };
     recRef.current = rec;
     try {

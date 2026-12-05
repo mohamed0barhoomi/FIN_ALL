@@ -56,7 +56,16 @@ def test_empty_message_is_answered(client):
 def test_response_contract(client):
     body = say(client, "aslema")
     assert set(body) == {"session_id", "reply_text", "offer_ids", "notion_ids", "choices", "fictif_ids",
-                         "lang", "script", "provider"}
+                         "lang", "script", "provider", "stt"}
+    assert body["stt"] is None  # typed, not spoken
+
+
+def test_stt_meta_is_echoed_for_voice_messages(client):
+    stt = {"path": "groq_whisper", "lang_sent": "ar", "raw": "نحب كريد", "ms": 1234}
+    body = say(client, "نحب كريدي", stt=stt)
+    assert body["stt"] == stt
+    r = client.post("/assistant/chat", json={"message": "n7eb kridi", "stt": {"path": "siri", "raw": "x"}})
+    assert r.status_code == 422  # only the three real paths
 
 
 def test_secure_flag_accepted_and_ignored_until_phase5(client):
@@ -255,3 +264,28 @@ def test_negative_amount_is_ignored_not_flipped(client):
     assert body["offer_ids"] == [] and "9addeh" in body["reply_text"]  # amount not stated -> the question
     t2 = say(client, "-500", body["session_id"])
     assert t2["offer_ids"] == []
+
+
+# ------------------------------------------------------------------ ambiguous amounts are confirmed before recommending
+
+def test_ambiguous_amount_is_confirmed_before_recommending(client):
+    first = say(client, "je veux un crédit de 2 millions")
+    assert not first["offer_ids"] and first["choices"] == ["2 000 DT", "2 000 000 DT"]
+    assert "2 000 DT" in first["reply_text"] and "2 000 000 DT" in first["reply_text"]
+    second = say(client, first["choices"][0], first["session_id"])
+    assert second["offer_ids"] == ["OFF-002"]
+
+
+def test_affirm_picks_the_first_reading(client):
+    first = say(client, "n7eb kridi b 50.000 DT")
+    assert first["choices"] == ["50 000 dinar", "50 dinar"] and not first["offer_ids"]
+    second = say(client, "ey", first["session_id"])
+    assert not second["offer_ids"] and second["choices"]  # 50 000 DT: no fiche, honest answer, no invention
+
+
+@pytest.mark.parametrize("ask,answer", [("n7eb kridi", "khamsa miya dinar"), ("نحب كريدي", "خمسة مية دينار"),
+                                        ("je veux un crédit", "mille cinq cents dinars"),
+                                        ("n7eb kridi", "alef w khamsa miya")])
+def test_spoken_amount_answers_the_question(client, ask, answer):
+    first = say(client, ask)
+    assert say(client, answer, first["session_id"])["offer_ids"] == ["OFF-002"]

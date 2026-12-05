@@ -40,12 +40,22 @@ HISTORY_TURNS = 10
 
 # ------------------------------------------------------------------ API models (the contract; frozen once the UI exists)
 
+class SttMeta(BaseModel):
+    """How a voice message was heard, sent back unchanged so the UI can show it under the voice bubble.
+    `raw` is the transcript before any correction. Never logged and never used to answer: `message` is."""
+    path: Literal["groq_whisper", "faster_whisper", "browser"]
+    lang_sent: Optional[str] = Field(default=None, max_length=10)  # language forced on the recognizer, None = auto
+    raw: str = Field(default="", max_length=2000)
+    ms: Optional[int] = Field(default=None, ge=0, le=600_000)
+
+
 class ChatRequest(BaseModel):
     message: str = Field(default="", max_length=2000)
     session_id: Optional[str] = Field(default=None, max_length=100)
     lang: Literal["auto", "fr", "en", "ar", "tn"] = "auto"
     contexte: Optional[str] = Field(default=None, max_length=50)  # id of the fiche open on screen
     secure: bool = False  # accepted now, wired in Phase 5 (forces the local model); ignored until then
+    stt: Optional[SttMeta] = None  # present only when the message came from the microphone
 
 
 class ChatResponse(BaseModel):
@@ -58,6 +68,7 @@ class ChatResponse(BaseModel):
     lang: str
     script: str
     provider: str = template.NAME
+    stt: Optional[SttMeta] = None  # the request's stt, echoed
 
 
 # ------------------------------------------------------------------ sessions (in memory)
@@ -69,6 +80,7 @@ class Session:
     lang: Optional[str] = None
     script: Optional[str] = None
     pending: Optional[str] = None  # the discovery question awaiting an answer
+    alternatives: list = field(default_factory=list)  # readings offered while pending is confirm_<slot>
     questions: int = 0  # discriminator questions asked in the current need flow
     topic: Optional[Categorie] = None  # product family of the last notion explained
     history: deque = field(default_factory=lambda: deque(maxlen=2 * HISTORY_TURNS))
@@ -194,6 +206,12 @@ def chain(secure: bool = False) -> list:
 
 
 def handle_turn(req: ChatRequest) -> ChatResponse:
+    resp = _handle_turn(req)
+    resp.stt = req.stt
+    return resp
+
+
+def _handle_turn(req: ChatRequest) -> ChatResponse:
     session_id = req.session_id or uuid.uuid4().hex
     session = SESSIONS.get(session_id)
     message = (req.message or "").strip()
@@ -210,7 +228,7 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
     show = settings.show_fictitious
 
     ex = discovery.extract(message)
-    discovery.consume_answer(message, ex, session.pending)
+    discovery.consume_answer(message, ex, session.pending, session.alternatives)
     notions = discovery.find_notions(message, show)
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
 
@@ -218,11 +236,18 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
     provider = template.NAME
     if kind == "besoin":
         prev_type = session.need.type
+        confirm = ex.needs_confirmation and ex.confirm_slot and ex.alternatives
+        if confirm:
+            setattr(ex, ex.confirm_slot, None)  # an amount we are not sure of is never used to recommend
         session.need = discovery.merge(session.need, ex, topic=session.topic)
         if session.need.type != prev_type:
             session.questions = 0  # a new product family is a new flow: two questions again at most
-        q = discovery.missing(session.need, periodicite_autre=ex.periodicite_autre, questions_asked=session.questions)
-        if q:
+        session.alternatives = []
+        if confirm:
+            # Not counted as a discovery question: it checks what the visitor already said.
+            session.pending, session.alternatives = discovery.confirm_pending(ex.confirm_slot), list(ex.alternatives)
+            reply = template.confirm_amount(ex.alternatives, style)
+        elif q := discovery.missing(session.need, periodicite_autre=ex.periodicite_autre, questions_asked=session.questions):
             if q != "type":
                 session.questions += 1
             session.pending = q
@@ -294,7 +319,7 @@ def safe_turn(req: ChatRequest) -> ChatResponse:
             style, lang, script = resolve_style(req.message or "", req.lang, Session())
         except Exception:
             pass
-        return ChatResponse(session_id=req.session_id or uuid.uuid4().hex, lang=lang, script=script,
+        return ChatResponse(session_id=req.session_id or uuid.uuid4().hex, lang=lang, script=script, stt=req.stt,
                             **template.apology(style).model_dump())
 
 

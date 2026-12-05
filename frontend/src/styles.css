@@ -91,3 +91,9 @@ button:disabled { cursor: default; opacity: 0.55; }
   .controls { align-items: flex-start; }
   .bubble { max-width: 92%; }
 }
+
+.user-turn { align-self: flex-end; display: flex; flex-direction: column; align-items: flex-end; max-width: 82%; }
+.user-turn .bubble.user { max-width: 100%; }
+.stt-line { margin-top: 4px; color: var(--muted); font-size: 0.76rem; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.stt-raw { font-style: italic; }
+@media (max-width: 640px) { .user-turn { max-width: 92%; } }

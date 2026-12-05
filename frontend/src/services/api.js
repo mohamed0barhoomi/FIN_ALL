@@ -42,10 +42,10 @@ async function http(path, { method = 'GET', body, raw = false, form, signal, tim
 }
 
 // ---------- Chat (the contract: SPEC "API contract") ----------
-export function sendChat({ message, sessionId, lang, contexte, secure }) {
+export function sendChat({ message, sessionId, lang, contexte, secure, stt }) {
   return http('/assistant/chat', {
     method: 'POST',
-    body: { message: message.slice(0, MAX_MESSAGE), session_id: sessionId || null, lang: lang || 'auto', contexte: contexte || null, secure: !!secure },
+    body: { message: message.slice(0, MAX_MESSAGE), session_id: sessionId || null, lang: lang || 'auto', contexte: contexte || null, secure: !!secure, stt: stt || null },
     timeoutMs: 20000,
   });
 }

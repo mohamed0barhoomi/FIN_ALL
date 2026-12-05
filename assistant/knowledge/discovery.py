@@ -93,6 +93,10 @@ class Extraction:
     montant_mensuel_dt: Optional[float] = None
     duree_mois: Optional[int] = None
     periodicite_autre: Optional[str] = None
+    interpretation_mode: Optional[str] = None  # how the parser read the amount (tunisian_millimes, ...)
+    needs_confirmation: bool = False  # the parser could not tell: ask before recommending
+    confirm_slot: Optional[str] = None
+    alternatives: list[float] = field(default_factory=list)
     need_verb: bool = False
     question_word: bool = False
     affirm: bool = False
@@ -130,6 +134,8 @@ def extract(text: str) -> Extraction:
     a = extract_amounts(text)
     ex.montant_total_dt, ex.montant_mensuel_dt = a.montant_total_dt, a.montant_mensuel_dt
     ex.duree_mois, ex.periodicite_autre = a.duree_mois, a.periodicite_autre
+    ex.interpretation_mode, ex.needs_confirmation = a.interpretation_mode, a.needs_confirmation
+    ex.confirm_slot, ex.alternatives = a.confirm_slot, list(a.alternatives)
     ex.type = _first(TYPE_WORDS, ex.tokens)  # type: ignore[assignment]
     ex.sous_type = _first(SOUS_TYPES, ex.tokens)
     ex.profil = _first(PROFILS, ex.tokens)
@@ -145,10 +151,17 @@ def extract(text: str) -> Extraction:
 
 # What a bare amount means, decided by the question that is waiting for an answer.
 _BARE_MEANS = {"montant_credit": "montant_total_dt", "montant_epargne": "montant_mensuel_dt",
-               "assurance_quoi": "montant_mensuel_dt", "par_mois": "montant_mensuel_dt"}
+               "assurance_quoi": "montant_mensuel_dt", "par_mois": "montant_mensuel_dt",
+               # Confirming an ambiguous amount: the slot it was going into.
+               "confirm_montant_total_dt": "montant_total_dt", "confirm_montant_mensuel_dt": "montant_mensuel_dt"}
 
 
-def consume_answer(text: str, ex: Extraction, pending: Optional[str]) -> bool:
+def confirm_pending(slot: str) -> str:
+    return "confirm_" + slot
+
+
+def consume_answer(text: str, ex: Extraction, pending: Optional[str],
+                   alternatives: Optional[list[float]] = None) -> bool:
     """Interpret a short answer ONLY against the question actually asked (Dalila discovery.consume_answer).
 
     When an amount question is pending and the whole message is an amount ("3000", "3 mille", "3 alef",
@@ -158,10 +171,16 @@ def consume_answer(text: str, ex: Extraction, pending: Optional[str]) -> bool:
     slot = _BARE_MEANS.get(pending or "")
     if slot is None:
         return False
+    confirming = (pending or "").startswith("confirm_")
     bare = bare_amount(text)
     if bare is None:
-        return False
+        if confirming and alternatives and ex.affirm and not ex.has_amount:
+            bare = (alternatives[0], None)  # "oui" / "ey" to "do you mean 2 000 DT or 2 000 000 DT?": the first reading
+        else:
+            return False
     value, period = bare
+    if confirming:
+        ex.needs_confirmation, ex.confirm_slot, ex.alternatives = False, None, []  # the visitor's pick is final
     ex.montant_total_dt = ex.montant_mensuel_dt = ex.periodicite_autre = None
     if period is None:
         setattr(ex, slot, value)

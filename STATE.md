@@ -3,7 +3,9 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, post-Phase-4' fix 1 (server-first STT) done; fixes 2-4 waiting for the rest of the user's message.
+Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken numbers + amount confirmation) done, 279 passed. **Waiting for the user's real-microphone test before Part B** (B1 conversation bugs, B2 avantage fiche type, B3 tone, B4 content lists, B5 demo test rewrite).
+
+**Rollback point before Part A:** bc25963 (246 passed).
 
 ## Current phase
 
@@ -27,14 +29,14 @@ Run the demo screen (two shells, both starting with `Set-Location 'D:\Hackathon\
 ## Known limits (accepted, not tonight)
 
 - **Groq Whisper is tested offline only** (SDK through a MockTransport): no GROQ_API_KEY yet. With the key, record a real Derja question and compare with the local path.
-- Spoken number words ("مية دينار", "deux mille") are not amounts yet: the user's fix 2 (word-to-digit pre-pass in amounts.py) is pending.
+- Spoken number words are amounts now (Part A3). Not covered: "nkhalles miya fel chhar" (no unit) is not read as monthly unless a question is pending — same as digits.
+- **Local STT on short synthetic Arabizi audio is poor** (edge-tts, whisper small, forced ar): "nheb kridi" -> "نفكر إيديي"; the longer "نحب كريدي باش نبدا مشروع" -> "نحبك ريدي..." (now fixed to نحب كريدي); "خمسة مية دينار" -> "5 مئة دينارن" -> 500. Real voices and Groq still to measure.
 - **Voice, measured (before the fixes below):** faster-whisper small transcribes a synthetic Derja sentence "نحب كريدي ب ثلاثة آلاف دينار" as "نحن كريد بثلاثة ألف دينارن", which the pipeline does not understand (French: exact). Chrome's recognizer (ar-TN) is used outside secure mode; in secure mode whisper small is the only path. Options, not done: finance STT corrections in our own module (كريد -> كريدي…), or whisper "medium" (slower on CPU). Measure with real voices on the demo laptop.
 - Arabizi replies are read by the ar-TN voice after Dalila's arabizi_to_arabic, which transliterates only part of the words (the rest is read as Latin).
 - In secure mode the browser voice is restricted to voices installed on the device (`localService`); with no local voice for the language the reply stays written. Chrome on Windows usually has local fr/en voices; Arabic depends on the installed Windows voices.
 - Before an offline / secure-mode demo, run one /api/voice/stt call while online: the first load downloads whisper small (~0.5 GB) into the Hugging Face cache.
 - PyAV is pinned `av<19`: faster-whisper 1.2.1 passes `metadata_errors` to av.open(), removed in PyAV 19 (found by the real smoke run).
 
-- "deux mille" / "trois mille dinars" (number words) are not read as amounts; digits, "3 mille", "3k", "3 alef", "٣ آلاف" are. Accepted by the user.
 - **No `resume_en`.** English visitors get English framing sentences + the French summary, with one line saying the detail is in French. Adding resume_en = 30 more hand-written fields.
 - **Duration filter not implemented:** `Need.duree_mois` vs `Offre.duree_min_mois` / `duree_max_mois` (the fiche fields exist; the filter does not).
 - `3 snin` (years in Derja) is not parsed as a duration by quantities.py.
