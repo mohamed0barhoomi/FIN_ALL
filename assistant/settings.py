@@ -56,7 +56,11 @@ class Settings(BaseSettings):
     finall_api_base: str = "http://localhost:8000/api/tools/"  # Django: keep the trailing slash
     finall_timeout_seconds: float = 10.0  # per attempt; one retry, then the on-disk snapshot answers
     finall_cache_dir: str = "data/cache"
-    finall_cache_governorates: str = "Sousse"  # comma-separated: their agencies are snapshotted at startup
+    # Comma-separated: the governorates the demo uses. Their agencies, and the recommendations of every
+    # FINALL_CACHE_PROFILES profile in them (8 categories, with and without the micro filter), are preloaded.
+    finall_cache_governorates: str = "Kairouan,Sousse"
+    # "activity:income_frequency" pairs separated by ";" (the demo's visitors).
+    finall_cache_profiles: str = "agricultrice:seasonal"
     finall_prefetch: bool = True  # fetch the snapshot in the background at startup
 
     # Fiches: sample fiches ("fictif": true) are shown while true. Flip to false once the real fiches are in.
@@ -97,7 +101,7 @@ class Settings(BaseSettings):
         "groq_base_url", "model_timeout_seconds", "model_fallback", "local_model_timeout_seconds", "groq_reasoning_effort",
         "ollama_num_ctx", "ollama_num_predict", "ollama_keep_alive", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
-        "finall_api_base", "finall_timeout_seconds", "finall_cache_dir", "finall_cache_governorates", "finall_prefetch",
+        "finall_api_base", "finall_timeout_seconds", "finall_cache_dir", "finall_cache_governorates", "finall_cache_profiles", "finall_prefetch",
         "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",
         "stt_provider", "groq_stt_model", "stt_timeout_seconds", "groq_wait_max_s", "groq_stt_prompt",
         "whisper_model", "whisper_model_tn", "whisper_device", "whisper_compute_type", "whisper_beam_size",

@@ -201,6 +201,25 @@ def test_snapshot_answer_is_marked_with_its_timestamp(client, finall):
     assert "copie locale de la plateforme du" in body["reply_text"]
 
 
+def test_offline_the_english_farmer_gets_the_snapshot_of_the_french_one(client, finall):
+    say(client, REQ_FR)  # online in French: activity "agricultrice", stored under the segment "agriculteurs"
+    finall.routes[("POST", "recommend/")] = httpx2.ConnectError("refused", request=httpx2.Request("POST", "http://x/"))
+    sid = say(client, "Hello, I am a farmer in Kairouan and I am paid by season. What insurance is there for me?")["session_id"]
+    body = say(client, "Health", sid)  # activity "agriculteur": another string, the same segment
+    assert body["offer_ids"] == [SAHTEK] and body["data_source"] == "cache"
+    assert "(Product data: local copy of the platform from" in body["reply_text"]
+
+
+def test_offline_preloaded_demo_needs_no_rehearsal(client, finall):
+    from assistant.finall import client as finall_client
+    finall_client.prefetch()  # startup, online
+    for k in list(finall.routes):
+        finall.routes[k] = httpx2.ConnectError("refused", request=httpx2.Request("GET", "http://x/"))
+    sid = say(client, "aslema, ana fella7a fel 9ayrawen w dakhli bel mousem. chnowa famma ta2min lia?")["session_id"]
+    body = say(client, "sa77a", sid)
+    assert body["offer_ids"] == [SAHTEK] and body["data_source"] == "cache"
+
+
 # ------------------------------------------------------------------ out of the platform's scope
 
 @pytest.mark.parametrize("message", ["n7eb kridi", "Je voudrais un crédit", "n7eb tawfir", "I want a loan"])

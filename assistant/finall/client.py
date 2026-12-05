@@ -12,7 +12,9 @@ CONNECTION is not retried and marks the API unreachable for UNREACHABLE_S: the n
 snapshot instead of waiting again (same rule as the Groq pool: cable out must not cost 20 s per turn).
 
 The snapshot (data/cache/, git-ignored): at startup, prefetch() stores get_reference_values, every micro-insurance
-product (list and full detail) and the agencies of FINALL_CACHE_GOVERNORATES. Every successful live answer is also
+product (list and full detail), the agencies of FINALL_CACHE_GOVERNORATES and, for each FINALL_CACHE_PROFILES
+profile in those governorates, recommend_products for the 8 categories with and without the micro filter.
+recommend_products is keyed on the platform's derived SEGMENT, never on the activity string (see below). Every successful live answer is also
 written through, so a rehearsal while online leaves the demo's exact calls on disk. When the API fails, the same
 call is read from the snapshot (exact arguments first, then a derivation that only FILTERS cached data, never ranks
 it: an agency list by governorate, a product by id) and the Result says source="cache" with its timestamp so the
@@ -24,6 +26,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import re
 import threading
 import time
 import unicodedata
@@ -53,6 +56,7 @@ class Result:
     error: Optional[dict] = None  # {"code": ..., "message": ...}; code "unavailable" when neither API nor cache
     source: Source = "live"
     cached_at: Optional[str] = None  # ISO time of the snapshot when source == "cache"
+    cache_match: Optional[str] = None  # "exact" | "nearest" (recommend_products: nearest cached profile)
 
     @property
     def code(self) -> Optional[str]:
@@ -114,6 +118,8 @@ def _entries(tool: Optional[str] = None) -> list[dict]:
         return []
     out = []
     for f in sorted(d.glob("*.json")):
+        if f.name.startswith("_"):
+            continue  # the learned activity -> segment table, not a snapshot entry
         try:
             e = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -154,6 +160,110 @@ def _derive(tool: str, args: dict) -> Optional[tuple[Any, str]]:
             if (e.get("data") or {}).get("id") == args.get("company_id"):
                 return e["data"], e["fetched_at"]
     return None
+
+
+# ------------------------------------------------------------------ recommend_products: keyed on the SEGMENT (user)
+#
+# "agricultrice", "agriculteur", "fellaha" and "farmer" are the same visitor for the platform: its engine derives the
+# segment from the activity and says so in the answer (client.segment). So a recommendation is stored under
+# (segment, governorate, income_frequency, category, microinsurance), never under the activity string, and the
+# activity -> segment pairs the platform returned are kept in a learned table. Offline: activity -> segment through
+# that table, then the hand-written synonyms below; exact key, else the nearest entry with the same category,
+# governorate and micro flag. Still only the platform's own cached answer: never re-scored, never reordered.
+
+RECO_TOOL = "recommend_segment"
+_LEARNED_FILE = "_activity_segments.json"  # leading "_": not a snapshot entry
+NO_ACTIVITY = ""  # the learned segment when no activity was sent
+
+SEGMENT_SYNONYMS: dict[str, tuple[str, ...]] = {
+    "agriculteurs": ("agricultrice", "agriculteur", "agricultrices", "agriculteurs", "fellah", "fellaha", "fella7",
+                     "fella7a", "fla7", "farmer", "paysan", "paysanne", "eleveur", "eleveuse", "mrabbi", "فلاح",
+                     "فلاحة"),
+    "professionnels": ("artisan", "artisane", "7rayfi", "7rayfiya", "hrfi", "7arfi", "commercant", "commercante",
+                       "tajer", "tajra", "chauffeur", "taxi", "louage", "shopkeeper", "trader", "craftsman",
+                       "independant", "independante", "حرفي", "تاجر"),
+    "entreprises": ("entreprise", "societe", "pme", "sarl", "company", "sharika", "شركة"),
+    "associations": ("association", "ong", "amicale", "mutuelle", "جمعية"),
+    "particuliers": ("salarie", "salariee", "employe", "employee", "fonctionnaire", "etudiant", "etudiante", "student",
+                     "femme au foyer", "housewife", "retraite", "retraitee", "retired", "sans emploi", "chomeur",
+                     "chomeuse", "unemployed", "particulier", "موظف", "طالب"),
+}
+
+
+def _reco_args(segment: Optional[str], body: dict) -> dict:
+    return {"segment": segment or "", "governorate": _fold(body.get("governorate") or ""),
+            "income_frequency": body.get("income_frequency") or "", "category": body.get("category") or "",
+            "microinsurance": bool(body.get("microinsurance"))}
+
+
+def _learned() -> dict:
+    try:
+        return json.loads((cache_dir() / _LEARNED_FILE).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _learn(activity: Optional[str], segment: str) -> None:
+    key = _fold(activity or NO_ACTIVITY).strip()
+    with _LOCK:
+        table = _learned()
+        if table.get(key) == segment:
+            return
+        table[key] = segment
+        try:
+            d = cache_dir()
+            d.mkdir(parents=True, exist_ok=True)
+            tmp = d / (_LEARNED_FILE + ".tmp")
+            tmp.write_text(json.dumps(table, ensure_ascii=False, indent=0), encoding="utf-8")
+            tmp.replace(d / _LEARNED_FILE)
+        except OSError as e:
+            log.warning("finall learned-segment write failed: %s", e)
+
+
+def segment_of(activity: Optional[str]) -> Optional[str]:
+    """The platform's segment for an activity, as far as we know it offline: the learned table (what the platform
+    itself answered), then the synonyms (whole words of the folded activity). None when unknown."""
+    key = _fold(activity or NO_ACTIVITY).strip()
+    table = _learned()
+    if key in table:
+        return table[key]
+    words = set(re.findall(r"\w+", key))
+    for seg, syns in SEGMENT_SYNONYMS.items():
+        for s in syns:
+            f = _fold(s)
+            if (" " in f and f in key) or f in words:
+                return seg
+    return None
+
+
+def _write_reco(body: dict, data: Any) -> None:
+    client = (data or {}).get("client") or {}
+    seg = client.get("segment") or ""
+    if body.get("activity") or not client.get("segment_derived_from_activity"):
+        _learn(body.get("activity"), seg)
+    _write(RECO_TOOL, _reco_args(seg, body), data)
+
+
+def _read_reco(body: dict) -> Optional[tuple[Any, str, str]]:
+    """(data, fetched_at, "exact" | "nearest") from the segment-keyed snapshot, or None."""
+    want = _reco_args(segment_of(body.get("activity")), body)
+    hit = _read(RECO_TOOL, want) if want["segment"] else None
+    match = "exact"
+    if hit is None:
+        same = [e for e in _entries(RECO_TOOL) if all(e["args"].get(k) == want[k]
+                                                      for k in ("category", "governorate", "microinsurance"))]
+        if not same:
+            return None
+        # Nearest: same segment first, then same income frequency, then the most recent.
+        same.sort(key=lambda e: (e["args"].get("segment") == want["segment"],
+                                 e["args"].get("income_frequency") == want["income_frequency"],
+                                 e.get("fetched_at", "")), reverse=True)
+        hit, match = same[0], "nearest"
+    data = dict(hit["data"] or {})
+    limit = body.get("limit")
+    if limit and isinstance(data.get("recommendations"), list):
+        data["recommendations"] = data["recommendations"][:int(limit)]  # a shorter list, same order
+    return data, hit["fetched_at"], match
 
 
 def snapshot_info() -> dict:
@@ -216,6 +326,11 @@ def call(tool: str, method: str, path: str, *, params: Optional[dict] = None, bo
         with _LOCK:
             STATE.api_answered, STATE.last_call_at, STATE.last_error = False, _now_iso(), str(e)
         log.warning("finall %s unavailable (%s): reading the snapshot", tool, e)
+        if tool == "recommend_products":
+            reco = _read_reco(args)
+            if reco is not None:
+                return Result(ok=True, data=reco[0], source="cache", cached_at=reco[1], cache_match=reco[2])
+            return Result(ok=False, error={"code": "unavailable", "message": str(e)}, source="none")
         hit = _read(tool, args)
         if hit is not None:
             return Result(ok=True, data=hit["data"], source="cache", cached_at=hit["fetched_at"])
@@ -226,7 +341,10 @@ def call(tool: str, method: str, path: str, *, params: Optional[dict] = None, bo
     with _LOCK:
         STATE.api_answered, STATE.last_call_at, STATE.last_error = True, _now_iso(), None
     if env["ok"]:
-        _write(tool, args, env.get("data"))
+        if tool == "recommend_products":
+            _write_reco(args, env.get("data"))  # keyed on the segment the platform derived, never the activity
+        else:
+            _write(tool, args, env.get("data"))
         return Result(ok=True, data=env.get("data"))
     err = env.get("error") if isinstance(env.get("error"), dict) else {"code": "invalid_input", "message": str(env.get("error"))}
     return Result(ok=False, error=err)
@@ -284,6 +402,19 @@ def governorates_to_cache() -> list[str]:
     return [g.strip() for g in settings.finall_cache_governorates.split(",") if g.strip()]
 
 
+def profiles_to_cache() -> list[tuple[str, Optional[str]]]:
+    """FINALL_CACHE_PROFILES "agricultrice:seasonal;artisan:monthly" -> [(activity, income_frequency)]."""
+    out = []
+    for item in settings.finall_cache_profiles.split(";"):
+        act, _, inc = item.strip().partition(":")
+        if act.strip():
+            out.append((act.strip(), inc.strip() or None))
+    return out
+
+
+CATEGORY_CODES = ("vehicle", "property", "health", "life", "accident", "agricultural", "credit-life", "other")
+
+
 def prefetch() -> dict:
     """Fetch the snapshot. Never raises; returns (and keeps in STATE) what each step gave."""
     report: dict = {"started_at": _now_iso()}
@@ -300,6 +431,21 @@ def prefetch() -> dict:
         if not r.ok and r.code == "invalid_input":  # the limit cap is not in the contract: retry with the documented max
             r = find_agencies(governorate=gov, limit=20)
         report[f"agencies:{gov}"] = (r.source, len((r.data or {}).get("results", []))) if r.ok else r.code
+    # The demo's recommendations: every profile x governorate x category, with and without the micro filter, with
+    # the same limit the bot asks for, so an outage still answers what the demo asks (keyed on the segment).
+    from assistant.finall.products import ASKED
+    ok = failed = 0
+    for act, inc in profiles_to_cache():
+        for gov in governorates_to_cache():
+            for cat in CATEGORY_CODES:
+                for micro in (True, None):
+                    if time.monotonic() < STATE.unreachable_until:
+                        failed += 1
+                        continue  # the API is down: do not wait 1.5 s 32 times
+                    r = recommend_products(governorate=gov, activity=act, income_frequency=inc, category=cat,
+                                           microinsurance=micro, limit=ASKED)
+                    ok, failed = (ok + 1, failed) if r.ok and r.source == "live" else (ok, failed + 1)
+    report["recommendations"] = {"live": ok, "not_fetched": failed}
     report["finished_at"] = _now_iso()
     STATE.prefetch = report
     log.info("finall snapshot: %s", report)

@@ -132,10 +132,13 @@ def test_prefetch_stores_reference_values_microinsurance_and_agencies(api, monke
     assert ("GET", "agencies/", {"governorate": "Sousse", "limit": "100"}) in sent
     assert ("GET", "agencies/", {"governorate": "Kairouan", "limit": "100"}) in sent
     assert report["reference_values"] == "live" and report["microinsurance_details"] == 1
-    assert client.snapshot_info()["files"] == 5
+    # 1 + 1 + 1 + 2 agency lists + 1 profile x 2 governorates x 8 categories x (micro, regular) = 37
+    assert report["recommendations"] == {"live": 32, "not_fetched": 0}
+    assert client.snapshot_info()["files"] == 37
 
 
-def test_prefetch_retries_agencies_with_the_documented_limit_if_100_is_refused(api):
+def test_prefetch_retries_agencies_with_the_documented_limit_if_100_is_refused(api, monkeypatch):
+    monkeypatch.setattr(settings, "finall_cache_governorates", "Kasserine")
     api.routes[("GET", "agencies/")] = [envelope("error_invalid_category"), envelope("find_agencies_governorate")]
     client.prefetch()
     limits = [q["params"].get("limit") for q in api.requests if q["path"] == "agencies/"]
@@ -168,6 +171,89 @@ def test_the_snapshot_lives_under_the_cache_dir_only(api, tmp_path):
     client.get_reference_values()
     files = list((tmp_path / "finall_cache").glob("*.json"))
     assert len(files) == 1 and json.loads(files[0].read_text(encoding="utf-8"))["tool"] == "get_reference_values"
+
+
+# ------------------------------------------------------------------ recommend_products: keyed on the segment
+
+FARMER = {"governorate": "Kairouan", "income_frequency": "seasonal", "category": "health", "limit": 3}
+DOWN = lambda: httpx2.ConnectError("refused", request=_req(None))
+
+
+def _go_down(api):
+    api.routes[("POST", "recommend/")] = DOWN()
+    client.STATE.unreachable_until = 0.0
+
+
+def test_the_default_preload_covers_the_demo_governorate():
+    from assistant.settings import Settings
+    govs = Settings.model_fields["finall_cache_governorates"].default
+    assert "Kairouan" in govs.split(",") and "agricultrice:seasonal" in Settings.model_fields["finall_cache_profiles"].default
+
+
+def test_prefetch_preloads_every_category_with_and_without_the_micro_filter(api, monkeypatch):
+    monkeypatch.setattr(settings, "finall_cache_governorates", "Kairouan")
+    client.prefetch()
+    sent = [q["body"] for q in api.requests if q["path"] == "recommend/"]
+    assert len(sent) == 16
+    assert {(b["category"], b.get("microinsurance", False)) for b in sent} == {
+        (c, m) for c in client.CATEGORY_CODES for m in (True, False)}
+    assert all(b["governorate"] == "Kairouan" and b["activity"] == "agricultrice" and b["income_frequency"] == "seasonal"
+               and b["limit"] == 3 for b in sent)
+
+
+def test_prefetch_stops_calling_once_the_api_is_unreachable(api):
+    for k in list(api.routes):
+        api.routes[k] = DOWN()
+    report = client.prefetch()
+    assert len(api.requests) < 10 and report["recommendations"]["live"] == 0
+
+
+def test_the_cache_key_is_the_segment_never_the_activity(api):
+    client.recommend_products(activity="agricultrice", **FARMER)
+    files = list(client.cache_dir().glob("recommend*.json"))
+    assert len(files) == 1
+    entry = json.loads(files[0].read_text(encoding="utf-8"))
+    assert entry["tool"] == "recommend_segment" and entry["args"]["segment"] == "agriculteurs"
+    assert "activity" not in entry["args"]
+    assert client._learned() == {"agricultrice": "agriculteurs"}  # what the platform itself answered
+
+
+@pytest.mark.parametrize("activity", ["agricultrice", "agriculteur", "fellaha", "farmer", "Agricultrice",
+                                      "je suis fellah"])
+def test_offline_every_name_of_the_same_person_finds_the_same_answer(api, activity):
+    live = client.recommend_products(activity="agricultrice", **FARMER)
+    _go_down(api)
+    r = client.recommend_products(activity=activity, **FARMER)
+    assert r.ok and r.source == "cache" and r.cache_match == "exact" and r.data == live.data
+
+
+def test_offline_the_synonyms_work_without_the_learned_table(api):
+    client.recommend_products(activity="agricultrice", **FARMER)
+    (client.cache_dir() / client._LEARNED_FILE).unlink()
+    _go_down(api)
+    r = client.recommend_products(activity="farmer", **FARMER)
+    assert r.ok and r.cache_match == "exact"
+
+
+def test_offline_the_nearest_entry_answers_with_the_same_category_governorate_and_flag(api):
+    live = client.recommend_products(activity="agricultrice", **FARMER)
+    _go_down(api)
+    r = client.recommend_products(activity="artisane", **{**FARMER, "income_frequency": "monthly"})
+    assert r.ok and r.source == "cache" and r.cache_match == "nearest" and r.data == live.data
+    assert not client.recommend_products(activity="agricultrice", **{**FARMER, "category": "vehicle"}).ok
+    assert not client.recommend_products(activity="agricultrice", **{**FARMER, "governorate": "Sousse"}).ok
+    assert not client.recommend_products(activity="agricultrice", microinsurance=True, **FARMER).ok
+
+
+def test_offline_a_shorter_limit_cuts_the_list_and_keeps_the_order(api):
+    two = envelope("recommend_products")
+    extra = dict(two["data"]["recommendations"][0], product_id="pr-second")
+    two["data"]["recommendations"].append(extra)
+    api.routes[("POST", "recommend/")] = two
+    client.recommend_products(activity="agricultrice", **FARMER)
+    _go_down(api)
+    r = client.recommend_products(activity="agricultrice", **{**FARMER, "limit": 1})
+    assert [x["product_id"] for x in r.data["recommendations"]] == ["pr-mae-sahtek"]
 
 
 # ------------------------------------------------------------------ /health
