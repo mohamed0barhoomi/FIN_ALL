@@ -142,7 +142,7 @@ def classify(text: str) -> Optional[str]:
         return 'off_topic'
     if len(toks) > 12:
         return None
-    from backend.services.discovery import advice_requested  # local import: no cycle at module load
+    from assistant.lang.advice import advice_requested  # local import: no cycle at module load
     if advice_requested(text):
         return None  # 'your call', 'chouf enti': the visitor wants advice, not small talk
     if any(t in DOMAIN_WORDS or t.isdigit() for t in toks):

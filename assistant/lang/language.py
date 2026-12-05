@@ -5,7 +5,7 @@ v1 core modes:
   - ar: Standard Arabic (RTL)
   - fr: French
   - en: English
-Extensible to dz, ly, de, tr via backend.config.LANGUAGE_REGISTRY.
+Extensible to dz, ly, de, tr via Dalila's LANGUAGE_REGISTRY (not carried over).
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import threading
 from functools import lru_cache
 from typing import Any
 
-from backend.services.derja import is_protected_code, normalize_tunisian_query, transliterate_arabizi_to_arabic
+from assistant.lang.derja import is_protected_code, normalize_tunisian_query, transliterate_arabizi_to_arabic
 
 ARABIC_CHAR_RE = re.compile(r"[\u0600-\u06FF]")
 LATIN_CHAR_RE = re.compile(r"[A-Za-z]")

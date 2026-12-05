@@ -7,9 +7,10 @@ from pathlib import Path
 import re
 import unicodedata
 
-from backend.services.derja import is_protected_code
+from assistant.lang.derja import is_protected_code
+from assistant.settings import settings
 
-PATH=Path(__file__).resolve().parents[1]/'resources/tunisian_lexicon.json'
+PATH=settings.tunisian_lexicon_file
 _WORDS=re.compile(r'[\w\u064b-\u065f\u0670\u0640]+',re.UNICODE)
 _AR_MARKS=re.compile('[\u064b-\u065f\u0670\u0640]')
 

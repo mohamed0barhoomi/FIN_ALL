@@ -17,8 +17,8 @@ import threading
 from pathlib import Path
 from typing import Any
 
-from backend.config import settings
-from backend.services.quantities import parse_quantities
+from assistant.settings import settings
+from assistant.lang.quantities import parse_quantities
 
 ARABIC_CHAR_RE = re.compile(r"[\u0600-\u06FF]")
 LATIN_CHAR_RE = re.compile(r"[A-Za-z]")

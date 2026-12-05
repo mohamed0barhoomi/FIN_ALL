@@ -3,43 +3,21 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, end of Phase 0 (plus post-review fixes).
+Last updated: 2026-12-05, end of Phase 1.
 
 ## Current phase
 
-**Phase 0 — DONE.** Next: **Phase 1** (not started).
+**Phase 0 — DONE. Phase 1 — DONE.** Next: **Phase 2** (not started; read SPEC.md for its scope and agree it with the user before starting).
 
 ## Finished and how it was verified
 
-Phase 0 — scaffolding:
-- Folder tree from `D:\Hackathon\Hackathon 3 FinAll\SPEC.md` created; empty `__init__.py` in `D:\Hackathon\Hackathon 3 FinAll\assistant\` and in its `providers\`, `knowledge\`, `guard\`, `lang\`, `tests\`. `D:\Hackathon\Hackathon 3 FinAll\assistant\prompts\` and `D:\Hackathon\Hackathon 3 FinAll\frontend\` hold only `.gitkeep`.
-- Copied, unmodified, from `D:\dev\hackatons\agentic_ai_AFI` (source is read-only, never modify it):
-  - `D:\dev\hackatons\agentic_ai_AFI\backend\services\{quantities,derja,language,tunisian_lexicon,conversation_intents}.py` → `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\`
-  - `D:\dev\hackatons\agentic_ai_AFI\backend\services\runtime.py` → `D:\Hackathon\Hackathon 3 FinAll\assistant\runtime.py`
-  - `D:\dev\hackatons\agentic_ai_AFI\backend\services\{egress,learning,router,discovery}.py` → `D:\Hackathon\Hackathon 3 FinAll\reference\`
-  - `D:\dev\hackatons\agentic_ai_AFI\data\derja_lexicon.json`, `D:\dev\hackatons\agentic_ai_AFI\backend\resources\tunisian_lexicon.json`, `D:\dev\hackatons\agentic_ai_AFI\backend\resources\TUNISIAN_LEXICON_SOURCES.txt` → `D:\Hackathon\Hackathon 3 FinAll\data\`
-  - `TUNISIAN_LEXICON_SOURCES.txt` also copied to `D:\Hackathon\Hackathon 3 FinAll\TUNISIAN_LEXICON_SOURCES.txt` (tracked; `data\` is git-ignored).
-- `D:\Hackathon\Hackathon 3 FinAll\.env.example` holds the non-secret defaults with `GROQ_API_KEY`, `ANTHROPIC_API_KEY`, `GROQ_MODEL`, `OLLAMA_MODEL`, `FORCE_PROVIDER` empty. `D:\Hackathon\Hackathon 3 FinAll\.env` is a copy of it (user fills the keys). `.gitignore`, `requirements.txt` written.
-- `D:\Hackathon\Hackathon 3 FinAll\.venv` created with Python 3.14.7; `pip install -r requirements.txt` succeeded fully (uvicorn[standard] included, no fallback needed).
-- Verified: `langdetect` in the venv detects `fr` and `en` correctly; `pytest -q` → 2 passed (`D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_scaffold.py`, file-presence check).
-- git repo initialised on `main` in `D:\Hackathon\Hackathon 3 FinAll`; `core.autocrlf=input` (repo-local).
+Phase 0 — scaffolding: folder tree, Dalila lang modules copied, venv (Python 3.14.7), requirements installed, git on `main` with `core.autocrlf=input`. Details in git history (commits 10399da, 8fc82aa).
 
-## Next phase: Phase 1 — make assistant\lang\ import and run under the new paths
-
-Work (fix imports and file paths only, never logic — ask the user before any logic change):
-1. Write `D:\Hackathon\Hackathon 3 FinAll\assistant\settings.py` (pydantic-settings, reads `D:\Hackathon\Hackathon 3 FinAll\.env`) with at least `derja_lexicon_file` (`DERJA_LEXICON_PATH`, default `data/derja_lexicon.json`) and `tunisian_lexicon_file` (`TUNISIAN_LEXICON_PATH`, default `data/tunisian_lexicon.json`), resolved relative to `D:\Hackathon\Hackathon 3 FinAll`. Empty `.env` values must fall back to the defaults in SPEC.md.
-2. `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\derja.py`: repoint its settings import so `settings.derja_lexicon_file` comes from `assistant.settings`.
-3. `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\tunisian_lexicon.py`: line 12 hardcodes `PATH = Path(__file__).resolve().parents[1] / 'resources/tunisian_lexicon.json'` (→ nonexistent `assistant\resources\`). Repoint to `settings.tunisian_lexicon_file`.
-4. `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\language.py` and `...\assistant\lang\tunisian_lexicon.py`: change only their derja import path.
-5. Create `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\advice.py` containing exactly `advice_requested` plus its three module-level regexes `_ADVICE_PHRASE_RE`, `_ADVICE_ARABIC_RE`, `_ADVICE_TOKEN_RE`, copied from `D:\Hackathon\Hackathon 3 FinAll\reference\discovery.py`. Nothing else from discovery.py. Then change the lazy import at `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\conversation_intents.py` line 145 to point at `assistant.lang.advice`.
-6. `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\quantities.py` and `D:\Hackathon\Hackathon 3 FinAll\assistant\runtime.py`: pure stdlib, zero internal imports — touch nothing.
-
-**Acceptance test (Phase 1):** a new `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_lang.py`, and `.\.venv\Scripts\python.exe -m pytest -q` (run from the project root) all green, with:
-- every module in `assistant\lang\` imports (`import assistant.lang.X` for all 6 modules incl. advice);
-- the language detector returns exactly `'fr'` for a French sentence and exactly `'en'` for an English sentence — **assert equality, never just "returned something"**, and never `'und'` (that is the silent-failure signature of a missing langdetect);
-- a Derja Arabic-script sentence and an Arabizi sentence are each detected as Derja/Arabizi (use whatever labels language.py actually returns — read it first);
-- the Tunisian lexicon loads from `D:\Hackathon\Hackathon 3 FinAll\data\` (non-empty), and so does the Derja lexicon;
-- `advice_requested` returns True on an advice-seeking phrase and False on a neutral one.
+Phase 1 — `assistant\lang\` imports and runs under the new paths (imports/paths only, no logic changed):
+- New `D:\Hackathon\Hackathon 3 FinAllssistant\settings.py`: Dalila config.py shape (`PROJECT_ROOT = Path(__file__).resolve().parent.parent`, absolute `env_file`, path properties `derja_lexicon_file` / `tunisian_lexicon_file`). Holds every SPEC .env variable. A before-validator maps `""` to the default for `llm_mode`, `secure_mode`, `derja_lexicon_path`, `tunisian_lexicon_path` only; keys, models and `force_provider` stay legitimately empty.
+- The 5 `backend.*` imports repointed: `derja.py` (settings → `assistant.settings`, quantities → `assistant.lang.quantities`), `language.py` and `tunisian_lexicon.py` (derja → `assistant.lang.derja`), `conversation_intents.py` line 145 lazy import → `assistant.lang.advice`. `tunisian_lexicon.py` `PATH` now `settings.tunisian_lexicon_file`. `language.py` docstring line 8 reworded (comment only).
+- New `D:\Hackathon\Hackathon 3 FinAllssistant\langdvice.py`: `advice_requested` + `_ADVICE_TOKEN_RE`, `_ADVICE_ARABIC_RE`, `_ADVICE_PHRASE_RE`, copied verbatim from `reference\discovery.py` lines 172-212.
+- Verified: `grep -rn "backend\." assistant/` → zero hits. `pytest -q` → 18 passed (`assistant	ests	est_lang.py`: 6 module imports, lexicon paths `.exists()`, empty-env fallback, exact `fr`/`en`, langdetect not `und`, Derja arabic → `('tn','arabic')`, Arabizi → `('tn','arabizi')`, both lexicons non-empty, advice True/False). Also checked from `C:\` with PYTHONPATH: lexicon paths resolve to the project's `data\`.
 
 ## Commands
 
