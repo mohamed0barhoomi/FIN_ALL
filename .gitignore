@@ -5,5 +5,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 frontend/dist/
-data/
+data/*.tmp
+data/cache/*.tmp
+data/cache/
 logs/

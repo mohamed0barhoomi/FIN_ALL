@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 import json
+import logging
 from pathlib import Path
 import re
 import unicodedata
@@ -24,12 +25,21 @@ def _key(text):
     return text
 
 
+log=logging.getLogger(__name__)
+
+
 @lru_cache(maxsize=1)
 def _index():
-    data=json.loads(PATH.read_text(encoding='utf-8'))
+    # Degrade, never die: a missing or broken lexicon must not raise on the demo's first message.
+    # lru_cache does not cache exceptions, so a raise here would fire on every single turn.
+    try:
+        data=json.loads(PATH.read_text(encoding='utf-8'))
+    except (OSError,ValueError) as e:
+        log.error('tunisian lexicon unavailable at %s (%s): lexical hints are OFF',PATH,e)
+        return {'entries':[]},{},{}
     result={}
     skeletons={}
-    for entry in data['entries']:
+    for entry in data.get('entries') or []:
         keys={_key(alias) for alias in entry['aliases']}
         for key in keys:
             result.setdefault(key,[]).append(entry)
