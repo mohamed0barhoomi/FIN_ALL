@@ -159,9 +159,10 @@ commitment wording (garanti, مضمون, accepté).
     DERJA_LEXICON_PATH=data/derja_lexicon.json
     TUNISIAN_LEXICON_PATH=data/tunisian_lexicon.json
 
-The values shown are the intended defaults. `.env.example` ships with every value empty; the
-user fills `.env` (never read, printed or committed by an agent). `settings.py` (Phase 1+) should
-apply the defaults above when a value is empty.
+The values shown are the defaults, and `.env.example` carries them (DAILY_TOKEN_BUDGET=200000).
+Only the secrets and user-chosen values are empty there: GROQ_API_KEY, ANTHROPIC_API_KEY,
+GROQ_MODEL, OLLAMA_MODEL, FORCE_PROVIDER. The user fills `.env` (never read, printed or committed
+by an agent). `settings.py` (Phase 1+) should still apply these defaults when a value is empty.
 
 ## Roadmap
 

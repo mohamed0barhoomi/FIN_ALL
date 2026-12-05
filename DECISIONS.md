@@ -8,4 +8,7 @@
 - 2026-12-05 — Added TUNISIAN_LEXICON_PATH setting. Reason: lang/tunisian_lexicon.py hardcodes a resources/ path that does not exist in this layout.
 - 2026-12-05 — advice_requested extracted into new assistant/lang/advice.py (Phase 1) instead of copying discovery.py. Reason: only 3 regexes + 1 function needed; our own finance discovery is written in Phase 3.
 - 2026-12-05 — Phase 0 smoke test assistant/tests/test_scaffold.py (file presence only). Reason: every phase must end with a passing pytest run; pytest with no tests exits 5.
+- 2026-12-05 — .env.example/.env carry the non-secret defaults (DAILY_TOKEN_BUDGET=200000); only keys and user-chosen models are empty. Reason: user corrected the earlier "all values empty" instruction.
+- 2026-12-05 — git core.autocrlf=input (repo-local). Reason: CRLF churn would make phase diffs unreadable.
+- 2026-12-05 — All paths in START_HERE.md/STATE.md are absolute; every command starts with Set-Location to the project root. Reason: the agent session's default folder is another project's git repo.
 - 2026-12-05 — Kept Python 3.14.7 (system default). Reason: all requirements, including uvicorn[standard], installed as wheels without a compiler.
