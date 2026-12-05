@@ -3,7 +3,7 @@ import { LANGUAGES, LANG_BY_CODE } from './i18n/languages';
 import { EXAMPLES, strings, sttText } from './i18n/strings';
 import { MAX_MESSAGE, getCatalogue, getHealth, sendChat } from './services/api';
 import { useVoice } from './hooks/useVoice';
-import { NotionCard, OfferCard } from './components/Cards';
+import { NotionCard, ProductCard } from './components/Cards';
 import ConsentDialog from './components/ConsentDialog';
 
 // Consent is per STT path: agreeing to our server is not agreeing to Groq.
@@ -53,7 +53,7 @@ export default function App() {
     getHealth().then(setHealth).catch(() => setNetError(true));
     getCatalogue()
       .then((c) => setCatalogue({
-        offres: Object.fromEntries(c.offres.map((o) => [o.id, o])),
+        offres: Object.fromEntries((c.offres || []).map((o) => [o.id, o])),
         notions: Object.fromEntries(c.notions.map((n) => [n.id, n])),
       }))
       .catch(() => setNetError(true));
@@ -156,7 +156,7 @@ export default function App() {
             );
           }
           const rtl = m.script === 'arabic';
-          const offers = (m.offer_ids || []).map((id) => catalogue.offres[id]).filter(Boolean);
+          const offers = m.products || [];
           const notions = (m.notion_ids || []).map((id) => catalogue.notions[id]).filter(Boolean);
           const fictif = new Set(m.fictif_ids || []);
           const mt = strings(m.lang);
@@ -168,6 +168,9 @@ export default function App() {
                 <div className="meta" dir="ltr">
                   <span className={`badge provider p-${m.provider}`}>{providerLabel(m.provider)}</span>
                   {fictif.size > 0 && <span className="badge fictif">{mt.fictif}</span>}
+                  {m.data_source === 'cache' && (
+                    <span className="badge fictif">{mt.snapshot} {(m.data_snapshot_at || '').slice(0, 16).replace('T', ' ')}</span>
+                  )}
                   {voice.ttsSupported && (
                     <button type="button" className="link" onClick={() => voice.speak(m.id, m.text, { replyLang: m.lang, script: m.script })}>
                       🔊 {mt.replay}
@@ -178,7 +181,7 @@ export default function App() {
               {(offers.length > 0 || notions.length > 0) && (
                 <div className="cards">
                   {notions.map((n) => <NotionCard key={n.id} notion={n} fictif={fictif.has(n.id)} t={mt} />)}
-                  {offers.map((o) => <OfferCard key={o.id} offer={o} fictif={fictif.has(o.id)} t={mt} />)}
+                  {offers.map((p) => <ProductCard key={p.id} product={p} t={mt} />)}
                 </div>
               )}
               {last && m.choices?.length > 0 && (

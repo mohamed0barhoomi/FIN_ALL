@@ -4,12 +4,17 @@ Each check raises Rejected(reason) with a reason counted in metrics (bad_id, com
 unknown_number). The checks are strict on what matters and deliberately NOT on what a fluent reply naturally
 contains:
 
+Fiches are our notions (pydantic models) and the platform's products (dicts, exactly as recommend_products returned
+them). Product, company and agency ids (pr-..., co-..., imf-..., ag-...) are never read as numbers.
+
 - numbers: a number is allowed if it appears in the fiches sent (fields, summaries, names, source), in the
   visitor's own stated amounts, is an integer <= 10 ("2 offres", "1er"), or is the current year. Anything else
   is an invented figure. Digits used as Arabizi letters (n7eb, 3ardh, 9addeh) are not numbers;
-- length: a reply body longer than MAX_LENGTH_RATIO x the summaries it is based on (the summary in the reply's
-  style of each fiche shown, + LENGTH_SLACK characters for the one "why it fits" / tie question sentence) is
-  padding: rejected as too_long. Padding has no other signature the validator can see;
+- length: a reply body longer than MAX_LENGTH_RATIO x the text it is based on (a notion's summary in the reply's
+  style; a product's reasons + to_verify) + LENGTH_SLACK characters is padding: rejected as too_long. Padding has
+  no other signature the validator can see;
+- commitment: "garanti(e)" is a promise and is rejected; the NOUN "les garanties" (an insurance's coverage, in the
+  platform's own reasons: "Garanties détaillées publiées") is not;
 - script: Arabic-script style -> mostly Arabic letters; fr / en / arabizi -> that language as language.py
   reads it. Never loosened to make a style pass: a style that keeps failing goes back to the template
   (settings.model_styles), as a measured result.
@@ -21,7 +26,9 @@ import re
 from datetime import date
 from typing import Iterable, Optional
 
-from assistant.knowledge.store import Need, Notion, Offre
+from pydantic import BaseModel
+
+from assistant.knowledge.store import Need, Notion
 from assistant.lang.language import detect_language_and_script
 from assistant.providers.base import ModelOutput
 
@@ -41,7 +48,7 @@ class Rejected(Exception):
 # ------------------------------------------------------------------ numbers
 
 _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
-_ID_RE = re.compile(r"\b(?:OFF|NOT)-\d+\b", re.I)
+_ID_RE = re.compile(r"\b(?:OFF|NOT|AVA)-\d+\b|\b(?:pr|co|imf|ag|mut)-[\w-]+", re.I)
 # "3 000" / "3.000" / "3,000" (thousands groups of exactly 3 digits) or a plain number "12", "3,5", "1.5".
 _NUMBER_RE = re.compile(r"\d{1,3}(?:[   .,]\d{3})+(?!\d)|\d+(?:[.,]\d+)?")
 _LATIN_LETTER = re.compile(r"[A-Za-zÀ-ÿ]")
@@ -71,10 +78,29 @@ def numbers_in(text: str) -> list[float]:
     return out
 
 
-def allowed_numbers(fiches: Iterable[Offre | Notion], need: Optional[Need], extra: Iterable[float] = ()) -> set[float]:
+Fiche = Notion | dict  # a notion, or one product as the platform returned it
+
+
+def _data(f: Fiche) -> dict:
+    return f.model_dump(mode="json") if isinstance(f, BaseModel) else dict(f)
+
+
+def _names(f: Fiche) -> list[str]:
+    if isinstance(f, BaseModel):
+        return [x for x in (getattr(f, "titre", None),) if x]
+    return [str(f[k]) for k in ("name", "company_name", "category_label") if f.get(k)]
+
+
+def _base_text(f: Fiche, style: str) -> str:
+    if isinstance(f, BaseModel):
+        return getattr(f, _SUMMARY_FIELD.get(style, "resume_fr")).strip()
+    return " ".join(str(x) for x in [*(f.get("reasons") or []), *(f.get("to_verify") or [])])
+
+
+def allowed_numbers(fiches: Iterable[Fiche], need: Optional[Need], extra: Iterable[float] = ()) -> set[float]:
     allowed: set[float] = set(float(n) for n in range(0, 11)) | {float(date.today().year)} | {float(x) for x in extra}
     for f in fiches:
-        data = f.model_dump(mode="json")
+        data = _data(f)
         for v in _walk(data):
             if isinstance(v, bool):
                 continue
@@ -114,25 +140,28 @@ _PRESSURE_RE = re.compile(
     r"|\blazem t\w*\b|\bas3a\b|\bfissa3\b|\bbel ghosba\b|لازمك|لازم تـ?\w*|فيسع|بالغصبة|أسرع",
     re.I,
 )
+# The noun "les garanties" (what an insurance covers) is not the promise "garanti": removed before the check.
+_COVERAGE_NOUN_RE = re.compile(
+    r"\b(?:les|des|vos|ses|aux|mes|leurs|nos|ces)\s+garanties\b|\bgaranties\s+(?:d[ée]taill|publi|couvert|propos)\w*",
+    re.I)
 _ARABIC_LETTER = re.compile(r"[ء-يٱ-ۓ]")
 _ANY_LATIN = re.compile(r"[A-Za-z]")
 
 
-def _strip_names(text: str, fiches: Iterable[Offre | Notion]) -> str:
-    """Offer names and institutions are Latin even in an Arabic reply: they do not count for the script."""
+def _strip_names(text: str, fiches: Iterable[Fiche]) -> str:
+    """Product, company and notion names are Latin even in an Arabic reply: they do not count for the script."""
     for f in fiches:
-        for name in (getattr(f, "nom", None), getattr(f, "institution", None), getattr(f, "titre", None)):
-            if name:
-                text = text.replace(name, " ")
+        for name in _names(f):
+            text = text.replace(name, " ")
     return _ID_RE.sub(" ", text)
 
 
-def length_limit(style: str, fiches: Iterable[Offre | Notion]) -> int:
-    base = sum(len(getattr(f, _SUMMARY_FIELD.get(style, "resume_fr")).strip()) for f in fiches)
+def length_limit(style: str, fiches: Iterable[Fiche]) -> int:
+    base = sum(len(_base_text(f, style)) for f in fiches)
     return int(base * MAX_LENGTH_RATIO) + LENGTH_SLACK
 
 
-def check_length(text: str, style: str, fiches: Iterable[Offre | Notion]) -> None:
+def check_length(text: str, style: str, fiches: Iterable[Fiche]) -> None:
     fiches = list(fiches)
     if not fiches:
         return
@@ -141,7 +170,7 @@ def check_length(text: str, style: str, fiches: Iterable[Offre | Notion]) -> Non
         raise Rejected("too_long", f"{got} characters, limit {limit}")
 
 
-def check_script(text: str, style: str, fiches: Iterable[Offre | Notion]) -> None:
+def check_script(text: str, style: str, fiches: Iterable[Fiche]) -> None:
     body = _strip_names(text, fiches)
     ar = len(_ARABIC_LETTER.findall(body))
     lat = len(_ANY_LATIN.findall(body))
@@ -159,21 +188,22 @@ def check_script(text: str, style: str, fiches: Iterable[Offre | Notion]) -> Non
 
 # ------------------------------------------------------------------ the validator
 
-def validate(out: ModelOutput, *, style: str, offers: list[Offre], notions: list[Notion], need: Optional[Need],
+def validate(out: ModelOutput, *, style: str, products: list[dict], notions: list[Notion], need: Optional[Need],
              extra_numbers: Iterable[float] = ()) -> None:
-    """`offers` / `notions`: exactly what the code decided to show, i.e. what the prompt carried."""
-    want_o, want_n = {o.id for o in offers}, {n.id for n in notions}
-    if set(out.offer_ids) != want_o or set(out.notion_ids) != want_n:
-        raise Rejected("bad_id", f"got {out.offer_ids}/{out.notion_ids}, want {sorted(want_o)}/{sorted(want_n)}")
-    m = _COMMITMENT_RE.search(out.reply_text)
+    """`products` / `notions`: exactly what the code decided to show, i.e. what the prompt carried."""
+    want_o, want_n = [str(p.get("product_id")) for p in products], {n.id for n in notions}
+    if set(out.offer_ids) != set(want_o) or set(out.notion_ids) != want_n:  # the frame keeps the platform's order
+        raise Rejected("bad_id", f"got {out.offer_ids}/{out.notion_ids}, want {want_o}/{sorted(want_n)}")
+    m = _COMMITMENT_RE.search(_COVERAGE_NOUN_RE.sub(" ", out.reply_text))
     if m:
         raise Rejected("commitment_wording", m.group(0))
     m = _PRESSURE_RE.search(out.reply_text)
     if m:
         raise Rejected("pressure_wording", m.group(0))
-    check_length(out.reply_text, style, [*offers, *notions])
-    check_script(out.reply_text, style, [*offers, *notions])
-    allowed = allowed_numbers([*offers, *notions], need, extra_numbers)
+    fiches = [*products, *notions]
+    check_length(out.reply_text, style, fiches)
+    check_script(out.reply_text, style, fiches)
+    allowed = allowed_numbers(fiches, need, extra_numbers)
     unknown = [n for n in numbers_in(out.reply_text) if n not in allowed]
     if unknown:
         raise Rejected("unknown_number", ", ".join(f"{n:g}" for n in unknown))

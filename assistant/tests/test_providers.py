@@ -22,9 +22,10 @@ from assistant.providers.base import Completion, ProviderError
 from assistant.providers.local import PooledProvider
 from assistant.settings import settings
 
-CREDIT_FR = "Je voudrais un crédit de 3000 DT"  # -> OFF-002
-GOOD = json.dumps({"reply_text": "Ce microcrédit va de 500 à 5000 DT, donc vos 3000 DT entrent dans la fourchette.",
-                   "offer_ids": ["OFF-002"], "notion_ids": []}, ensure_ascii=False)
+CREDIT_FR = "Je cherche une assurance santé à Kairouan, je suis agricultrice, mes revenus sont saisonniers"  # -> pr-mae-sahtek (the platform stub)
+GOOD = json.dumps({"reply_text": "Sahtek de M A E est une assurance santé ouverte aux particuliers, avec 2 agences à "
+                                 "Kairouan. Le tarif n'est pas publié : demandez un devis à l'agence.",
+                   "offer_ids": ["pr-mae-sahtek"], "notion_ids": []}, ensure_ascii=False)
 
 
 class Stub:
@@ -106,7 +107,7 @@ def test_secure_mode_calls_ollama_and_never_groq(stubs, monkeypatch, how):
     if how == "setting":
         monkeypatch.setattr(settings, "secure_mode", True)
     body = post(TestClient(app), CREDIT_FR, secure=(how == "request"))
-    assert body["provider"] == "ollama" and body["offer_ids"] == ["OFF-002"]
+    assert body["provider"] == "ollama" and body["offer_ids"] == ["pr-mae-sahtek"]
     assert set(made) == {"ollama"}  # Groq and Claude were not even constructed
 
 
@@ -213,10 +214,10 @@ def test_ollama_down_is_a_transport_error():
 
 def test_a_think_block_is_stripped_before_the_validator(stubs, monkeypatch):
     sent = []
-    p = _ollama("qwen3:8b", _chat_reply("<think>the user wants a credit of 3000 DT</think>\n" + GOOD, sent))
+    p = _ollama("qwen3:8b", _chat_reply("<think>the user wants health insurance in Kairouan</think>\n" + GOOD, sent))
     monkeypatch.setattr(pipeline, "ollama_provider", lambda: PooledProvider(p))
     body = post(TestClient(app), CREDIT_FR, secure=True)
-    assert body["provider"] == "ollama" and body["offer_ids"] == ["OFF-002"] and "think" not in body["reply_text"]
+    assert body["provider"] == "ollama" and body["offer_ids"] == ["pr-mae-sahtek"] and "think" not in body["reply_text"]
 
 
 def test_a_reply_that_is_only_chain_of_thought_falls_to_the_template(stubs, monkeypatch):
@@ -224,7 +225,7 @@ def test_a_reply_that_is_only_chain_of_thought_falls_to_the_template(stubs, monk
     p = _ollama("qwen3:8b", _chat_reply("<think>Okay, the user wants me to pick an offer. Let me", sent))
     monkeypatch.setattr(pipeline, "ollama_provider", lambda: PooledProvider(p))
     body = post(TestClient(app), CREDIT_FR, secure=True)
-    assert body["provider"] == "template" and body["offer_ids"] == ["OFF-002"]
+    assert body["provider"] == "template" and body["offer_ids"] == ["pr-mae-sahtek"]
     assert len(sent) == 1  # not retried: the same prompt would think again
 
 
@@ -262,7 +263,7 @@ def test_local_timeout_falls_to_the_template_with_a_200(stubs, monkeypatch):
     monkeypatch.setattr(settings, "local_model_timeout_seconds", 0.3)
     t0 = time.monotonic()
     body = post(TestClient(app), CREDIT_FR, secure=True)
-    assert body["provider"] == "template" and body["offer_ids"] == ["OFF-002"]
+    assert body["provider"] == "template" and body["offer_ids"] == ["pr-mae-sahtek"]
     assert time.monotonic() - t0 < 1.5  # the turn did not wait for the model to finish
     assert slow.threads and slow.threads[0].startswith("dalila_chat")  # the call ran on runtime.CHAT_POOL
     time.sleep(0.8)  # let the stub's worker finish before the next test borrows the pool
@@ -271,7 +272,7 @@ def test_local_timeout_falls_to_the_template_with_a_200(stubs, monkeypatch):
 def test_local_provider_error_falls_to_the_template(stubs, monkeypatch):
     stubs(ollama={"reply": ProviderError("timeout"), "local": True})
     body = post(TestClient(app), CREDIT_FR, secure=True)
-    assert body["provider"] == "template" and body["offer_ids"] == ["OFF-002"]
+    assert body["provider"] == "template" and body["offer_ids"] == ["pr-mae-sahtek"]
 
 
 def test_cloud_gets_the_cloud_budget_and_local_what_remains(stubs, monkeypatch):

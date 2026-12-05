@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from assistant.api import app
 from assistant.guard.validate import Rejected, _PRESSURE_RE, validate
 from assistant.knowledge import discovery, store
-from assistant.knowledge.store import NOTIONS_FILE, Need, Notion, Offre, filter_offres, load_offres
+from assistant.knowledge.store import NOTIONS_FILE, Notion
 from assistant.providers import template
 from assistant.providers.base import ModelOutput
 from assistant.settings import settings
@@ -24,16 +24,6 @@ def say(client, message, sid=None, **extra):
     r = client.post("/assistant/chat", json={"message": message, "session_id": sid, **extra})
     assert r.status_code == 200, r.text
     return r.json()
-
-
-@pytest.fixture
-def two_insurances(monkeypatch):
-    """A second kind of insurance, so "what do you want to protect?" has two buttons and is really asked."""
-    base = json.loads(store.OFFRES_FILE.read_text(encoding="utf-8"))[0]
-    extra = Offre.model_validate({**base, "id": "OFF-901", "nom": "Démo Habitation", "type": "assurance_habitation",
-                                  "public_cible": []})
-    offres, rejects = store._offres_loaded()
-    monkeypatch.setattr(store, "_offres_loaded", lambda: ((*offres, extra), rejects))
 
 
 NEVER_UNDERSTOOD = ("Ma fhemtekch", "ما فهمتكش", "pas bien compris", "did not quite understand")
@@ -55,26 +45,26 @@ def test_arabic_greeting(client):
 
 
 def test_greeting_with_a_french_request_stays_french(client):
-    body = say(client, "Salam, je voudrais un crédit pour mon atelier")
+    body = say(client, "Salam, je voudrais une assurance santé")
     assert body["lang"] == "fr" and "?" in body["reply_text"]
 
 
 def test_greeting_with_a_request_is_a_request(client):
-    body = say(client, "salam, n7eb kridi")
-    assert body["lang"] == "tn" and "9addeh" in body["reply_text"]
+    body = say(client, "salam, n7eb ta2min")
+    assert body["lang"] == "tn" and body["reply_text"] == template.t("q_categorie", "arabizi")
 
 
 # ------------------------------------------------------------------ B1: never the same question twice in a row
 
-def test_question_is_never_repeated_identically(client, two_insurances):
+def test_question_is_never_repeated_identically(client):
     t1 = say(client, "n7eb ta2min")
-    assert t1["reply_text"] == template.t("q_assurance_quoi", "arabizi") and len(t1["choices"]) == 2
+    assert t1["reply_text"] == template.t("q_categorie", "arabizi") and len(t1["choices"]) == 8
     t2 = say(client, "ta2min", t1["session_id"])  # the live bug: the same question came back
     assert t2["reply_text"] != t1["reply_text"]
-    assert template.MISSING_LABELS["arabizi"]["assurance_quoi"] in t2["reply_text"]  # names what is missing
+    assert template.MISSING_LABELS["arabizi"]["categorie"] in t2["reply_text"]  # names what is missing
     assert t2["choices"] == t1["choices"]  # with the buttons attached
     t3 = say(client, "ta2min", t1["session_id"])
-    assert t3["reply_text"] not in (t2["reply_text"], t1["reply_text"]) and t3["offer_ids"]  # recommend instead
+    assert t3["reply_text"] != t2["reply_text"]  # the category is required: asked again, never twice alike
 
 
 def test_type_question_alternates_and_never_repeats(client):
@@ -87,17 +77,17 @@ def test_type_question_alternates_and_never_repeats(client):
 
 # ------------------------------------------------------------------ B1: a free answer is an answer
 
-@pytest.mark.parametrize("answer, quoted", [("pc", "pc"), ("nheb nehmi l pc", "pc"), ("ma voiture", "voiture")])
-def test_free_text_answer_to_a_pending_question_is_the_answer(client, two_insurances, answer, quoted):
+@pytest.mark.parametrize("answer, quoted", [("pc", "pc"), ("nheb nehmi l pc", "pc"), ("mon ordinateur", "ordinateur")])
+def test_free_text_answer_to_a_pending_question_is_the_answer(client, answer, quoted):
     t1 = say(client, "n7eb ta2min")
     t2 = say(client, answer, t1["session_id"])
     assert not any(w in t2["reply_text"] for w in NEVER_UNDERSTOOD)
-    assert quoted in t2["reply_text"] and template.t("no_match", "arabizi", what="").split()[0] in t2["reply_text"]
-    assert t2["offer_ids"], "then: here is what we do have"
+    assert quoted in t2["reply_text"] and t2["offer_ids"] == []  # no platform category covers it: said so
+    assert len(t2["choices"]) == 8, "then: the categories that do exist"
 
 
 @pytest.mark.parametrize("message, lang, quoted", [("nheb nehmi l pc", "tn", "pc"),
-                                                   ("Je veux assurer ma voiture", "fr", "voiture"),
+                                                   ("Je veux assurer mon ordinateur", "fr", "ordinateur"),
                                                    ("I want to insure my phone", "en", "phone")])
 def test_protect_x_with_no_question_pending_is_answered_honestly(client, message, lang, quoted):
     body = say(client, message)
@@ -105,22 +95,12 @@ def test_protect_x_with_no_question_pending_is_answered_honestly(client, message
     assert not any(w in body["reply_text"] for w in NEVER_UNDERSTOOD)
 
 
-@pytest.mark.parametrize("message, what", [
-    ("n7eb kridi bech nebda machrou3 fel fla7a b 3000 dinar", "el fla7a"),
-    ("Je veux un crédit agricole de 3000 DT", "l'agriculture"),
-])
-def test_no_match_names_what_the_catalogue_does_not_cover(client, message, what):
-    body = say(client, message)
-    assert what in body["reply_text"] and body["offer_ids"] == ["OFF-002"]  # and what exists without it
-
-
-def test_no_match_with_nothing_in_the_family(client):
-    body = say(client, "n7eb tawfir")  # the samples have no savings offer at all
-    for _ in range(3):
-        if body["offer_ids"] or body["choices"] and "tawfir" in body["choices"]:
-            break
-        body = say(client, "20 dinar", body["session_id"])
+@pytest.mark.parametrize("message", ["n7eb tawfir", "n7eb kridi bech nebda machrou3 fel fla7a b 3000 dinar",
+                                     "Je veux un crédit agricole de 3000 DT"])
+def test_what_the_platform_does_not_list_is_said_honestly(client, message):
+    body = say(client, message)  # savings and credit: no products on the platform (credit deliberately out of scope)
     assert not any(w in body["reply_text"] for w in NEVER_UNDERSTOOD) and body["offer_ids"] == []
+    assert "FinAll" in body["reply_text"]
 
 
 # ------------------------------------------------------------------ B2: the avantage fiche type
@@ -182,7 +162,7 @@ def test_avantage_beats_besoin():
 @pytest.mark.parametrize("style", ["fr", "en", "ar", "arabizi"])
 def test_avantage_answer_always_carries_its_cost_and_never_an_offer_alone(style):
     av = next(n for n in store.load_notions() if n.id == "AVA-002")  # no etape, no pour_qui
-    r = template.avantage_reply(av, None, style)
+    r = template.avantage_reply(av, style)
     field = {"fr": "fr", "en": "fr", "ar": "derja_ar", "arabizi": "arabizi"}[style]
     text = r.reply_text
     assert text.index(getattr(av.gain, field)) < text.index(getattr(av.cout, field))
@@ -201,18 +181,6 @@ def test_no_avantage_fiche_is_said_honestly(client):
     assert body["reply_text"] == template.t("avantage_sans_fiche", "arabizi")
 
 
-# ------------------------------------------------------------------ cash as a need
-
-def test_cash_need_excludes_only_offers_that_refuse_cash():
-    offres = list(load_offres())
-    no_cash = offres[0].model_copy(update={"id": "OFF-950", "paiement_cash": False})
-    unknown = offres[0].model_copy(update={"id": "OFF-951", "paiement_cash": None})
-    pool = [offres[0], no_cash, unknown]
-    got = [o.id for o in filter_offres(Need(type="assurance", cash=True), pool, show_fictitious=True)]
-    assert got == ["OFF-001", "OFF-951"]  # a field not filled never excludes; the stated "yes" ranks first
-    assert len(filter_offres(Need(type="assurance"), pool, show_fictitious=True)) == 3
-
-
 # ------------------------------------------------------------------ B3: tone
 
 def test_no_template_string_carries_pressure_or_commitment():
@@ -227,42 +195,37 @@ def test_no_template_string_carries_pressure_or_commitment():
                                   "Lazem t7el compte.", "لازمك تحل حساب.", "Ne ratez pas cette offre."])
 def test_validator_rejects_pressure_wording(text):
     with pytest.raises(Rejected) as e:
-        validate(ModelOutput(reply_text=text), style="fr", offers=[], notions=[], need=None)
+        validate(ModelOutput(reply_text=text), style="fr", products=[], notions=[], need=None)
     assert e.value.reason == "pressure_wording"
 
 
-@pytest.mark.parametrize("message", ["n7eb kridi b 3000 dinar", "je veux un crédit de 3000 DT", "famma ta2min?"])
-def test_every_recommendation_ends_with_a_concrete_next_step(client, message):
+@pytest.mark.parametrize("message, step", [
+    ("Je cherche une assurance santé à Kairouan, je suis agricultrice, mes revenus sont saisonniers", "devis"),
+    ("n7eb ta2min sa77a, ana fella7a fel 9ayrawen, dakhli bel mousem", "devis"),
+])
+def test_every_recommendation_ends_with_a_concrete_next_step(client, message, step):
     body = say(client, message)
-    assert body["offer_ids"]
-    offer = next(o for o in load_offres() if o.id == body["offer_ids"][0])
-    last = body["reply_text"].strip().split("\n")[-1]
-    assert offer.institution in last and offer.pieces[0] in last
+    assert body["offer_ids"] == ["pr-mae-sahtek"]
+    last = body["reply_text"].strip().splitlines()[-1]
+    assert "M A E" in last and step in last
 
 
-# ------------------------------------------------------------------ a single button is never a silent assumption
+# ------------------------------------------------------------------ what the visitor names next to "insurance"
 
-def test_named_object_the_single_option_does_not_cover_gets_the_honest_no_match(client):
-    """The live run: the only insurance is health. Skipping the question must not answer about health."""
-    assert len(template.assurance_choices("arabizi", True)) == 1  # the case the guard is for
-    body = say(client, "n7eb assurance voiture")
-    assert "voiture" in body["reply_text"]
-    assert template.t("no_match", "arabizi", what="").split()[0] in body["reply_text"]
-    assert not any(w in body["reply_text"] for w in NEVER_UNDERSTOOD)
-
-
-@pytest.mark.parametrize("message, named", [
-    ("n7eb assurance voiture", "voiture"), ("ta2min 3la el karhba", "karhba"), ("I want car insurance", "car"),
-    ("Je cherche une assurance pour ma voiture", "voiture"), ("تأمين كرهبة", "كرهبة"),
+@pytest.mark.parametrize("message, categorie", [
+    ("n7eb assurance voiture", "vehicle"), ("ta2min 3la el karhba", "vehicle"), ("I want car insurance", "vehicle"),
+    ("Je cherche une assurance pour ma voiture", "vehicle"), ("تأمين كرهبة", "vehicle"),
     ("famma ta2min ne9dar nkhalles bel cash?", None), ("فما تأمين نجم نخلصو بالكاش؟", None),
     ("Is there an insurance I can pay in cash?", None), ("n7eb ta2min b 50 dinar", None), ("n7eb ta2min", None),
 ])
-def test_what_the_visitor_names_next_to_insurance(message, named):
-    assert discovery.extract(message).sous_type == named
+def test_what_the_visitor_names_next_to_insurance(message, categorie):
+    ex = discovery.extract(message)
+    assert ex.categorie == categorie and ex.objet is None
 
 
-def test_nothing_named_still_skips_the_single_button(client):
-    assert say(client, "famma ta2min?")["offer_ids"] == ["OFF-001"]
+def test_nothing_named_asks_what_to_protect(client):
+    body = say(client, "famma ta2min?")
+    assert body["offer_ids"] == [] and body["reply_text"] == template.t("q_categorie", "arabizi")
 
 
 # ------------------------------------------------------------------ keyword glued inside a longer token (STT fusion)

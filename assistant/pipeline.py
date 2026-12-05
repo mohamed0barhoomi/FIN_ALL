@@ -25,8 +25,9 @@ from assistant import fallback, generation
 from assistant.guard.pii import anonymize_text
 from assistant.knowledge import discovery
 from assistant.knowledge.amounts import bare_amount
-from assistant.knowledge.store import (MAX_NOTIONS, Categorie, FactsPack, Need, blocking_criteria, build_facts, filter_offres, load_notions,
-                                       load_offres, search_notions)
+from assistant.finall import client as finall_api
+from assistant.finall import products
+from assistant.knowledge.store import MAX_NOTIONS, Categorie, FactsPack, Need, load_notions, search_notions
 from assistant.lang.language import detect_language_and_script
 from assistant.providers import template
 from assistant import runtime
@@ -74,6 +75,12 @@ class ChatResponse(BaseModel):
     script: str
     provider: str = template.NAME
     stt: Optional[SttMeta] = None  # the request's stt, echoed
+    # Products shown, exactly as the FinAll platform returned them (the UI draws the cards from these, never from
+    # the text). data_source says where the product data came from: "live", or "cache" = a local snapshot taken at
+    # data_snapshot_at, which the UI shows. None when the reply used no platform data.
+    products: list[dict] = Field(default_factory=list)
+    data_source: Optional[str] = None
+    data_snapshot_at: Optional[str] = None
 
 
 # ------------------------------------------------------------------ sessions (in memory)
@@ -85,9 +92,8 @@ class Session:
     lang: Optional[str] = None
     script: Optional[str] = None
     pending: Optional[str] = None  # the discovery question awaiting an answer
-    alternatives: list = field(default_factory=list)  # readings offered while pending is confirm_<slot>
+    skipped: set = field(default_factory=set)  # platform slots asked and not answered: never asked a third time
     asked_as: Optional[str] = None  # "ask" | "reask": how the pending question was worded (never twice the same)
-    questions: int = 0  # discriminator questions asked in the current need flow
     topic: Optional[Categorie] = None  # product family of the last notion explained
     last_ids: tuple = ((), ())  # (offer_ids, notion_ids) of the previous reply: never served twice in a row
     history: deque = field(default_factory=lambda: deque(maxlen=2 * HISTORY_TURNS))
@@ -261,11 +267,7 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
     session.style, session.lang, session.script = style, lang, script
     show = settings.show_fictitious
 
-    ex = discovery.extract(message)
-    # A bare amount means the question asked; with none pending, the natural amount of the product being discussed
-    # (after an insurance answer, "500" is a monthly budget; after a credit answer, a total).
-    discovery.consume_answer(message, ex, session.pending or discovery.natural_question(session.need.type),
-                             session.alternatives)
+    ex = discovery.extract(message, pending=session.pending)
     notions = discovery.find_notions(message, show)
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
     prev_need = session.need
@@ -273,15 +275,22 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
         # "tell me about loans": the family is known but no fiche keyword matched -> the notion ABOUT that family
         # ("Le crédit"), never a notion that merely belongs to it (relevance floor).
         notions = [n for n in discovery.family_notions(ex.type, show) if discovery.is_family_notion(n)][:1]
-    if session.pending == "assurance_quoi" and kind in ("inconnu", "hors_sujet") and any(c.isalpha() for c in message):
-        # "pc", "nheb nehmi l pc": a free-text answer to "what do you want to protect?" IS the answer. If the
-        # catalogue has nothing for it, the honest no-match path says so; never "I did not understand".
-        # An answer made only of adjectives ("sghira") names nothing: it is not a criterion.
-        ex.sous_type = discovery.free_answer(message) or None
+    free = any(c.isalpha() for c in message) and discovery.courtesy(message) is None
+    if session.pending == "categorie" and kind in ("inconnu", "hors_sujet") and free and ex.categorie is None:
+        # "pc", "nheb nehmi l pc": a free-text answer to "what do you want to protect?" IS the answer. If no platform
+        # category covers it, the honest reply says so; never "I did not understand". Adjectives alone name nothing.
+        ex.objet = discovery.free_answer(message) or None
+        kind = "besoin"
+    elif session.pending == "activity" and kind in ("inconnu", "hors_sujet", "besoin") and free and ex.activity is None:
+        # The activity is free text: the platform's engine derives the segment from it. Scrubbed before it leaves us.
+        ex.activity = anonymize_text(message).strip()[:80] or None
         kind = "besoin"
     elif session.pending and kind == "inconnu":
-        kind = "besoin"  # an answer we could not read: ask again, in other words, with the buttons
+        kind = "besoin"  # an answer we could not read: ask again, in other words, with the buttons (then skip it)
 
+    data_source: Optional[str] = None
+    data_snapshot_at: Optional[str] = None
+    shown_products: list[dict] = []
     reply: Reply
     provider = template.NAME
     routed: Optional[fallback.Routed] = None
@@ -294,37 +303,59 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             if routed.kind == "besoin":
                 ex.type = routed.categorie  # type: ignore[assignment]
     if kind == "besoin":
-        prev_type = session.need.type
-        confirm = ex.needs_confirmation and ex.confirm_slot and ex.alternatives
-        if confirm:
-            setattr(ex, ex.confirm_slot, None)  # an amount we are not sure of is never used to recommend
+        prev_type, pending = session.need.type, session.pending
         session.need = discovery.merge(session.need, ex, topic=session.topic)
-        if session.need.type != prev_type:
-            session.questions = 0  # a new product family is a new flow: two questions again at most
-        session.alternatives = []
-        if confirm:
-            # Not counted as a discovery question: it checks what the visitor already said.
-            session.pending, session.alternatives = discovery.confirm_pending(ex.confirm_slot), list(ex.alternatives)
-            reply = template.confirm_amount(ex.alternatives, style)
-        elif q := _next_question(session, ex, style, show):
-            if q != "type":
-                session.questions += 1
+        need = session.need
+        if need.type != prev_type:
+            session.skipped = set()  # a new product family is a new flow
+        if pending and pending != "categorie" and getattr(need, pending, None) is None and session.asked_as == "reask":
+            session.skipped.add(pending)  # asked twice, still unreadable: go on without it
+        if need.type in ("credit", "epargne", "paiement") and need.categorie is None:
+            # Credit, savings and wallets are not products on the platform (credit deliberately out of scope).
+            log_unanswered(message, session_id, "hors_plateforme", lang)
+            session.pending, session.asked_as = None, None
+            reply = template.hors_plateforme(need.type, style)
+        elif need.objet and need.categorie is None:
+            # "ta2min pc": understood, and no platform category covers it. Say so, then show the categories.
+            log_unanswered(message, session_id, "categorie_absente", lang)
+            session.need = need.model_copy(update={"objet": None, "type": "assurance"})
+            if session.pending == "categorie" and session.asked_as == "absent":
+                session.asked_as = "reask"  # never the same answer twice in a row: name what is missing instead
+                reply = template.reask("categorie", style)
+            else:
+                session.asked_as = "absent"
+                reply = template.objet_absent(need.objet, style)
+            session.pending = "categorie"
+        elif q := discovery.missing(need, skipped=session.skipped):
             if q == session.pending and session.asked_as == "ask":
                 session.asked_as = "reask"  # never the same question twice in a row
-                reply = template.reask(q, style, periodicite=ex.periodicite_autre, show_fictitious=show)
+                reply = template.reask(q, style)
             else:
                 session.asked_as = "ask"
-                reply = template.question(q, style, periodicite=ex.periodicite_autre, show_fictitious=show)
+                reply = template.question(q, style)
             session.pending = q
         else:
-            session.pending, session.questions, session.asked_as = None, 0, None
-            pack = build_facts("besoin", session.need, lang=lang, script=script, show_fictitious=show)
-            if pack.empty:
-                log_unanswered(message, session_id, "besoin_sans_fiche", lang)
-                blocking, alternatives = blocking_criteria(session.need, show_fictitious=show)
-                reply = template.no_match(session.need, blocking, alternatives, style)
+            session.pending, session.asked_as = None, None
+            reco = products.recommend(categorie=need.categorie, governorate=need.governorate,
+                                      activity=need.activity, income_frequency=need.income_frequency,
+                                      loan=bool(need.loan))
+            if not reco.ok:
+                log.warning("recommend_products: %s", reco.error)
+                log_unanswered(message, session_id, "plateforme_" + str((reco.error or {}).get("code")), lang)
+                reply = template.plateforme_indisponible(style)
             else:
-                reply, provider = _generate(pack, style, secure=req.secure)
+                data_source, data_snapshot_at = reco.source, reco.cached_at
+                if not reco.shown:
+                    log_unanswered(message, session_id, "besoin_sans_produit", lang)
+                    reply = template.reco_none(reco.data, style, source=reco.source, cached_at=reco.cached_at,
+                                               micro=reco.micro, micro_excluded=reco.micro_excluded,
+                                               skipped=len(reco.skipped))
+                else:
+                    pack = FactsPack(intent="besoin", lang=lang, script=script, need=need, products=reco.shown,
+                                     reco=reco.data, source=reco.source, cached_at=reco.cached_at,
+                                     micro=reco.micro, micro_excluded=reco.micro_excluded, skipped=len(reco.skipped))
+                    shown_products = [products.card(r) for r in reco.shown]
+                    reply, provider = _generate(pack, style, secure=req.secure)
     elif kind == "avantage":
         # Gain, cost, next step, then at most one offer: written by the template only, so the cost can never be
         # dropped by a model.
@@ -337,9 +368,8 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             reply = template.simple("avantage_sans_fiche", style, with_type_choices=True)
         else:
             cat = discovery.notion_categorie(av)
-            offers = filter_offres(Need(type=cat), show_fictitious=show) if cat else []
             session.topic = cat or session.topic
-            reply = template.avantage_reply(av, offers[0] if offers else None, style, cash_first=bool(ex.cash))
+            reply = template.avantage_reply(av, style, cash_first=bool(ex.cash), categorie=cat)
     elif kind == "notion":
         # Only notions past the relevance floor (discovery.find_notions), or the one the routing model picked.
         served = [routed.fiche] if routed and routed.fiche else notions
@@ -368,9 +398,12 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
     elif kind in ("greet", "thanks", "wellbeing", "meta", "bye", "ack"):
         reply = template.simple(kind, style, with_type_choices=kind in ("greet", "wellbeing", "ack"))
     else:
-        offer = _context_offer(req.contexte, show)
-        if offer is not None:
-            reply = template.describe_offer(offer, style)
+        found = _context_product(req.contexte)
+        if found is not None:
+            p, r = found
+            data_source, data_snapshot_at = r.source, r.cached_at
+            shown_products = [products.product_card(p)]
+            reply = template.describe_product(p, style, source=r.source, cached_at=r.cached_at)
         else:
             log_unanswered(message, session_id, "inconnu", lang)
             reply = template.simple("inconnu", style, with_type_choices=True)
@@ -381,10 +414,12 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
         family = session.topic or session.need.type
         adjacent = [n for n in discovery.family_notions(family, show) if n.id not in ids[1]] if family else []
         reply, provider, ids = template.deja_dit(adjacent, style), template.NAME, ((), ())
+        shown_products, data_source, data_snapshot_at = [], None, None
     session.last_ids = ids
     session.history.append(("user", message))
     session.history.append(("assistant", reply.reply_text))
-    return ChatResponse(session_id=session_id, lang=lang, script=script, provider=provider, **reply.model_dump())
+    return ChatResponse(session_id=session_id, lang=lang, script=script, provider=provider, products=shown_products,
+                        data_source=data_source, data_snapshot_at=data_snapshot_at, **reply.model_dump())
 
 
 def _fallback_wanted(kind: str, notions: list, ex, session: Session, req: ChatRequest, show: bool) -> bool:
@@ -394,7 +429,7 @@ def _fallback_wanted(kind: str, notions: list, ex, session: Session, req: ChatRe
     if not settings.model_fallback or session.pending:
         return False
     if kind == "inconnu":
-        return _context_offer(req.contexte, show) is None
+        return not req.contexte
     return kind == "notion" and not notions and not ex.type
 
 
@@ -402,13 +437,6 @@ def _fallback_provider(secure: bool):
     """The first layer of the turn's chain: in secure mode that is the local model or nothing, never the cloud."""
     providers = chain(secure)
     return providers[0] if providers else None
-
-
-def _next_question(session: Session, ex, style: Style, show: bool) -> Optional[str]:
-    q = discovery.missing(session.need, periodicite_autre=ex.periodicite_autre, questions_asked=session.questions)
-    if q == "assurance_quoi" and len(template.assurance_choices(style, show)) <= 1:
-        return None  # a choice with one possible answer is not a question: show what exists
-    return q
 
 
 def _generate(pack, style: Style, categorie: Optional[Categorie] = None, secure: bool = False) -> tuple[Reply, str]:
@@ -443,10 +471,12 @@ def _generate(pack, style: Style, categorie: Optional[Categorie] = None, secure:
     return template.from_facts(pack, style), template.NAME
 
 
-def _context_offer(contexte: Optional[str], show: bool):
-    if not contexte:
+def _context_product(contexte: Optional[str]):
+    """(product, Result) for a product id open on screen, from the platform (or its snapshot); None otherwise."""
+    if not contexte or not contexte.startswith("pr-"):
         return None
-    return next((o for o in load_offres() if o.id == contexte and (show or not o.fictif)), None)
+    r = finall_api.get_product(contexte)
+    return (r.data, r) if r.ok and isinstance(r.data, dict) else None
 
 
 def safe_turn(req: ChatRequest) -> ChatResponse:
@@ -467,5 +497,5 @@ def safe_turn(req: ChatRequest) -> ChatResponse:
 
 def catalogue(show: Optional[bool] = None) -> dict:
     show = settings.show_fictitious if show is None else show
-    return {"offres": [o.model_dump() for o in load_offres() if show or not o.fictif],
-            "notions": [n.model_dump() for n in load_notions() if show or not n.fictif]}
+    # Products are no longer ours: they arrive with each reply (ChatResponse.products), from the platform.
+    return {"offres": [], "notions": [n.model_dump() for n in load_notions() if show or not n.fictif]}

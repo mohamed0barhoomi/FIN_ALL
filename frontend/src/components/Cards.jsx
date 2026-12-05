@@ -1,22 +1,5 @@
-// Offer cards and notion chips are drawn from the ids the backend returned and the catalogue's own fiches,
-// never from the reply text: a source cannot be invented by whoever wrote the text (SPEC "API contract").
-
-function amountLine(o, t) {
-  const parts = [];
-  if (o.montant_min_dt != null || o.montant_max_dt != null) {
-    const lo = o.montant_min_dt != null ? o.montant_min_dt : '…';
-    const hi = o.montant_max_dt != null ? o.montant_max_dt : '…';
-    parts.push(`${t.fields.montant} : ${lo} – ${hi} DT`);
-  }
-  if (o.prime_dt_mois != null) parts.push(`${t.fields.prime} : ${o.prime_dt_mois} ${t.fields.parMois}`);
-  if (o.mensualite_min_dt != null) parts.push(`${t.fields.mensualite} ${o.mensualite_min_dt} ${t.fields.parMois}`);
-  if (o.duree_min_mois != null || o.duree_max_mois != null) {
-    const lo = o.duree_min_mois != null ? o.duree_min_mois : '…';
-    const hi = o.duree_max_mois != null ? o.duree_max_mois : '…';
-    parts.push(`${t.fields.duree} : ${lo} – ${hi} ${t.fields.mois}`);
-  }
-  return parts;
-}
+// Product cards are drawn from the platform data the backend returned with the reply, notion chips from the
+// catalogue's own fiches; never from the reply text: a source cannot be invented by whoever wrote the text (SPEC "API contract").
 
 export function SourceChip({ source, t }) {
   const label = `${t.source} : ${source.titre} (${source.date})`;
@@ -31,19 +14,20 @@ export function FictifBadge({ t }) {
   return <span className="badge fictif">{t.fictif}</span>;
 }
 
-export function OfferCard({ offer, fictif, t }) {
+// A product as the FinAll platform returned it with the reply: no field is filled in, a missing one is not shown.
+export function ProductCard({ product, t }) {
+  const status = product.status && product.status !== 'verified' ? (t.status?.[product.status] || product.status) : null;
   return (
     <article className="card offer" dir="auto">
       <header>
-        <span className="cat">{t.categories[offer.categorie] || offer.categorie}</span>
-        {fictif && <FictifBadge t={t} />}
+        <span className="cat">{product.category_label || product.category}</span>
+        {status && <span className="badge fictif">{status}</span>}
       </header>
-      <h3>{offer.nom}</h3>
-      <p className="inst">{offer.institution}</p>
-      <ul className="facts">
-        {amountLine(offer, t).map((line) => <li key={line}>{line}</li>)}
-      </ul>
-      <SourceChip source={offer.source} t={t} />
+      <h3>{product.name}</h3>
+      <p className="inst">{product.company_name}</p>
+      {product.source_url && (
+        <a className="chip source" href={product.source_url} target="_blank" rel="noreferrer noopener">{t.source}</a>
+      )}
     </article>
   );
 }

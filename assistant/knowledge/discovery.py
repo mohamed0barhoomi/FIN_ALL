@@ -10,7 +10,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal, Optional
 
-from assistant.knowledge.amounts import bare_amount, extract_amounts
+from assistant.finall import vocab
+from assistant.knowledge.amounts import extract_amounts
 from assistant.knowledge.store import (Categorie, Need, Notion, _fold, _keyword_forms, notion_matches, query_tokens,
                                        register_vocabulary, search_notions, substring_hit)
 from assistant.lang.conversation_intents import classify as small_talk_classify
@@ -48,32 +49,8 @@ QUESTION_WORDS = _lex("""chnowa chnoua chnou chnia chniya chneya chnya quoi ques
     شنوة شنوه شنية شنيه ما ماهو ماهي يعني كيفاش""")
 AFFIRM = _lex("oui ouais yes ok okay ey eyh ih iyeh behi ba7i d'accord daccord نعم اي ايه باهي")
 
-SOUS_TYPES: dict[str, frozenset[str]] = {
-    "sante": _lex("sante health maladie medical medicale soins sa77a sa7a sahha tbib mardh صحة صحه صحي مرض طبيب"),
-    "vie": _lex("vie deces life دفن وفاة حياة"),
-    "agricole": _lex("agricole agriculture recolte recoltes betail troupeau fla7a falaha فلاحة فلاحه صابة"),
-    "habitation": _lex("habitation maison logement home house dar دار منزل"),
-    "accident": _lex("accident accidents ksida حادث"),
-}
-PROFILS: dict[str, frozenset[str]] = {
-    "artisan": _lex("artisan artisane artisans craftsman 7rayfi 7arfi 7erfi حرفي حرفية"),
-    "agriculteur": _lex("agriculteur agricultrice farmer fella7 fellah fla7 فلاح فلاحة"),
-    "etudiant": _lex("etudiant etudiante student talib taliba طالب طالبة"),
-    "commercant": _lex("commercant commercante shopkeeper trader tajer tejer تاجر تاجرة"),
-    "femme": _lex("femme woman mra imra2a مرا مرأة امرأة"),
-}
-register_vocabulary(w for lex in (*TYPE_WORDS.values(), *SOUS_TYPES.values(), *PROFILS.values()) for w in lex)
+register_vocabulary(w for lex in TYPE_WORDS.values() for w in lex)
 
-GOUVERNORATS = {
-    "tunis": ("tunis", "تونس العاصمة"), "ariana": ("ariana", "أريانة", "اريانة"), "ben arous": ("ben arous", "بن عروس"),
-    "manouba": ("manouba", "منوبة"), "nabeul": ("nabeul", "نابل"), "zaghouan": ("zaghouan", "زغوان"),
-    "bizerte": ("bizerte", "بنزرت"), "beja": ("beja", "باجة"), "jendouba": ("jendouba", "جندوبة"),
-    "kef": ("le kef", "kef", "الكاف"), "siliana": ("siliana", "سليانة"), "sousse": ("sousse", "سوسة"),
-    "monastir": ("monastir", "المنستير"), "mahdia": ("mahdia", "المهدية"), "sfax": ("sfax", "صفاقس"),
-    "kairouan": ("kairouan", "القيروان"), "kasserine": ("kasserine", "القصرين"), "sidi bouzid": ("sidi bouzid", "سيدي بوزيد"),
-    "gabes": ("gabes", "قابس"), "medenine": ("medenine", "مدنين"), "tataouine": ("tataouine", "تطاوين"),
-    "gafsa": ("gafsa", "قفصة"), "tozeur": ("tozeur", "توزر"), "kebili": ("kebili", "قبلي"),
-}
 _AGE_RE = re.compile(
     r"(?:\bj['’ ]?ai|\bage\s+de|\b[aâ]g[ée]e?\s+de|\b3omri|\bomri|\bi\s+am|\bi['’]m|\baged)\s*(\d{2})\s*(?:ans|years|sna|3am)?\b"
     r"|عمري\s*(\d{2})",
@@ -103,7 +80,11 @@ CASH_RE = _phrases("cash", "bel cash", "kech", "kach", "especes", "en liquide", 
 # "Is there / do you have X?": a request, like a need verb (Arabizi famma, Arabic فما).
 REQUEST_RE = _phrases("famma", "fama", "fema", "فما", "فمة", "فمّا", "3andkom", "عندكم",
                       "est-ce qu'il y a", "y a-t-il", "il y a", "existe-t-il", "avez-vous", "vous avez",
-                      "is there", "are there", "do you have")
+                      "is there", "are there", "do you have",
+                      # "which insurance exists for me": a request, not a definition (FinAll stage 2, demo turn 1)
+                      "quelle assurance", "quelles assurances", "existe", "existent", "which insurance",
+                      "what insurance", "ena ta2min", "ama ta2min", "anahou ta2min", "chnowa famma", "شنوة فما",
+                      "أما تأمين", "انا تأمين")
 # "Explain / I want to know": with a product word, a notion question, never a need (user list, live run).
 EXPLAIN_RE = _phrases(
     "fasarli", "fasser", "fassarli", "fasserli", "na3ref", "n3ref", "n7eb na3ref", "nheb na3ref", "chnowa", "chniya",
@@ -227,28 +208,31 @@ def strip_greeting(text: str) -> str:
 
 _QUESTION_RE = re.compile(r"\bqu['’ ]?est[- ]ce\b|\bc['’ ]?est\s+quoi\b|\bca\s+veut\s+dire\b|\bwhat\s+(?:is|does)\b", re.I)
 
-Discriminator = Literal["type", "montant_credit", "assurance_quoi", "montant_epargne", "par_mois"]
-MAX_QUESTIONS = 2
+# The platform's recommend_products inputs, asked in this order (user, stage 2). Only the category is required: the
+# others are asked once each, and an answer we cannot read skips that one (it is never asked a third time).
+Discriminator = Literal["categorie", "governorate", "activity", "income_frequency"]
+ORDER: tuple[Discriminator, ...] = ("categorie", "governorate", "activity", "income_frequency")
+PRODUCT_FAMILY = "assurance"  # the only family the platform lists products for (credit is out of scope)
 
 
 @dataclass
 class Extraction:
     tokens: set[str] = field(default_factory=set)
     type: Optional[Categorie] = None
-    sous_type: Optional[str] = None
-    profil: Optional[str] = None
-    region: Optional[str] = None
+    categorie: Optional[str] = None  # platform insurance category code
+    objet: Optional[str] = None  # named thing to protect with no category ("pc")
+    governorate: Optional[str] = None
+    activity: Optional[str] = None
+    income_frequency: Optional[str] = None
     age: Optional[int] = None
     montant_total_dt: Optional[float] = None
     montant_mensuel_dt: Optional[float] = None
     duree_mois: Optional[int] = None
     periodicite_autre: Optional[str] = None
-    interpretation_mode: Optional[str] = None  # how the parser read the amount (tunisian_millimes, ...)
-    needs_confirmation: bool = False  # the parser could not tell: ask before recommending
-    confirm_slot: Optional[str] = None
-    alternatives: list[float] = field(default_factory=list)
     cash: Optional[bool] = None
+    loan: Optional[bool] = None  # a loan, credit or repayment mentioned: the precondition of credit-life
     need_verb: bool = False
+    request: bool = False  # "famma", "is there", "quelle assurance existe": asking what exists
     question_word: bool = False
     affirm: bool = False
     avantage: bool = False  # "why should I / what do I gain / cash or wallet"
@@ -260,9 +244,14 @@ class Extraction:
         return any(v is not None for v in (self.montant_total_dt, self.montant_mensuel_dt, self.periodicite_autre))
 
     @property
+    def has_profile(self) -> bool:
+        """Something recommend_products uses (or the thing to protect)."""
+        return any(v is not None for v in (self.categorie, self.objet, self.governorate, self.activity,
+                                           self.income_frequency))
+
+    @property
     def has_slot(self) -> bool:
-        return self.has_amount or any(v is not None for v in (self.type, self.sous_type, self.profil, self.region, self.age,
-                                                              self.cash))
+        return self.has_profile or any(v is not None for v in (self.type, self.age, self.cash))
 
 
 def _first(lexicons: dict[str, frozenset[str]], tokens: set[str]) -> Optional[str]:
@@ -279,7 +268,9 @@ def detect_type(text: str) -> Optional[Categorie]:
     return _first(TYPE_WORDS, query_tokens(text))  # type: ignore[return-value]
 
 
-def extract(text: str) -> Extraction:
+def extract(text: str, *, pending: Optional[str] = None) -> Extraction:
+    """`pending`: the question waiting for an answer, so "kol chhar" can answer the income question while
+    "12 dinar fel chhar" elsewhere stays an amount."""
     text = text or ""
     ex = Extraction(tokens=query_tokens(text))
     folded = _fold(text)
@@ -292,24 +283,25 @@ def extract(text: str) -> Extraction:
     a = extract_amounts(text)
     ex.montant_total_dt, ex.montant_mensuel_dt = a.montant_total_dt, a.montant_mensuel_dt
     ex.duree_mois, ex.periodicite_autre = a.duree_mois, a.periodicite_autre
-    ex.interpretation_mode, ex.needs_confirmation = a.interpretation_mode, a.needs_confirmation
-    ex.confirm_slot, ex.alternatives = a.confirm_slot, list(a.alternatives)
     ex.type = _first(TYPE_WORDS, ex.tokens)  # type: ignore[assignment]
-    ex.sous_type = _first(SOUS_TYPES, ex.tokens)
+    ex.loan = True if (ex.type == "credit" or vocab.mentions_loan(text)) else None
+    ex.categorie = vocab.category(text)
+    if ex.categorie is not None and ex.categorie != "other":
+        ex.type = PRODUCT_FAMILY  # "sa77a", "karhba": something to protect is an insurance need  # type: ignore[assignment]
     if ex.tokens & PROTECT_VERBS:
-        ex.type = ex.type or "assurance"  # type: ignore[assignment]
-        if ex.sous_type is None:
-            ex.sous_type = free_answer(text) or None  # the object, quoted back if no fiche covers it
-    if ex.type == "assurance" and ex.sous_type is None:
-        # "n7eb assurance voiture": the visitor named what to insure. Never silently assume the one insurance we
-        # have covers it: the object becomes the criterion, and the honest no-match fires if nothing matches.
-        ex.sous_type = named_object(text)
-    ex.profil = _first(PROFILS, ex.tokens)
-    for key, names in GOUVERNORATS.items():
-        if any(re.search(r"(?<!\w)" + re.escape(_fold(n)) + r"(?!\w)", folded) for n in names):
-            ex.region = key
-            break
-    ex.need_verb = bool(ex.tokens & NEED_VERBS) or bool(REQUEST_RE.search(folded))
+        ex.type = PRODUCT_FAMILY  # type: ignore[assignment]
+        if ex.categorie is None:
+            ex.objet = free_answer(text) or None  # the object, quoted back if no category covers it
+    if ex.type == PRODUCT_FAMILY and ex.categorie is None and ex.objet is None:
+        # "n7eb assurance pc": the visitor named what to insure; with no category for it, it is quoted back honestly.
+        ex.objet = named_object(text)
+    ex.governorate = vocab.governorate(text)
+    ex.activity = vocab.activity(text)
+    ex.income_frequency = vocab.income_frequency(text, answering=pending == "income_frequency")
+    if pending == "income_frequency" and ex.income_frequency is not None:
+        ex.montant_mensuel_dt = ex.montant_total_dt = ex.periodicite_autre = None  # "kol chhar" answered the question
+    ex.request = bool(REQUEST_RE.search(folded))
+    ex.need_verb = bool(ex.tokens & NEED_VERBS) or ex.request
     ex.cash = True if CASH_RE.search(folded) else None
     ex.avantage = bool(AVANTAGE_RE.search(folded))
     ex.explain = bool(EXPLAIN_RE.search(folded))
@@ -317,21 +309,6 @@ def extract(text: str) -> Extraction:
     ex.question_word = bool(ex.tokens & QUESTION_WORDS) or "?" in text or "؟" in text or bool(_QUESTION_RE.search(folded))
     ex.affirm = bool(ex.tokens & AFFIRM)
     return ex
-
-
-# What a bare amount means, decided by the question that is waiting for an answer.
-_BARE_MEANS = {"montant_credit": "montant_total_dt", "montant_epargne": "montant_mensuel_dt",
-               "assurance_quoi": "montant_mensuel_dt", "par_mois": "montant_mensuel_dt",
-               # Confirming an ambiguous amount: the slot it was going into.
-               "confirm_montant_total_dt": "montant_total_dt", "confirm_montant_mensuel_dt": "montant_mensuel_dt"}
-
-
-_NATURAL = {"credit": "montant_credit", "epargne": "montant_epargne", "assurance": "assurance_quoi"}
-
-
-def natural_question(categorie: Optional[str]) -> Optional[str]:
-    """The amount question a product family implies, for a bare amount with no question pending."""
-    return _NATURAL.get(categorie or "")
 
 
 # Words around the thing to protect in a free answer: "nheb nehmi l pc" -> "pc".
@@ -360,6 +337,9 @@ def free_answer(text: str) -> str:
 _NOT_AN_OBJECT = _FILLER | NEED_VERBS | QUESTION_WORDS | AFFIRM | ADJECTIVES | _lex("""
     que qui qu quel quelle dont avec sans pas chere cher pour payer paye bon bonne
     i you we that which can could any some one good cheap with without please about me tell of on at in sur
+    is are there here what exist
+    existe existent exister exist exists est sont propose proposez disponible disponibles available moi lia liya lina
+    lik likom ليا لينا ليك
     ne9dar n9der nnajem najjem nejjem nejem najem nnajjem nkhalles nkhales nkhalless n5alles ykoun famma fama
     w wala walla ou or et and ki kif bel bil b fi fil 3la 3al m3a ma3a mte3 mta3 mtaa
     نجم ننجم نقدر نخلص نخلصو اللي الي فما فيه في على مع متاع و ولا ب""")
@@ -394,41 +374,6 @@ def named_object(text: str) -> Optional[str]:
     return None
 
 
-def confirm_pending(slot: str) -> str:
-    return "confirm_" + slot
-
-
-def consume_answer(text: str, ex: Extraction, pending: Optional[str],
-                   alternatives: Optional[list[float]] = None) -> bool:
-    """Interpret a short answer ONLY against the question actually asked (Dalila discovery.consume_answer).
-
-    When an amount question is pending and the whole message is an amount ("3000", "3 mille", "3 alef",
-    "3000 dinar", "50 fel chhar"), that amount IS the answer: the question decides whether it is the total
-    or the monthly figure, and an explicit "par mois" wins. Mutates `ex`; True when it consumed the message.
-    """
-    slot = _BARE_MEANS.get(pending or "")
-    if slot is None:
-        return False
-    confirming = (pending or "").startswith("confirm_")
-    bare = bare_amount(text)
-    if bare is None:
-        if confirming and alternatives and ex.affirm and not ex.has_amount:
-            bare = (alternatives[0], None)  # "oui" / "ey" to "do you mean 2 000 DT or 2 000 000 DT?": the first reading
-        else:
-            return False
-    value, period = bare
-    if confirming:
-        ex.needs_confirmation, ex.confirm_slot, ex.alternatives = False, None, []  # the visitor's pick is final
-    ex.montant_total_dt = ex.montant_mensuel_dt = ex.periodicite_autre = None
-    if period is None:
-        setattr(ex, slot, value)
-    elif period == "mois":
-        ex.montant_mensuel_dt = value
-    else:
-        ex.periodicite_autre = period
-    return True
-
-
 def notion_categorie(notion: Notion) -> Optional[Categorie]:
     """Which product family a notion is about, read from its own keywords (no schema field needed)."""
     return detect_type(" ".join([notion.titre, *notion.mots_cles]))
@@ -446,16 +391,16 @@ def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: O
     need (an amount, or a type with a need verb): "chnowa el kridi eli yalzemni?" is a request, not a definition."""
     if ex.avantage:
         return "avantage"
-    if ex.explain and (ex.type or notions):
+    if ex.explain and (ex.type or notions) and not (ex.request or ex.has_profile):
         return "notion"  # "nheb na3ref hajet 3ala les micro credits": to KNOW about it, even with an amount after
-    if ex.has_amount or (ex.type and ex.need_verb):
+    if ex.type and (ex.need_verb or ex.has_amount):
         return "besoin"
-    if pending and ex.has_slot:
+    if pending and (ex.has_slot or ex.has_amount):
         return "besoin"  # answering the question we asked (incl. a choice button)
     if notions and (ex.question_word or not ex.type):
         return "notion"  # "chnowa el kridi?" — a definition question
-    if ex.has_slot:
-        return "besoin"  # a bare "kridi" / "ta2min sa77a", or "j'ai 35 ans, artisane à Sfax"
+    if ex.has_profile or ex.type:
+        return "besoin"  # a bare "kridi" / "ta2min sa77a", or "artisane à Sfax"
     if ex.need_verb and topic:
         return "besoin"  # "n7eb wa7ed" right after the microcredit notion
     if pending and topic and ex.affirm:
@@ -477,35 +422,28 @@ def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: O
 # ------------------------------------------------------------------ slots and questions
 
 def merge(need: Need, ex: Extraction, topic: Optional[Categorie] = None) -> Need:
-    """Latest statement wins. A change of product family drops the family-specific slots."""
+    """Latest statement wins. A change of product family drops the category (what to protect)."""
     data = need.model_dump()
     new_type = ex.type or (data["type"] or topic)
     if data["type"] and new_type != data["type"]:
-        for k in ("montant_total_dt", "montant_mensuel_dt", "duree_mois", "sous_type"):
-            data[k] = None
+        data["categorie"] = data["objet"] = None
     data["type"] = new_type
-    for k in ("montant_total_dt", "montant_mensuel_dt", "duree_mois", "sous_type", "profil", "region", "age", "cash"):
+    if ex.categorie is not None:
+        data["objet"] = None
+    for k in ("categorie", "objet", "governorate", "activity", "income_frequency", "montant_total_dt",
+              "montant_mensuel_dt", "duree_mois", "age", "cash", "loan"):
         v = getattr(ex, k)
         if v is not None:
             data[k] = v
     return Need(**data)
 
 
-def missing(need: Need, *, periodicite_autre: Optional[str], questions_asked: int) -> Optional[Discriminator]:
-    """The next question, or None when we can recommend. At most MAX_QUESTIONS before a recommendation;
-    the type is the one slot we cannot recommend without."""
-    if need.type is None:
-        return "type"
-    if questions_asked >= MAX_QUESTIONS:
-        return None
-    if periodicite_autre and need.montant_mensuel_dt is None:
-        return "par_mois"
-    if need.type == "credit" and need.montant_total_dt is None and need.montant_mensuel_dt is None:
-        return "montant_credit"
-    if need.type == "assurance" and need.montant_mensuel_dt is None and need.sous_type is None:
-        return "assurance_quoi"
-    if need.type == "epargne" and need.montant_mensuel_dt is None:
-        return "montant_epargne"
+def missing(need: Need, *, skipped: frozenset[str] | set[str] = frozenset()) -> Optional[Discriminator]:
+    """The next question for recommend_products, or None when it can be called. The category is required (an answer
+    we cannot read gets the question again, with the buttons); each other slot is asked once, then skipped."""
+    for slot in ORDER:
+        if getattr(need, slot) is None and (slot == "categorie" or slot not in skipped):
+            return slot
     return None
 
 

@@ -1,7 +1,8 @@
 import pytest
 
 from assistant import pipeline
-from assistant.finall import client as finall
+from assistant.finall import client as finall_client
+from assistant.tests.finall_stub import FinallStub
 from assistant.metrics import METRICS
 from assistant.providers import keypool, status
 from assistant.settings import settings
@@ -33,8 +34,12 @@ def _isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "finall_prefetch", False)
     monkeypatch.setattr(settings, "finall_cache_dir", str(tmp_path / "finall_cache"))
     monkeypatch.setattr(settings, "finall_api_base", "http://finall.test/api/tools/")
-    monkeypatch.setattr(finall, "STATE", finall._State())
-    monkeypatch.setattr(finall, "_make_client", _no_network_finall)
+    monkeypatch.setattr(finall_client, "STATE", finall_client._State())
+    # Every test talks to a stand-in that answers with the contract's REAL captured responses (no Django needed);
+    # the `finall` fixture hands it to a test that wants to change a route or read the requests sent.
+    stub = FinallStub()
+    monkeypatch.setattr(finall_client, "_make_client", stub.factory)
+    _STUB["current"] = stub
     keypool.reset_pool()
     pipeline.SESSIONS.clear()
     yield
@@ -46,8 +51,13 @@ def _no_network_probe(url):
     return False, None  # /health in tests: nothing is reachable, and nothing leaves the machine
 
 
-def _no_network_finall(*a, **k):
-    raise AssertionError("a test tried to reach the FinAll API: stub it (assistant/tests/finall_stub.py)")
+_STUB: dict = {}
+
+
+@pytest.fixture
+def finall():
+    """The FinAll API stand-in of this test (assistant/tests/finall_stub.py)."""
+    return _STUB["current"]
 
 
 def _no_network_client(api_key, base_url):

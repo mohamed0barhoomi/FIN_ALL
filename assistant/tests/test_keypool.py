@@ -396,10 +396,10 @@ def test_all_keys_exhausted_moves_to_local_then_template_and_answers_200(shared,
     real_chain, local = pipeline.chain, FakeLocal()
     monkeypatch.setattr(pipeline, "chain", lambda secure=False: real_chain(secure) + [local])
     before = METRICS.snapshot()["rejected"]["all_keys_exhausted"]
-    r = TestClient(app).post("/assistant/chat", json={"message": "je veux un crédit de 3000 DT"})
+    r = TestClient(app).post("/assistant/chat", json={"message": "Je cherche une assurance santé à Kairouan, je suis agricultrice, mes revenus sont saisonniers"})
     assert r.status_code == 200
     body = r.json()
-    assert body["provider"] == "template" and body["offer_ids"] == ["OFF-002"]
+    assert body["provider"] == "template" and body["offer_ids"] == ["pr-mae-sahtek"]
     assert shared.calls == [1, 2, 3] and local.calls >= 1
     assert METRICS.snapshot()["rejected"]["all_keys_exhausted"] == before + 1
 
@@ -425,7 +425,7 @@ def test_no_key_value_in_logs_status_journal_health_or_usage_log(shared, monkeyp
     shared.behaviour[2] = lambda req: httpx2.Response(401, json={"error": {"message": "Invalid API Key"}})
     shared.behaviour[3] = lambda req: _429_minute("5")
     client = TestClient(app)
-    client.post("/assistant/chat", json={"message": "je veux un crédit de 3000 DT"})
+    client.post("/assistant/chat", json={"message": "Je cherche une assurance santé à Kairouan, je suis agricultrice, mes revenus sont saisonniers"})
     shared.behaviour[3] = lambda req: httpx2.Response(200, json={"text": "x", "language": "arabic"})
     monkeypatch.setattr(voice, "transcribe_local", lambda a, l: ("x", l, 0.9))
     client.post("/api/voice/stt", files={"audio": ("q.webm", AUDIO, "audio/webm")}, data={"lang": "tn"})

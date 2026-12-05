@@ -1,7 +1,12 @@
 """Template provider: every reply with no model at all. This is the safety net of the demo.
 
 Framing sentences exist in four styles: fr, en, ar (Arabic script, read by Derja and MSA readers alike)
-and arabizi. Fiche summaries exist in three: resume_fr, resume_derja_ar, resume_arabizi.
+and arabizi. Notion summaries exist in three: resume_fr, resume_derja_ar, resume_arabizi.
+
+Products come from the FinAll platform (recommend_products), in French. The template never re-orders them; it shows
+the first ones in the platform's order and renders their reasons / points to check in the visitor's style from the
+structured fields (score_breakdown codes, local_agencies, known to_verify sentences). A sentence it does not know
+is shown in French, as the platform wrote it: never invented, never dropped.
   fr -> resume_fr | en -> resume_fr + a one-line note | ar -> resume_derja_ar | arabizi -> resume_arabizi
 No resume_en on purpose: 30 more hand-written fields tonight was not affordable (known limit, STATE.md).
 
@@ -16,11 +21,13 @@ promise an approval, a rate or eligibility.
 
 from __future__ import annotations
 
+import re
 from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from assistant.knowledge.store import Categorie, FactsPack, Need, Notion, Offre, Texte, filter_offres, load_offres
+from assistant.finall import vocab
+from assistant.knowledge.store import Categorie, FactsPack, Notion, Texte
 
 Style = Literal["fr", "en", "ar", "arabizi"]
 NAME = "template"
@@ -42,88 +49,126 @@ TYPE_LABELS: dict[Style, dict[str, str]] = {
     "ar": {"credit": "قرض", "epargne": "توفير", "assurance": "تأمين", "paiement": "محفظة إلكترونية"},
     "arabizi": {"credit": "kridi", "epargne": "tawfir", "assurance": "ta2min", "paiement": "wallet"},
 }
-# Choice labels must parse back into the slot they stand for (discovery.SOUS_TYPES / TYPE_WORDS).
-SOUS_TYPE_LABELS: dict[Style, dict[str, str]] = {
-    "fr": {"sante": "Santé", "vie": "Vie", "agricole": "Agricole", "habitation": "Habitation", "accident": "Accident"},
-    "en": {"sante": "Health", "vie": "Life", "agricole": "Agriculture", "habitation": "Home", "accident": "Accident"},
-    "ar": {"sante": "صحة", "vie": "حياة", "agricole": "فلاحة", "habitation": "دار", "accident": "حادث"},
-    "arabizi": {"sante": "sa77a", "vie": "vie", "agricole": "fla7a", "habitation": "dar", "accident": "ksida"},
+# The platform's 8 insurance categories. Every label must parse back to its code (finall.vocab.category): a button
+# is sent back as the next message.
+CATEGORY_LABELS: dict[Style, dict[str, str]] = {
+    "fr": {"health": "Santé", "vehicle": "Véhicule", "property": "Habitation", "life": "Vie et prévoyance",
+           "accident": "Accident", "agricultural": "Agricole", "credit-life": "Assurance d'un prêt",
+           "other": "Autre assurance"},
+    "en": {"health": "Health", "vehicle": "Vehicle", "property": "Home", "life": "Life", "accident": "Accident",
+           "agricultural": "Farming", "credit-life": "Loan insurance", "other": "Other insurance"},
+    "ar": {"health": "صحة", "vehicle": "كرهبة", "property": "دار", "life": "حياة", "accident": "حادث",
+           "agricultural": "فلاحي", "credit-life": "تأمين الكريدي", "other": "تأمين آخر"},
+    "arabizi": {"health": "sa77a", "vehicle": "karhba", "property": "dar", "life": "7ayet", "accident": "ksida",
+                "agricultural": "fla7a", "credit-life": "ta2min kridi", "other": "ta2min ekher"},
 }
-PERIOD_LABELS: dict[Style, dict[str, str]] = {
-    "fr": {"semaine": "semaine", "trimestre": "trimestre", "annee": "an"},
-    "en": {"semaine": "week", "trimestre": "quarter", "annee": "year"},
-    "ar": {"semaine": "أسبوع", "trimestre": "ثلاثة أشهر", "annee": "سنة"},
-    "arabizi": {"semaine": "jem3a", "trimestre": "3 chhour", "annee": "3am"},
+ACTIVITY_BUTTONS: dict[Style, list[str]] = {
+    "fr": ["Agriculteur", "Artisan", "Commerçant", "Salarié"], "en": ["Farmer", "Artisan", "Shopkeeper", "Employee"],
+    "ar": ["فلاح", "حرفي", "تاجر", "موظف"], "arabizi": ["Fella7", "7rayfi", "Tajer", "Mouwadhaf"],
 }
-HINT_LABELS: dict[Style, dict[str, str]] = {
-    "fr": {"montant": "le montant", "profil": "votre activité (artisan, agriculteur…)", "age": "votre âge",
-           "region": "votre gouvernorat", "sous_type": "ce que vous voulez protéger ou financer",
-           "situation": "un peu plus sur votre situation"},
-    "en": {"montant": "the amount", "profil": "your occupation (artisan, farmer…)", "age": "your age",
-           "region": "your governorate", "sous_type": "what you want to protect or finance",
-           "situation": "a little more about your situation"},
-    "ar": {"montant": "المبلغ", "profil": "نشاطك (حرفي، فلاح…)", "age": "عمرك", "region": "ولايتك",
-           "sous_type": "شنوة تحب تحمي ولا تموّل", "situation": "شوية تفاصيل على وضعيتك"},
-    "arabizi": {"montant": "el mablagh", "profil": "chnowa ta3mel (7rayfi, fella7…)", "age": "3omrek",
-                "region": "wileytek", "sous_type": "chnowa t7eb t7mi wala tmawwel",
-                "situation": "chwaya tafasil 3la wadh3itek"},
+INCOME_BUTTONS: dict[Style, list[str]] = {
+    "fr": ["Chaque semaine", "Chaque mois", "Par saison", "Ça varie"],
+    "en": ["Every week", "Every month", "By season", "It varies"],
+    "ar": ["كل جمعة", "كل شهر", "بالموسم", "موش قارة"],
+    "arabizi": ["Kol jem3a", "Kol chhar", "Bel mousem", "Mouch 9ara"],
+}
+STATUS_LABELS: dict[Style, dict[str, str]] = {
+    "fr": {"to verify": "à vérifier", "incomplete": "incomplet"},
+    "en": {"to verify": "to verify", "incomplete": "incomplete"},
+    "ar": {"to verify": "يلزم التثبت", "incomplete": "ناقصة"},
+    "arabizi": {"to verify": "lel tathabbot", "incomplete": "na9sa"},
 }
 
 T: dict[str, dict[Style, str]] = {
     "fictif": {"fr": "[exemple fictif]", "en": "[fictitious example]", "ar": "[مثال وهمي]", "arabizi": "[mithel wahmi]"},
     "source": {"fr": "Source : {titre} ({date})", "en": "Source: {titre} ({date})",
                "ar": "المصدر: {titre} ({date})", "arabizi": "El masdar: {titre} ({date})"},
-    "en_note": {"en": "(The offer details below are in French.)"},
+    "en_note": {"en": "(Some details below are in French, as the platform or the fiche publishes them.)"},
     "disclaimer": {
         "fr": "Je vous oriente seulement : la décision d'éligibilité appartient à l'institution.",
         "en": "I only point you in a direction: eligibility is decided by the institution.",
         "ar": "أنا نوجّهك برك، والقرار النهائي متاع الأهلية يرجع للمؤسسة.",
         "arabizi": "Ana nwajjhek bark, el 9rar el nihe2i mta3 el ahliya yerja3 lel mo2assasa.",
     },
-    "intro_1": {"fr": "Voici une offre qui correspond à ce que vous avez indiqué :",
-                "en": "Here is an offer that matches what you told me:",
-                "ar": "هذا عرض يتماشى مع اللي قلتهولي:",
-                "arabizi": "Hedha 3ardh yetmacha m3a elli 9oltehouli:"},
-    "intro_2": {"fr": "Voici deux offres qui correspondent à ce que vous avez indiqué :",
-                "en": "Here are two offers that match what you told me:",
-                "ar": "هاذم زوز عروض يتماشاو مع اللي قلتهولي:",
-                "arabizi": "Hedhom zouz 3rodh yetmachew m3a elli 9oltehouli:"},
-    "intro_tie": {"fr": "{n} offres correspondent autant l'une que l'autre à ce que vous avez indiqué. En voici deux, sans ordre de préférence :",
-                  "en": "{n} offers match what you told me equally well. Here are two of them, in no order of preference:",
-                  "ar": "فما {n} عروض يتماشاو بنفس الدرجة مع اللي قلتهولي. هاذم زوز منهم، من غير ترتيب:",
-                  "arabizi": "Famma {n} 3rodh yetmachew b nafs eddaraja m3a elli 9oltehouli. Hedhom zouz menhom, men ghir tartib:"},
-    "narrow": {"fr": "Pour les départager, dites-moi {hints}.", "en": "To narrow it down, tell me {hints}.",
-               "ar": "باش نفرّزهم، قلّي {hints}.", "arabizi": "Bech nfarrezhom, 9olli {hints}."},
-    "others": {"fr": "({n} autre(s) offre(s) correspondent moins précisément.)",
-               "en": "({n} other offer(s) match less closely.)",
-               "ar": "(فما {n} عروض أخرى تتماشى بدرجة أقل.)",
-               "arabizi": "(Famma {n} 3rodh okhrin yetmachew b daraja a9al.)"},
-    "q_type": {"fr": "Pour vous orienter : de quel type de produit avez-vous besoin ?",
-               "en": "To point you in the right direction: what kind of product do you need?",
-               "ar": "باش نوجّهك: شنوة نوع الخدمة اللي تحتاجها؟",
-               "arabizi": "Bech nwajjhek: chnowa naw3 el khedma elli te7tajha?"},
-    # One thing per question: a bare answer ("3000") must have a single meaning (discovery.consume_answer).
-    "q_montant_credit": {"fr": "Quel montant souhaitez-vous emprunter ?",
-                         "en": "How much would you like to borrow?",
-                         "ar": "قدّاش تحب تتسلّف؟",
-                         "arabizi": "9addeh t7eb tetsallef?"},
-    "q_assurance_quoi": {"fr": "Que voulez-vous protéger ?",
+    # ---- the platform's recommendation (FinAll stage 2)
+    "reco_intro": {"fr": "Sur la plateforme FinAll, {eligible} assurances correspondent à votre profil et {excluded} non. Voici les premières, dans l'ordre de la plateforme :",
+                   "en": "On the FinAll platform, {eligible} insurances fit your profile and {excluded} do not. Here are the first ones, in the platform's order:",
+                   "ar": "في منصة FinAll، فما {eligible} تأمين يتماشاو مع وضعيتك و{excluded} لا. هاذم الأوّلين، بترتيب المنصة:",
+                   "arabizi": "Fel plateforme FinAll, famma {eligible} ta2min yetmachew m3a wadh3itek w {excluded} le. Hedhom el louwlin, b tartib el plateforme:"},
+    "micro_intro": {"fr": "Sur la plateforme FinAll, {eligible} micro-assurances correspondent à votre profil. Voici les premières, dans l'ordre de la plateforme :",
+                    "en": "On the FinAll platform, {eligible} micro-insurances fit your profile. Here are the first ones, in the platform's order:",
+                    "ar": "في منصة FinAll، فما {eligible} تأمين صغير (micro-assurance) يتماشى مع وضعيتك. هاذم الأوّلين، بترتيب المنصة:",
+                    "arabizi": "Fel plateforme FinAll, famma {eligible} micro-assurance yetmachew m3a wadh3itek. Hedhom el louwlin, b tartib el plateforme:"},
+    # Two-pass (user, stage 2): pass 1 had no micro-insurance for this need, pass 2 shows the regular insurers.
+    "micro_none": {"fr": "Il n'y a pas de micro-assurance sur la plateforme pour ce besoin. Voici ce que proposent les assureurs classiques, et ce qu'il faut demander à l'agence.",
+                   "en": "There is no micro-insurance on the platform for this need. Here is what regular insurers offer, and what to ask at the agency.",
+                   "ar": "ما فمّا حتى تأمين صغير (micro-assurance) في المنصة للحاجة هاذي. هاذا شنوّة تعرض شركات التأمين العادية، وشنوّة تسأل في الوكالة.",
+                   "arabizi": "Ma famma 7atta micro-assurance fel plateforme l el 7aja hedhi. Hedha chnowa ya3rdhou les assurances el 3adiyin, w chnowa tes2el fel agence."},
+    # The platform's own "not a micro-insurance" excluded reason and count (user: scarcity numbers, no editorial).
+    "micro_scarcity": {"fr": "Sur {total} produits de la plateforme, {count} sont écartés : « {reason} ».",
+                       "en": "Of the platform's {total} products, {count} are set aside: not a micro-insurance.",
+                       "ar": "من {total} منتوج في المنصة، {count} تنحّاو: موش تأمين صغير (micro-assurance).",
+                       "arabizi": "Men {total} produit fel plateforme, {count} tna77aw: mouch micro-assurance."},
+    # Credit-life (user rule): its precondition comes first; without a mentioned loan it is never recommended.
+    "credit_life_pre": {"fr": "Assurance liée à un prêt : elle rembourse votre prêt s'il vous arrive quelque chose. Elle n'est utile que si vous avez un prêt ou en prenez un.",
+                        "en": "Loan insurance: it repays your loan if something happens to you. It is only useful if you have a loan or are taking one.",
+                        "ar": "تأمين مربوط بقرض: يخلّص عليك القرض كان صارلك حاجة. ما ينفع كان إذا عندك قرض ولا باش تاخو واحد.",
+                        "arabizi": "Ta2min marbout b kridi: ykhalles 3lik el kridi ken saralek 7aja. Ma yenfa3 ken ken 3andek kridi wala bech takhou wa7ed."},
+    "credit_life_skipped": {"fr": "J'ai laissé de côté {n} assurance(s) liée(s) à un prêt : elles ne servent que si vous avez un prêt.",
+                            "en": "I left out {n} loan insurance(s): they are only useful if you have a loan.",
+                            "ar": "نحّيت {n} تأمين مربوط بقرض: ما ينفعو كان إذا عندك قرض.",
+                            "arabizi": "Na77it {n} ta2min marbout b kridi: ma yenf3ou ken ken 3andek kridi."},
+    "reco_why": {"fr": "Pourquoi : {x}", "en": "Why: {x}", "ar": "علاش: {x}", "arabizi": "3lech: {x}"},
+    "reco_check": {"fr": "À vérifier : {x}", "en": "To check: {x}", "ar": "تثبّت من: {x}", "arabizi": "Tsabbet: {x}"},
+    "reco_status": {"fr": "Informations à confirmer à l'agence (statut sur la plateforme : {status}).",
+                    "en": "Information to confirm at the agency (status on the platform: {status}).",
+                    "ar": "المعلومات هاذي يلزم تتثبّت منها في الوكالة (الحالة في المنصة: {status}).",
+                    "arabizi": "Tsabbet fel ma3loumet hedhi fel agence (el 7ala fel plateforme: {status})."},
+    "reco_source": {"fr": "Source : {url}", "en": "Source: {url}", "ar": "المصدر: {url}", "arabizi": "El masdar: {url}"},
+    "reco_none": {"fr": "Aucune assurance de la plateforme ne correspond à tout ce que vous avez indiqué ({excluded} écartées). Les raisons principales :",
+                  "en": "No insurance on the platform fits everything you told me ({excluded} left out). The main reasons:",
+                  "ar": "حتى تأمين في المنصة ما يتماشى مع كل اللي قلتهولي ({excluded} تنحّاو). الأسباب الرئيسية:",
+                  "arabizi": "7atta ta2min fel plateforme ma yetmacha m3a kol elli 9oltehouli ({excluded} tna77aw). El asbab erra2isiya:"},
+    "reco_none_change": {"fr": "Vous pouvez choisir une autre catégorie :", "en": "You can pick another category:",
+                         "ar": "تنجم تختار نوع آخر:", "arabizi": "Tnajjem tekhtar naw3 ekher:"},
+    "reco_step": {"fr": "Prochaine étape : passez dans une agence {company} ({n} dans votre gouvernorat selon la plateforme) et demandez un devis.",
+                  "en": "Next step: go to a {company} agency ({n} in your governorate according to the platform) and ask for a quote.",
+                  "ar": "الخطوة الجاية: امشي لوكالة {company} ({n} في ولايتك حسب المنصة) واطلب تسعيرة.",
+                  "arabizi": "El khatwa ejjeya: emchi l agence {company} ({n} fi wileytek 7asb el plateforme) w otlob devis."},
+    "reco_step_noagency": {"fr": "Prochaine étape : contactez {company} et demandez un devis.",
+                           "en": "Next step: contact {company} and ask for a quote.",
+                           "ar": "الخطوة الجاية: اتصل بـ {company} واطلب تسعيرة.",
+                           "arabizi": "El khatwa ejjeya: ettasel b {company} w otlob devis."},
+    "snapshot": {"fr": "(Données produits : copie locale de la plateforme du {date}.)",
+                 "en": "(Product data: local copy of the platform from {date}.)",
+                 "ar": "(معطيات المنتوجات: نسخة محلية من المنصة بتاريخ {date}.)",
+                 "arabizi": "(Ma3loumet el produits: nos5a ma7alliya mel plateforme mta3 {date}.)"},
+    "plateforme_indisponible": {"fr": "Je n'arrive pas à joindre la plateforme FinAll pour l'instant, et je n'ai pas de copie locale pour cette recherche. Je peux toujours vous expliquer une notion.",
+                                "en": "I cannot reach the FinAll platform right now, and I have no local copy for this search. I can still explain a notion.",
+                                "ar": "ما نجمتش نوصل لمنصة FinAll توا، وما عنديش نسخة محلية للبحث هذا. أما نجم نفسّرلك مفهوم.",
+                                "arabizi": "Ma najjemtech nousel lel plateforme FinAll tawa, w ma 3andich nos5a ma7alliya lel ba7th hedha. Ama najjem nfasserlek mafhoum."},
+    "hors_plateforme": {"fr": "La plateforme FinAll ne liste pas de produits pour {famille} : elle compare les assurances. Je peux vous expliquer ce que c'est, ou chercher une assurance avec vous.",
+                        "en": "The FinAll platform does not list products for {famille}: it compares insurances. I can explain what it is, or look for an insurance with you.",
+                        "ar": "منصة FinAll ما فيهاش منتوجات متاع {famille}: تقارن في التأمينات. نجم نفسّرلك شنوّة، ولا نلوّجو مع بعضنا على تأمين.",
+                        "arabizi": "El plateforme FinAll ma fihech produits mta3 {famille}: t9aren fel ta2minat. Najjem nfasserlek chnowa, wala nlawjou m3a ba3dhna 3la ta2min."},
+    "objet_absent": {"fr": "Aucune catégorie d'assurance de la plateforme ne correspond à « {objet} ». Voici celles qui existent :",
+                     "en": "No insurance category on the platform matches \"{objet}\". Here are the ones that exist:",
+                     "ar": "حتى نوع تأمين في المنصة ما يتماشى مع «{objet}». هاذم الأنواع الموجودة:",
+                     "arabizi": "7atta naw3 ta2min fel plateforme ma yetmacha m3a \"{objet}\". Hedhom el anwa3 el mawjouda:"},
+    "q_categorie": {"fr": "Que voulez-vous protéger ?",
                          "en": "What do you want to protect?",
                          "ar": "شنوة تحب تحمي؟",
                          "arabizi": "Chnowa t7eb t7mi?"},
-    "q_montant_epargne": {"fr": "Combien pourriez-vous mettre de côté chaque mois ?",
-                          "en": "How much could you put aside each month?",
-                          "ar": "قدّاش تنجم تحط على جنب كل شهر؟",
-                          "arabizi": "9addeh tnajjem t7ott 3la jnab kol chhar?"},
-    "q_par_mois": {"fr": "Vous avez indiqué un montant par {periode}. Pour comparer avec les offres, combien cela fait-il par mois ?",
-                   "en": "You gave an amount per {periode}. To compare with the offers, how much is that per month?",
-                   "ar": "عطيتني مبلغ في {periode}. باش نقارن مع العروض، قدّاش يجي في الشهر؟",
-                   "arabizi": "3titni mablagh fel {periode}. Bech n9aren m3a el 3rodh, 9addeh yji fel chhar?"},
-    # The parser could not tell which amount was meant ("2 millions", "50.000 DT"): ask before recommending.
-    "q_confirm_montant": {"fr": "Pour être sûr du montant : vous voulez dire {options} ?",
-                          "en": "Just to be sure of the amount: do you mean {options}?",
-                          "ar": "باش نتأكد من المبلغ: تقصد {options}؟",
-                          "arabizi": "Bech net2akked mel mablagh: t9oss {options}?"},
+    "q_governorate": {"fr": "Dans quel gouvernorat habitez-vous ? Je regarde les agences près de chez vous.",
+                      "en": "Which governorate do you live in? I will look at the agencies near you.",
+                      "ar": "في أنا ولاية تسكن؟ باش نشوف الوكالات القريبة منك.",
+                      "arabizi": "Fi ana wileya tseken? Bech nchouf el agences elli 9rib lik."},
+    "q_activity": {"fr": "Quel est votre travail ?", "en": "What is your work?", "ar": "شنوة خدمتك؟",
+                   "arabizi": "Chnowa khedmtek?"},
+    "q_income_frequency": {"fr": "Votre argent rentre comment : chaque semaine, chaque mois, par saison, ou ça varie ?",
+                           "en": "How does your money come in: every week, every month, by season, or does it vary?",
+                           "ar": "فلوسك كيفاش تدخل: كل جمعة، كل شهر، بالموسم، ولا موش قارة؟",
+                           "arabizi": "Flousek kifech todkhol: kol jem3a, kol chhar, bel mousem, wala mouch 9ara?"},
     "notion_follow": {"fr": "Voulez-vous que je cherche une offre de ce type adaptée à votre situation ?",
                       "en": "Would you like me to look for an offer of this kind that fits your situation?",
                       "ar": "تحب نلوّجلك على عرض من النوع هذا يناسب وضعيتك؟",
@@ -182,12 +227,13 @@ T: dict[str, dict[Style, str]] = {
                 "en": "I did not quite understand. I can explain a notion or point you to an offer: what are you looking for?",
                 "ar": "ما فهمتكش مليح. نجم نفسّرلك مفهوم ولا نوجّهك لعرض: شنوة تلوّج؟",
                 "arabizi": "Ma fhemtekch mli7. Najjem nfasserlek mafhoum wala nwajjhek l 3ardh: chnowa tlawej?"},
-    "sans_source": {"fr": "Je n'ai pas de fiche qui correspond à ces critères dans le catalogue. Vous pouvez changer un critère (montant, type de produit), ou je peux vous expliquer une notion.",
-                    "en": "I have no fiche matching these criteria in the catalogue. You can change a criterion (amount, product type), or I can explain a notion.",
-                    "ar": "ما عنديش فيشة تتماشى مع الشروط هاذي في الكتالوغ. تنجم تبدّل شرط (المبلغ، نوع الخدمة)، ولا نفسّرلك مفهوم.",
-                    "arabizi": "Ma 3andich fiche tetmacha m3a echourout hedhi fel catalogue. Tnajjem tbaddel chart (el mablagh, naw3 el khedma), wala nfasserlek mafhoum."},
-    "context_intro": {"fr": "Voici le détail de cette offre :", "en": "Here are the details of this offer:",
-                      "ar": "هاذي تفاصيل العرض هذا:", "arabizi": "Hedhi tafasil el 3ardh hedha:"},
+    "context_intro": {"fr": "Voici le détail de ce produit, tel que la plateforme le publie :",
+                      "en": "Here are the details of this product, as the platform publishes them:",
+                      "ar": "هاذي تفاصيل المنتوج هذا، كيما تنشرها المنصة:",
+                      "arabizi": "Hedhi tafasil el produit hedha, kima tanchorha el plateforme:"},
+    "coverages": {"fr": "Ce qui est couvert : {x}", "en": "Coverage: {x}", "ar": "التغطيات: {x}", "arabizi": "Etaghtiyet: {x}"},
+    "not_published": {"fr": "non publié", "en": "not published", "ar": "موش منشور", "arabizi": "mouch manchour"},
+    "exclusions": {"fr": "Exclusions : {x}", "en": "Exclusions: {x}", "ar": "الاستثناءات: {x}", "arabizi": "El esti4na2at: {x}"},
     # Only English: the visitor's language is one we cannot write (pipeline.foreign_language).
     "langue_non_supportee": {"en": "Sorry, I can only answer in Tunisian Derja (Arabic script or Arabizi), Arabic, French or English. Please write your question in one of these languages."},
     # ---- Part B: avantage answers, honest no-match, re-asking differently, next steps, cash
@@ -199,46 +245,18 @@ T: dict[str, dict[Style, str]] = {
              "arabizi": "Chnowa terba7: {x}"},
     "cout": {"fr": "Ce que ça coûte : {x}", "en": "What it costs: {x}", "ar": "شنوة يكلّفك: {x}",
              "arabizi": "Chnowa ykallfek: {x}"},
-    "avantage_offer": {"fr": "Si cela vous intéresse, une offre de ce type existe :",
-                       "en": "If it interests you, an offer of this kind exists:",
-                       "ar": "كان يهمّك، فما عرض من النوع هذا:",
-                       "arabizi": "Ken yhemmek, famma 3ardh men naw3 hedha:"},
     "avantage_sans_fiche": {"fr": "Je n'ai pas encore de fiche qui explique ce que cela vous apporterait. Je peux vous expliquer le crédit, l'épargne, l'assurance ou le wallet.",
                             "en": "I do not have a fiche yet that explains what this would bring you. I can explain credit, savings, insurance or the wallet.",
                             "ar": "ما عنديش فيشة توا تفسّر شنوة تستفيد من هذا. نجم نفسّرلك القرض، التوفير، التأمين ولا المحفظة.",
                             "arabizi": "Ma 3andich fiche tawa tfasser chnowa testafed men hedha. Najjem nfasserlek el kridi, et-tawfir, et-ta2min wala el wallet."},
-    "step_offer": {"fr": "Prochaine étape : allez voir {institution} avec : {pieces}.",
-                   "en": "Next step: go to {institution} with: {pieces}.",
-                   "ar": "الخطوة الجاية: امشي لـ {institution} وهز معاك: {pieces}.",
-                   "arabizi": "El khatwa ejjeya: emchi l {institution} w hez m3ak: {pieces}."},
-    "step_offer_nopieces": {"fr": "Prochaine étape : demandez à {institution} quels papiers apporter.",
-                            "en": "Next step: ask {institution} which papers to bring.",
-                            "ar": "الخطوة الجاية: اسأل {institution} على الأوراق اللي يلزم تهزها.",
-                            "arabizi": "El khatwa ejjeya: es2el {institution} 3al war9at elli yelzmouk."},
-    "step_cost": {"fr": "Coût : {n} DT par mois.", "en": "Cost: {n} DT per month.", "ar": "الكلفة: {n} دينار في الشهر.",
-                  "arabizi": "El kolfa: {n} dinar fel chhar."},
     "step_ask": {"fr": "Prochaine étape : demandez-moi quels papiers apporter et où aller.",
                  "en": "Next step: ask me which papers to bring and where to go.",
                  "ar": "الخطوة الجاية: اسألني على الأوراق اللي يلزمك ووين تمشي.",
                  "arabizi": "El khatwa ejjeya: es2elni 3al war9at elli yelzmouk w win temchi."},
-    "cash_yes": {"fr": "Paiement en espèces : oui", "en": "Cash payment: yes", "ar": "الخلاص بالكاش: إيه",
-                 "arabizi": "El khlas bel cash: ey"},
-    "cash_no": {"fr": "Paiement en espèces : non", "en": "Cash payment: no", "ar": "الخلاص بالكاش: لا",
-                "arabizi": "El khlas bel cash: le"},
     "reask": {"fr": "Il me manque une seule chose pour chercher : {missing}. Choisissez ci-dessous ou écrivez-le.",
               "en": "I need just one more thing to search: {missing}. Pick below or type it.",
               "ar": "ناقصتني حاجة وحدة باش نلوّج: {missing}. اختار من تحت ولا اكتبها.",
               "arabizi": "Na9setni 7aja we7da bech nlawej: {missing}. Ekhtar men ta7t wala ektebha."},
-    "no_match": {"fr": "Rien dans le catalogue ne couvre {what} pour l'instant.",
-                 "en": "Nothing in the catalogue covers {what} for now.",
-                 "ar": "حتى شي في الكتالوغ ما يغطّي {what} توا.",
-                 "arabizi": "7atta chay fel catalogue ma ygatti {what} tawa."},
-    "no_match_alt": {"fr": "Voici ce qui existe, sans ce critère :", "en": "Here is what exists, without that criterion:",
-                     "ar": "هذا اللي موجود، من غير الشرط هذا:", "arabizi": "Hedha elli mawjoud, men ghir echart hedha:"},
-    "no_match_none": {"fr": "Rien dans le catalogue ne correspond à cette demande pour l'instant. Je peux vous expliquer une notion, ou chercher un autre type de produit :",
-                      "en": "Nothing in the catalogue matches this request for now. I can explain a notion, or look for another kind of product:",
-                      "ar": "حتى شي في الكتالوغ ما يتماشى مع الطلب هذا توا. نجم نفسّرلك مفهوم، ولا نلوّج على نوع آخر:",
-                      "arabizi": "7atta chay fel catalogue ma yetmacha m3a etalab hedha tawa. Najjem nfasserlek mafhoum, wala nlawej 3la naw3 ekher:"},
     "apology": {"fr": "Désolé, un problème technique m'a empêché de répondre. Pouvez-vous reformuler votre question ?",
                 "en": "Sorry, a technical problem stopped me from answering. Could you rephrase your question?",
                 "ar": "سامحني، صارت مشكلة تقنية ومنعتني نجاوب. تنجم تعاود تكتب سؤالك؟",
@@ -256,9 +274,9 @@ def type_choices(style: Style) -> list[str]:
     return list(TYPE_LABELS[style].values())
 
 
-# ------------------------------------------------------------------ fiche blocks
+# ------------------------------------------------------------------ notion blocks
 
-def _source_line(f: Offre | Notion, style: Style) -> str:
+def _source_line(f: Notion, style: Style) -> str:
     line = t("source", style, titre=f.source.titre, date=f.source.date)
     if f.source.url:
         line += f" — {f.source.url}"
@@ -267,28 +285,8 @@ def _source_line(f: Offre | Notion, style: Style) -> str:
     return line
 
 
-def _summary(f: Offre | Notion, style: Style) -> str:
+def _summary(f: Notion, style: Style) -> str:
     return getattr(f, _SUMMARY_FIELD[style])
-
-
-def _offer_block(o: Offre, style: Style) -> str:
-    cash = "" if o.paiement_cash is None else "\n  " + t("cash_yes" if o.paiement_cash else "cash_no", style)
-    return f"• {o.nom} — {o.institution}\n  {_summary(o, style)}{cash}\n  {_source_line(o, style)}"
-
-
-def _num(v: float) -> str:
-    return f"{v:g}"
-
-
-def next_step(o: Offre, style: Style) -> str:
-    """One concrete next step from the fiche itself: where to go, which papers, what it costs per month."""
-    if o.pieces:
-        line = t("step_offer", style, institution=o.institution, pieces=", ".join(o.pieces))
-    else:
-        line = t("step_offer_nopieces", style, institution=o.institution)
-    if o.cout_mensuel_dt is not None:
-        line += " " + t("step_cost", style, n=_num(o.cout_mensuel_dt))
-    return line
 
 
 def _texte(x: Texte, style: Style) -> str:
@@ -305,65 +303,173 @@ def _fictif_ids(fiches) -> list[str]:
     return [f.id for f in fiches if f.fictif]
 
 
-def _narrow_hints(tied: list[Offre], need: Need) -> list[str]:
-    hints = []
-    if need.montant_total_dt is None and need.montant_mensuel_dt is None and any(
-            o.montant_min_dt is not None or o.montant_max_dt is not None or o.cout_mensuel_dt is not None for o in tied):
-        hints.append("montant")
-    if need.profil is None and any(o.public_cible for o in tied):
-        hints.append("profil")
-    if need.age is None and any(o.conditions.age_min is not None or o.conditions.age_max is not None for o in tied):
-        hints.append("age")
-    if need.region is None and any(o.conditions.regions for o in tied):
-        hints.append("region")
-    if need.sous_type is None and len({o.type for o in tied}) > 1:
-        hints.append("sous_type")
-    return hints or ["situation"]
+# ------------------------------------------------------------------ the platform's products, in the visitor's style
+
+# score_breakdown criterion -> the reason in our styles (fr: the platform's own sentence, always verbatim).
+_CRITERION_TEXT: dict[str, dict[Style, str]] = {
+    "category": {"en": "The type of insurance you asked for: {categorie}", "ar": "نوع التأمين اللي طلبتو: {categorie}",
+                 "arabizi": "Naw3 etta2min elli tlabtou: {categorie}"},
+    "open_to_individuals": {"en": "Open to individuals: personal cover", "ar": "مفتوح للأفراد: تغطية شخصية",
+                            "arabizi": "Mafthou7 lel afrad: taghtia chakhsiya"},
+    "local_agency": {"en": "{n} {company} agencies in your governorate ({gov})",
+                     "ar": "فما {n} وكالة {company} في ولايتك ({gov})",
+                     "arabizi": "Famma {n} agence {company} fi wileytek ({gov})"},
+    "coverages_published": {"en": "Detailed coverage published by the company", "ar": "الشركة نشرت التغطيات بالتفصيل",
+                            "arabizi": "Echarika nachret etaghtiyet bel tafsil"},
+}
+# Known to_verify sentences (matched on their folded start) -> the same advice in our styles. The quote message is
+# THEIRS ("Tarif non publié : demandez un devis à l'agence"): rephrased, never written by us.
+_VERIFY_TEXT: list[tuple[str, dict[Style, str]]] = [
+    ("exclusions non publiees", {"en": "Exclusions not published: ask for the general conditions.",
+                                 "ar": "الحالات اللي ما يغطيهاش موش منشورة: اطلب الشروط العامة.",
+                                 "arabizi": "El 7alet elli ma yghattihech mouch manchoura: otlob echourout el 3amma."}),
+    ("procedure de sinistre non publiee", {"en": "Claim procedure not published: ask at the agency.",
+                                           "ar": "طريقة التصريح بالحادث موش منشورة: اسأل في الوكالة.",
+                                           "arabizi": "Kifech tsarre7 b 7adeth mouch manchoura: es2el fel agence."}),
+    ("tarif non publie", {"en": "Price not published: ask the agency for a quote.",
+                          "ar": "السوم موش منشور: اطلب تسعيرة من الوكالة.",
+                          "arabizi": "Essoum mouch manchour: otlob devis (tas3ira) mel agence."}),
+    ("revenus irreguliers", {"en": "Irregular income: ask whether the premium can be paid in several instalments.",
+                             "ar": "دخلك موش قار: اسأل كان الاشتراك ينجم يتخلّص على مرات.",
+                             "arabizi": "Dakhlek mouch 9ar: es2el ken el ichtirak yetkhallas 3la marrat."}),
+]
+_EXCLUDED_RE = re.compile(r"^Catégorie (?P<x>.+), vous cherchez : (?P<y>.+)$")
+_EXCLUDED_TEXT: dict[Style, str] = {"en": "Category {x}, you are looking for {y}", "ar": "نوع {x}، وانت تلوّج على {y}",
+                                    "arabizi": "Naw3 {x}, w enti tlawej 3la {y}"}
 
 
-# ------------------------------------------------------------------ replies
-
-class Plan(BaseModel):
-    """What a reply shows, decided by code — identical for the template and for a model reply."""
-    shown: list[Offre]
-    tie: int = 0  # 3+ offers tied at the top: two shown "sans ordre de préférence"
-    hints: list[str] = Field(default_factory=list)  # HINT_LABELS keys that would separate a tie
-    others: int = 0  # weaker matches not shown
+def _cat_label(code: Optional[str], style: Style, fallback: str = "") -> str:
+    return CATEGORY_LABELS[style].get(code or "", fallback or (code or ""))
 
 
-def plan(pack: FactsPack) -> Plan:
-    offers = pack.offers
-    if pack.ex_aequo >= 3:
-        return Plan(shown=offers[:2], tie=pack.ex_aequo, hints=_narrow_hints(offers[:pack.ex_aequo], pack.need))
-    shown = offers[:2] if pack.ex_aequo == 2 else offers[:1]
-    return Plan(shown=shown, others=len(offers) - len(shown))
+def product_reasons(rec: dict, style: Style, client: Optional[dict] = None) -> tuple[list[str], bool]:
+    """(reasons in the visitor's style, in the platform's order; True if some stayed in French)."""
+    reasons = [str(r) for r in rec.get("reasons") or []]
+    if style == "fr":
+        return reasons, False
+    crit = [b.get("criterion") for b in rec.get("score_breakdown") or [] if isinstance(b, dict)]
+    if len(crit) != len(reasons):
+        return reasons, bool(reasons)
+    out, french = [], False
+    gov = (client or {}).get("governorate") or ""
+    for c, r in zip(crit, reasons):
+        tpl = _CRITERION_TEXT.get(c or "", {}).get(style)
+        if tpl is None or (c == "local_agency" and rec.get("local_agencies") is None):
+            out.append(r)
+            french = True
+            continue
+        out.append(tpl.format(categorie=_cat_label(rec.get("category"), style, rec.get("category_label") or ""),
+                              n=rec.get("local_agencies"), company=rec.get("company_name") or "", gov=gov))
+    return out, french
+
+
+def product_to_verify(rec: dict, style: Style) -> tuple[list[str], bool]:
+    items = [str(v) for v in rec.get("to_verify") or []]
+    if style == "fr":
+        return items, False
+    out, french = [], False
+    for v in items:
+        f = vocab.fold(v)
+        hit = next((txt[style] for start, txt in _VERIFY_TEXT if f.startswith(start)), None)
+        out.append(hit or v)
+        french = french or hit is None
+    return out, french
+
+
+def status_line(rec: dict, style: Style) -> str:
+    """Empty when verified. Otherwise: the information must be confirmed at the agency."""
+    status = rec.get("status")
+    if status == "verified":
+        return ""
+    return t("reco_status", style, status=STATUS_LABELS[style].get(status or "", status or "?"))
+
+
+def product_head(rec: dict, style: Style) -> str:
+    cat = _cat_label(rec.get("category"), style, rec.get("category_label") or "")
+    return f"• {rec.get('name')} — {rec.get('company_name')} ({cat})"
+
+
+def precondition(rec: dict, style: Style) -> str:
+    """Credit-life only pays out against a loan: said before anything else about it."""
+    return t("credit_life_pre", style) if rec.get("category") == "credit-life" else ""
+
+
+def product_block(rec: dict, style: Style, client: Optional[dict] = None) -> tuple[str, bool]:
+    reasons, f1 = product_reasons(rec, style, client)
+    checks, f2 = product_to_verify(rec, style)
+    lines = [product_head(rec, style)]
+    if pre := precondition(rec, style):
+        lines.append("  " + pre)
+    if reasons:
+        lines.append("  " + t("reco_why", style, x="") .rstrip())
+        lines += [f"    – {r}" for r in reasons]
+    if checks:
+        lines.append("  " + t("reco_check", style, x="").rstrip())
+        lines += [f"    – {c}" for c in checks]
+    if st := status_line(rec, style):
+        lines.append("  " + st)
+    if rec.get("source_url"):
+        lines.append("  " + t("reco_source", style, url=rec["source_url"]))
+    return "\n".join(lines), f1 or f2
+
+
+def _snapshot_date(cached_at: Optional[str]) -> str:
+    return (cached_at or "")[:16].replace("T", " ")
+
+
+def reco_footer(pack: FactsPack, style: Style) -> list[str]:
+    """Code-owned end of every product answer: disclaimer, one concrete next step, the snapshot note."""
+    lines = [t("disclaimer", style)]
+    first = pack.products[0] if pack.products else None
+    if first is not None:
+        n = first.get("local_agencies")
+        company = first.get("company_name") or ""
+        lines.append(t("reco_step", style, company=company, n=n) if n else t("reco_step_noagency", style, company=company))
+    if pack.source == "cache":
+        lines.append(t("snapshot", style, date=_snapshot_date(pack.cached_at)))
+    return lines
+
+
+def micro_lines(micro: Optional[str], micro_excluded: Optional[dict], style: Style, *, skipped: int = 0) -> list[str]:
+    """What the two passes found, in the platform's own numbers: no micro-insurance for this need (pass 2 shown),
+    then its "not a micro-insurance" count out of the total, then the credit-life products set aside."""
+    lines = [t("micro_none", style)] if micro == "regular" else []
+    me = micro_excluded or {}
+    if micro in ("micro", "regular") and me.get("count") is not None and me.get("total"):
+        lines.append(t("micro_scarcity", style, total=me["total"], count=me["count"], reason=me.get("reason", "")))
+    if skipped:
+        lines.append(t("credit_life_skipped", style, n=skipped))
+    return lines
+
+
+def reco_intro(pack: FactsPack, style: Style) -> str:
+    if pack.micro == "micro":
+        return t("micro_intro", style, eligible=pack.reco.get("eligible_count", len(pack.products)))
+    return t("reco_intro", style, eligible=pack.reco.get("eligible_count", len(pack.products)),
+             excluded=pack.reco.get("excluded_count", 0))
+
+
+def reco_head(pack: FactsPack, style: Style) -> list[str]:
+    return micro_lines(pack.micro, pack.micro_excluded, style, skipped=pack.skipped) + [reco_intro(pack, style)]
 
 
 def from_facts(pack: FactsPack, style: Style) -> Reply:
     if pack.notions:
         return notion_reply(pack.notions, style, categorie=None)
-    p = plan(pack)
-    lines: list[str] = []
-    if style == "en":
-        lines.append(t("en_note", style))
-    if p.tie:
-        lines.append(t("intro_tie", style, n=p.tie))
-        lines += [_offer_block(o, style) for o in p.shown]
-        lines.append(t("narrow", style, hints=", ".join(HINT_LABELS[style][h] for h in p.hints)))
-    else:
-        lines.append(t("intro_2" if len(p.shown) == 2 else "intro_1", style))
-        lines += [_offer_block(o, style) for o in p.shown]
-        if p.others:
-            lines.append(t("others", style, n=p.others))
-    lines.append(t("disclaimer", style))
-    if p.shown:
-        lines.append(next_step(p.shown[0], style))  # every answer ends with one concrete next step
-    return Reply(reply_text="\n\n".join(lines), offer_ids=[o.id for o in p.shown], fictif_ids=_fictif_ids(p.shown))
+    client = pack.reco.get("client") or {}
+    blocks, french = [], False
+    for rec in pack.products:
+        b, f = product_block(rec, style, client)
+        blocks.append(b)
+        french = french or f
+    lines = ([t("en_note", style)] if style == "en" and french else []) + reco_head(pack, style) + blocks
+    lines += reco_footer(pack, style)
+    return Reply(reply_text="\n\n".join(lines), offer_ids=[r.get("product_id") for r in pack.products])
 
 
 def compose(pack: FactsPack, style: Style, body: str, categorie: Optional[Categorie] = None) -> Reply:
-    """A model-written body inside the code-owned frame: the ids, a source line per fiche (with the fictitious
-    marker), the disclaimer and the buttons never depend on what the model wrote."""
+    """A model-written body inside the code-owned frame: the ids, the counts, each product's name, status and source,
+    the disclaimer and the next step never depend on what the model wrote."""
     if pack.notions:
         lines = [body.strip()] + [_source_line(n, style) for n in pack.notions]
         choices: list[str] = []
@@ -372,16 +478,87 @@ def compose(pack: FactsPack, style: Style, body: str, categorie: Optional[Catego
             choices = [TYPE_LABELS[style][categorie]]
         return Reply(reply_text="\n\n".join(lines), notion_ids=[n.id for n in pack.notions], choices=choices,
                      fictif_ids=_fictif_ids(pack.notions))
-    shown = plan(pack).shown
-    lines = [body.strip()]
-    for o in shown:
-        cash = "" if o.paiement_cash is None else "\n  " + t("cash_yes" if o.paiement_cash else "cash_no", style)
-        lines.append(f"• {o.nom} — {o.institution}{cash}\n  {_source_line(o, style)}")
-    lines.append(t("disclaimer", style))
-    if shown:
-        lines.append(next_step(shown[0], style))
-    return Reply(reply_text="\n\n".join(lines), offer_ids=[o.id for o in shown], fictif_ids=_fictif_ids(shown))
+    pre = next((x for r in pack.products if (x := precondition(r, style))), "")
+    lines = reco_head(pack, style) + ([pre] if pre else []) + [body.strip()]
+    for rec in pack.products:
+        part = [product_head(rec, style)]
+        if st := status_line(rec, style):
+            part.append("  " + st)
+        if rec.get("source_url"):
+            part.append("  " + t("reco_source", style, url=rec["source_url"]))
+        lines.append("\n".join(part))
+    lines += reco_footer(pack, style)
+    return Reply(reply_text="\n\n".join(lines), offer_ids=[r.get("product_id") for r in pack.products])
 
+
+def excluded_reason(reason: str, style: Style) -> str:
+    if style == "fr":
+        return reason
+    m = _EXCLUDED_RE.match(reason.strip())
+    if not m:
+        return reason
+    x, y = vocab.CATEGORY_FR_LABELS.get(m["x"]), vocab.CATEGORY_FR_LABELS.get(m["y"])
+    if x is None or y is None:
+        return reason
+    return _EXCLUDED_TEXT[style].format(x=_cat_label(x, style), y=_cat_label(y, style))
+
+
+def reco_none(reco: dict, style: Style, *, source: str = "live", cached_at: Optional[str] = None,
+              micro: Optional[str] = None, micro_excluded: Optional[dict] = None, skipped: int = 0) -> Reply:
+    """No product fits: the platform's own excluded reasons and counts ("26 fit, 312 don't, and here is why"), then
+    the other categories as buttons."""
+    lines = micro_lines(None if micro == "regular" else micro, micro_excluded, style, skipped=skipped)
+    if micro == "regular" and (micro_excluded or {}).get("total"):
+        lines = micro_lines("micro", micro_excluded, style, skipped=skipped)  # the scarcity line, never "here is"
+    lines.append(t("reco_none", style, excluded=reco.get("excluded_count", 0)))
+    for item in (reco.get("excluded_reasons") or [])[:3]:
+        lines.append(f"• {excluded_reason(str(item.get('reason', '')), style)} : {item.get('count')}")
+    lines.append(t("reco_none_change", style))
+    if source == "cache":
+        lines.append(t("snapshot", style, date=_snapshot_date(cached_at)))
+    asked = (reco.get("client") or {}).get("category")
+    return Reply(reply_text="\n\n".join(lines),
+                 choices=[v for k, v in CATEGORY_LABELS[style].items() if k != asked])
+
+
+def plateforme_indisponible(style: Style) -> Reply:
+    return Reply(reply_text=t("plateforme_indisponible", style),
+                 choices=[EXPLAIN_BUTTON[style].format(famille=FAMILY_NAMES[style][f]) for f in ("assurance", "credit")])
+
+
+def hors_plateforme(famille: str, style: Style) -> Reply:
+    name = FAMILY_NAMES[style][famille]
+    return Reply(reply_text=t("hors_plateforme", style, famille=name),
+                 choices=[EXPLAIN_BUTTON[style].format(famille=name),
+                          FIND_BUTTON[style].format(famille=FAMILY_NAMES[style]["assurance"])])
+
+
+def objet_absent(objet: str, style: Style) -> Reply:
+    return Reply(reply_text=t("objet_absent", style, objet=objet), choices=category_choices(style))
+
+
+def describe_product(p: dict, style: Style, *, source: str = "live", cached_at: Optional[str] = None) -> Reply:
+    """A product open on screen (contexte), from get_product. A null field is "not published", never filled in."""
+    np = t("not_published", style)
+    cov = [str(c) for c in p.get("coverages") or []]
+    exc = p.get("exclusions")
+    exc_txt = np if exc in (None, [], "") else (", ".join(exc) if isinstance(exc, list) else str(exc))
+    lines = ([t("en_note", style)] if style == "en" else []) + [t("context_intro", style), product_head(p, style)]
+    if p.get("short_description"):
+        lines.append(str(p["short_description"]))
+    lines.append(t("coverages", style, x="; ".join(cov) if cov else np))
+    lines.append(t("exclusions", style, x=exc_txt))
+    if st := status_line(p, style):
+        lines.append(st)
+    if p.get("source_url"):
+        lines.append(t("reco_source", style, url=p["source_url"]))
+    lines.append(t("disclaimer", style))
+    if source == "cache":
+        lines.append(t("snapshot", style, date=_snapshot_date(cached_at)))
+    return Reply(reply_text="\n\n".join(lines), offer_ids=[p.get("id")])
+
+
+# ------------------------------------------------------------------ notions, questions, small talk
 
 def notion_reply(notions: list[Notion], style: Style, categorie: Optional[Categorie]) -> Reply:
     lines = [_notion_block(n, style) for n in notions]
@@ -393,58 +570,39 @@ def notion_reply(notions: list[Notion], style: Style, categorie: Optional[Catego
                  choices=choices, fictif_ids=_fictif_ids(notions))
 
 
-def question(key: str, style: Style, *, periodicite: Optional[str] = None,
-             show_fictitious: bool = True) -> Reply:
-    if key == "type":
-        return Reply(reply_text=t("q_type", style), choices=type_choices(style))
-    if key == "par_mois":
-        periode = PERIOD_LABELS[style].get(periodicite or "", periodicite or "")
-        return Reply(reply_text=t("q_par_mois", style, periode=periode))
-    if key == "assurance_quoi":
-        # Offer only the protections the catalogue actually has: a button must never promise a missing product.
-        present = {k for o in load_offres() if o.categorie == "assurance" and (show_fictitious or not o.fictif)
-                   for k in SOUS_TYPE_LABELS["fr"] if k in o.type}
-        return Reply(reply_text=t("q_assurance_quoi", style),
-                     choices=[v for k, v in SOUS_TYPE_LABELS[style].items() if k in present])
-    if key in ("montant_credit", "montant_epargne"):
-        return Reply(reply_text=t("q_" + key, style), choices=amount_choices(key, style, show_fictitious))
-    return Reply(reply_text=t("q_" + key, style))
+def category_choices(style: Style) -> list[str]:
+    return list(CATEGORY_LABELS[style].values())
 
 
-_AMOUNT_STEPS = {"montant_credit": (500, 1000, 3000, 5000, 10000, 20000, 50000),
-                 "montant_epargne": (10, 20, 50, 100, 200, 500)}
-_CURRENCY: dict[Style, str] = {"fr": "DT", "en": "DT", "ar": "دينار", "arabizi": "dinar"}
+def question(key: str, style: Style) -> Reply:
+    """The discovery questions, in the platform's order. Buttons parse back to the slot (finall.vocab)."""
+    buttons = {"categorie": category_choices(style), "activity": ACTIVITY_BUTTONS[style],
+               "income_frequency": INCOME_BUTTONS[style]}.get(key, [])
+    return Reply(reply_text=t("q_" + key, style), choices=list(buttons))
 
 
-def amount_choices(key: str, style: Style, show_fictitious: bool = True) -> list[str]:
-    """Up to three amount buttons, each one matching at least one visible offer (same filter as a typed answer).
-    The label is sent back as the next message and read by discovery.consume_answer against this question."""
-    categorie, slot = ("credit", "montant_total_dt") if key == "montant_credit" else ("epargne", "montant_mensuel_dt")
-    fits = [v for v in _AMOUNT_STEPS[key]
-            if filter_offres(Need(type=categorie, **{slot: float(v)}), show_fictitious=show_fictitious)]
-    picks = fits if len(fits) <= 3 else [fits[0], fits[len(fits) // 2], fits[-1]]
-    return [f"{v} {_CURRENCY[style]}" for v in picks]
+# What a question is still missing, named when it has to be asked a second time (never the same words twice).
+MISSING_LABELS: dict[Style, dict[str, str]] = {
+    "fr": {"categorie": "ce que vous voulez protéger", "governorate": "votre gouvernorat (par exemple Sousse, Sfax, Kairouan)",
+           "activity": "votre travail", "income_frequency": "comment votre argent rentre"},
+    "en": {"categorie": "what you want to protect", "governorate": "your governorate (for example Sousse, Sfax, Kairouan)",
+           "activity": "your work", "income_frequency": "how your money comes in"},
+    "ar": {"categorie": "شنوة تحب تحمي", "governorate": "ولايتك (مثلا سوسة، صفاقس، القيروان)",
+           "activity": "خدمتك", "income_frequency": "كيفاش تدخل فلوسك"},
+    "arabizi": {"categorie": "chnowa t7eb t7mi", "governorate": "wileytek (mathalan Sousse, Sfax, 9ayrawen)",
+                "activity": "khedmtek", "income_frequency": "kifech todkhol flousek"},
+}
 
 
-_OR: dict[Style, str] = {"fr": " ou ", "en": " or ", "ar": " ولا ", "arabizi": " walla "}
+def reask(key: str, style: Style) -> Reply:
+    """The same question in other words, naming the one thing still missing, with the choice buttons attached."""
+    return Reply(reply_text=t("reask", style, missing=MISSING_LABELS[style][key]), choices=question(key, style).choices)
 
 
-def format_dt(value: float, style: Style) -> str:
-    """"2 000 000 DT": spaces group the thousands (amounts.bare_amount reads the label back unchanged)."""
-    n = f"{value:,.0f}" if float(value).is_integer() else f"{value:,.3f}"
-    return n.replace(",", " ") + " " + _CURRENCY[style]
-
-
-def confirm_amount(alternatives: list[float], style: Style) -> Reply:
-    """One button per reading of an ambiguous amount; the visitor's pick is read by discovery.consume_answer."""
-    labels = [format_dt(v, style) for v in alternatives]
-    return Reply(reply_text=t("q_confirm_montant", style, options=_OR[style].join(labels)), choices=labels)
-
-
-def avantage_reply(av: Notion, offer: Optional[Offre], style: Style, *, cash_first: bool = False) -> Reply:
-    """Gain, then cost (always: the fiche cannot load without it), then who it is for, then one concrete next step,
-    then at most one offer. Never an offer alone. When the visitor said they live in cash, what cash is good for
-    comes first: someone who feels judged stops listening."""
+def avantage_reply(av: Notion, style: Style, *, cash_first: bool = False, categorie: Optional[str] = None) -> Reply:
+    """Gain, then cost (always: the fiche cannot load without it), then who it is for, then one concrete next step.
+    No product inside: products come only from the platform, through the need flow (a button offers it). When the
+    visitor said they live in cash, what cash is good for comes first: someone who feels judged stops listening."""
     lines: list[str] = []
     if cash_first:
         lines.append(t("cash_respect", style))
@@ -455,97 +613,9 @@ def avantage_reply(av: Notion, offer: Optional[Offre], style: Style, *, cash_fir
     if av.pour_qui:
         lines.append(_texte(av.pour_qui, style))
     lines.append(_source_line(av, style))
-    if av.etape:
-        lines.append(_texte(av.etape, style))
-    elif offer is not None:
-        lines.append(next_step(offer, style))
-    else:
-        lines.append(t("step_ask", style))
-    shown = [offer] if offer is not None else []
-    if offer is not None:
-        lines += [t("avantage_offer", style), _offer_block(offer, style)]
-    return Reply(reply_text="\n\n".join(lines), notion_ids=[av.id], offer_ids=[o.id for o in shown],
-                 fictif_ids=_fictif_ids([av, *shown]))
-
-
-# What a question is still missing, named when it has to be asked a second time (never the same words twice).
-MISSING_LABELS: dict[Style, dict[str, str]] = {
-    "fr": {"type": "le type de produit", "montant_credit": "le montant à emprunter",
-           "montant_epargne": "combien vous pouvez mettre de côté par mois",
-           "assurance_quoi": "ce que vous voulez protéger", "par_mois": "le montant par mois"},
-    "en": {"type": "the kind of product", "montant_credit": "the amount to borrow",
-           "montant_epargne": "how much you could put aside each month",
-           "assurance_quoi": "what you want to protect", "par_mois": "the amount per month"},
-    "ar": {"type": "نوع الخدمة", "montant_credit": "المبلغ اللي تحب تتسلّفو", "montant_epargne": "قدّاش تنجم توفّر في الشهر",
-           "assurance_quoi": "شنوة تحب تحمي", "par_mois": "المبلغ في الشهر"},
-    "arabizi": {"type": "naw3 el khedma", "montant_credit": "el mablagh elli t7eb tetsallfou",
-                "montant_epargne": "9addeh tnajjem twaffer fel chhar", "assurance_quoi": "chnowa t7eb t7mi",
-                "par_mois": "el mablagh fel chhar"},
-}
-
-
-def reask(key: str, style: Style, *, periodicite: Optional[str] = None, show_fictitious: bool = True) -> Reply:
-    """The same question in other words, naming the one thing still missing, with the choice buttons attached."""
-    buttons = question(key, style, periodicite=periodicite, show_fictitious=show_fictitious).choices
-    return Reply(reply_text=t("reask", style, missing=MISSING_LABELS[style][key]), choices=buttons)
-
-
-def assurance_choices(style: Style, show_fictitious: bool = True) -> list[str]:
-    return question("assurance_quoi", style, show_fictitious=show_fictitious).choices
-
-
-CRITERION_LABELS: dict[Style, dict[str, str]] = {
-    "fr": {"sante": "la santé", "vie": "l'assurance vie", "agricole": "l'agriculture", "habitation": "le logement",
-           "accident": "les accidents", "artisan": "les artisans", "agriculteur": "les agriculteurs",
-           "etudiant": "les étudiants", "commercant": "les commerçants", "femme": "les femmes",
-           "region": "le gouvernorat de {x}", "age": "l'âge de {x} ans", "montant_total_dt": "un montant de {x}",
-           "montant_mensuel_dt": "un budget de {x} par mois", "cash": "le paiement en espèces", "free": "« {x} »"},
-    "en": {"sante": "health", "vie": "life insurance", "agricole": "agriculture", "habitation": "housing",
-           "accident": "accidents", "artisan": "artisans", "agriculteur": "farmers", "etudiant": "students",
-           "commercant": "shopkeepers", "femme": "women", "region": "the governorate of {x}", "age": "the age of {x}",
-           "montant_total_dt": "an amount of {x}", "montant_mensuel_dt": "a budget of {x} per month",
-           "cash": "paying in cash", "free": "“{x}”"},
-    "ar": {"sante": "الصحة", "vie": "تأمين الحياة", "agricole": "الفلاحة", "habitation": "الدار", "accident": "الحوادث",
-           "artisan": "الحرفيين", "agriculteur": "الفلاحين", "etudiant": "الطلبة", "commercant": "التجار",
-           "femme": "النساء", "region": "ولاية {x}", "age": "عمر {x} سنة", "montant_total_dt": "مبلغ {x}",
-           "montant_mensuel_dt": "ميزانية {x} في الشهر", "cash": "الخلاص بالكاش", "free": "«{x}»"},
-    "arabizi": {"sante": "e-sa77a", "vie": "ta2min el 7ayet", "agricole": "el fla7a", "habitation": "eddar",
-                "accident": "el 7awadeth", "artisan": "el 7rayfiya", "agriculteur": "el fla7a", "etudiant": "etalaba",
-                "commercant": "ettojjar", "femme": "ennsa", "region": "wilayet {x}", "age": "3omr {x} sna",
-                "montant_total_dt": "mablagh {x}", "montant_mensuel_dt": "mizaniya {x} fel chhar",
-                "cash": "el khlas bel cash", "free": "\"{x}\""},
-}
-
-
-def _criterion(k: str, need: Need, style: Style) -> str:
-    L = CRITERION_LABELS[style]
-    v = getattr(need, k)
-    if k in ("sous_type", "profil"):
-        return L.get(str(v), L["free"].format(x=v))
-    if k in ("montant_total_dt", "montant_mensuel_dt"):
-        return L[k].format(x=format_dt(v, style))
-    if k == "region":
-        return L[k].format(x=str(v).title())
-    return L[k].format(x=v)
-
-
-def no_match(need: Need, blocking: list[str], alternatives: list[Offre], style: Style) -> Reply:
-    """Honest: we understood, the catalogue has nothing for it. Name what is not covered, then show what exists
-    without that one criterion (at most two offers, each with its source), never "I did not understand"."""
-    if not blocking:
-        return Reply(reply_text=t("no_match_none", style), choices=type_choices(style))
-    what = (", " if style != "ar" else "، ").join(_criterion(k, need, style) for k in blocking)
-    lines = [t("no_match", style, what=what)]
-    shown = alternatives[:2]
-    if shown:
-        if style == "en":
-            lines.append(t("en_note", style))
-        lines.append(t("no_match_alt", style))
-        lines += [_offer_block(o, style) for o in shown]
-        lines.append(t("disclaimer", style))
-        lines.append(next_step(shown[0], style))
-    return Reply(reply_text="\n\n".join(lines), offer_ids=[o.id for o in shown], fictif_ids=_fictif_ids(shown),
-                 choices=[] if shown else type_choices(style))
+    lines.append(_texte(av.etape, style) if av.etape else t("step_ask", style))
+    choices = [FIND_BUTTON[style].format(famille=FAMILY_NAMES[style]["assurance"])] if categorie == "assurance" else []
+    return Reply(reply_text="\n\n".join(lines), notion_ids=[av.id], fictif_ids=_fictif_ids([av]), choices=choices)
 
 
 # Family names inside a sentence, and two buttons that parse back: "Chnowa el kridi?" -> the notion path (explain-verb
@@ -589,12 +659,6 @@ def clarifier_famille(categorie: str, style: Style) -> Reply:
 
 def simple(key: str, style: Style, with_type_choices: bool = False) -> Reply:
     return Reply(reply_text=t(key, style), choices=type_choices(style) if with_type_choices else [])
-
-
-def describe_offer(o: Offre, style: Style) -> Reply:
-    lines = ([t("en_note", style)] if style == "en" else []) + [t("context_intro", style), _offer_block(o, style),
-                                                               t("disclaimer", style), next_step(o, style)]
-    return Reply(reply_text="\n\n".join(lines), offer_ids=[o.id], fictif_ids=_fictif_ids([o]))
 
 
 def apology(style: Style) -> Reply:

@@ -1,4 +1,5 @@
-"""Phase 3: API contract, always-reply boundary, discovery rules, templates, scrubbed unanswered log."""
+"""API contract, always-reply boundary, intent rules, languages, scrubbed unanswered log. The product flow itself
+(FinAll platform) is in test_finall_flow.py."""
 
 import json
 
@@ -7,8 +8,8 @@ from fastapi.testclient import TestClient
 
 from assistant import pipeline
 from assistant.api import app
-from assistant.knowledge import discovery, store
-from assistant.knowledge.store import load_offres
+from assistant.knowledge import discovery
+from assistant.tests.finall_stub import envelope
 from assistant.settings import settings
 
 
@@ -56,7 +57,8 @@ def test_empty_message_is_answered(client):
 def test_response_contract(client):
     body = say(client, "aslema")
     assert set(body) == {"session_id", "reply_text", "offer_ids", "notion_ids", "choices", "fictif_ids",
-                         "lang", "script", "provider", "stt"}
+                         "lang", "script", "provider", "stt", "products", "data_source", "data_snapshot_at"}
+    assert body["products"] == [] and body["data_source"] is None
     assert body["stt"] is None  # typed, not spoken
 
 
@@ -79,12 +81,14 @@ def test_health_says_what_the_bot_will_do(client, monkeypatch):
     h = client.get("/health").json()
     assert h["status"] == "ok"
     assert (h["llm_mode"], h["secure_mode"], h["show_fictitious"]) == (settings.llm_mode, settings.secure_mode, False)
-    assert h["fiches"]["offres"]["chargees"] == 3 and h["fiches"]["offres"]["rejets"] == []
-    assert "template" in h["providers"]
+    assert h["fiches"]["notions"]["chargees"] == 5 and h["fiches"]["notions"]["rejets"] == []
+    assert "offres" not in h["fiches"]  # products are the platform's, not ours
+    assert "template" in h["providers"] and "finall_api" in h
 
 
-def test_catalogue_respects_show_fictitious(client, monkeypatch):
-    assert len(client.get("/catalogue").json()["offres"]) == 3
+def test_catalogue_has_no_products_any_more(client, monkeypatch):
+    c = client.get("/catalogue").json()
+    assert c["offres"] == [] and len(c["notions"]) == 5
     monkeypatch.setattr(settings, "show_fictitious", False)
     assert client.get("/catalogue").json() == {"offres": [], "notions": []}
 
@@ -92,9 +96,9 @@ def test_catalogue_respects_show_fictitious(client, monkeypatch):
 # ------------------------------------------------------------------ intent and discovery
 
 def test_request_beats_definition(client):
-    body = say(client, "n7eb kridi")  # a need verb with a product word, no explain-verb
+    body = say(client, "n7eb ta2min")  # a need verb with a product word, no explain-verb
     assert body["notion_ids"] == [] and body["offer_ids"] == []
-    assert "9addeh" in body["reply_text"]  # the amount question, not the definition
+    assert body["reply_text"] == "Chnowa t7eb t7mi?"  # the category question, not the definition
 
 
 def test_explain_verb_with_a_product_word_is_a_notion(client):
@@ -108,28 +112,17 @@ def test_definition_question_is_a_notion(client):
 
 
 def test_choice_buttons_drive_the_flow(client):
-    t1 = say(client, "ana 7rayfi")  # a profile but no product family -> the type question
-    assert "naw3 el khedma" in t1["reply_text"] and t1["choices"] == ["kridi", "tawfir", "ta2min", "wallet"]
-    t2 = say(client, "ta2min", t1["session_id"])  # the button: a need, not the insurance definition
-    # The samples have one kind of insurance: "what do you want to protect?" would have a single button, so it is
-    # not asked (Part B); the artisan profile is kept from turn 1.
-    assert t2["notion_ids"] == [] and t2["offer_ids"] == ["OFF-001"]
+    t1 = say(client, "ana 7rayfi")  # an activity but nothing to protect -> the category question, 8 buttons
+    assert t1["reply_text"] == "Chnowa t7eb t7mi?" and len(t1["choices"]) == 8
+    t2 = say(client, t1["choices"][0], t1["session_id"])  # "sa77a": the button is the answer
+    assert t2["notion_ids"] == [] and "wileya" in t2["reply_text"]  # next: the governorate
 
 
 def test_unknown_message_offers_buttons_that_work(client):
     t1 = say(client, "n7eb khedma mel bank")
     assert t1["choices"] == ["kridi", "tawfir", "ta2min", "wallet"]
-    t2 = say(client, "kridi", t1["session_id"])
-    assert t2["notion_ids"] == [] and "9addeh" in t2["reply_text"]
-
-
-def test_at_most_two_questions_before_a_recommendation(client):
-    t1 = say(client, "n7eb kridi")
-    assert t1["offer_ids"] == []  # Q1: amount
-    t2 = say(client, "1000 dinar fel 3am", t1["session_id"])
-    assert t2["offer_ids"] == [] and "fel chhar" in t2["reply_text"]  # Q2: "c'est par mois ?"
-    t3 = say(client, "500 dinar fel 3am", t1["session_id"])
-    assert t3["offer_ids"] == ["OFF-002"]  # no third question: recommend with what we have
+    t2 = say(client, "ta2min", t1["session_id"])
+    assert t2["notion_ids"] == [] and t2["reply_text"] == "Chnowa t7eb t7mi?"
 
 
 def test_off_topic_is_refused_politely(client):
@@ -137,38 +130,24 @@ def test_off_topic_is_refused_politely(client):
     assert body["offer_ids"] == [] and body["notion_ids"] == [] and body["choices"]
 
 
-def test_contexte_describes_the_fiche_on_screen(client):
-    body = say(client, "chnowa hedha", contexte="OFF-001")
-    assert body["offer_ids"] == ["OFF-001"] and body["fictif_ids"] == ["OFF-001"]
-
-
-# ------------------------------------------------------------------ ties: never "the" alphabetically first fiche
-
-def test_three_way_tie_shows_two_and_says_how_to_narrow(client, monkeypatch):
-    base = load_offres()[1]  # credit 500-5000
-    pool = tuple(base.model_copy(update={"id": f"OFF-{i}", "institution": f"Institution Démo {c}",
-                                         "public_cible": ["artisan"] if i % 2 else []})
-                 for i, c in zip(range(101, 105), "PQRS"))
-    monkeypatch.setattr(store, "_offres_loaded", lambda: (pool, ()))
-    body = say(client, "Je voudrais un crédit de 3000 DT")
-    assert len(body["offer_ids"]) == 2
-    assert "4 offres correspondent autant" in body["reply_text"]
-    assert "sans ordre de préférence" in body["reply_text"]
-    assert "Pour les départager" in body["reply_text"] and "votre activité" in body["reply_text"]
-
-
-def test_unique_best_is_shown_alone(client):
-    body = say(client, "Je voudrais un crédit de 3000 DT")
-    assert body["offer_ids"] == ["OFF-002"] and "Voici une offre" in body["reply_text"]
+def test_contexte_describes_the_product_on_screen(client):
+    body = say(client, "C'est quoi ce produit ?", contexte="pr-new-enda-micro-assurance-hosp")
+    assert body["offer_ids"] == ["pr-new-enda-micro-assurance-hosp"] and body["products"][0]["name"].startswith("Micro")
+    assert "Allocation journalière de 100 dinars" in body["reply_text"]  # cover, as the platform publishes it
+    assert "Exclusions : non publié" in body["reply_text"]  # a null field is "not published", never filled in
+    assert "Informations à confirmer à l'agence" in body["reply_text"]  # status incomplete
 
 
 # ------------------------------------------------------------------ languages
 
-def test_english_framing_with_french_detail(client):
-    body = say(client, "I need a loan of 3000 dinars")
-    assert body["lang"] == "en" and body["offer_ids"] == ["OFF-002"]
-    assert body["reply_text"].startswith("(The offer details below are in French.)")
-    assert "Here is an offer" in body["reply_text"] and "Microcrédit de 500 à 5000 DT" in body["reply_text"]
+def test_english_reply_translates_the_platform_reasons(client):
+    sid = say(client, "I need health insurance")["session_id"]
+    for answer in ("Kairouan", "Farmer", "By season"):
+        body = say(client, answer, sid)
+    assert body["lang"] == "en" and body["offer_ids"] == ["pr-mae-sahtek"]
+    assert "On the FinAll platform, 26 insurances fit your profile" in body["reply_text"]
+    assert "2 M A E agencies in your governorate (Kairouan)" in body["reply_text"]
+    assert "Price not published: ask the agency for a quote." in body["reply_text"]
 
 
 def test_msa_gets_the_arabic_script_summary(client):
@@ -179,19 +158,13 @@ def test_msa_gets_the_arabic_script_summary(client):
 
 # ------------------------------------------------------------------ fictitious marker and unanswered log
 
-def test_fictitious_fiche_is_always_marked(client):
-    body = say(client, "Je voudrais un crédit de 3000 DT")
-    assert body["fictif_ids"] == ["OFF-002"] and "[exemple fictif]" in body["reply_text"]
-
-
-def test_no_fictitious_fiche_when_flag_off(client, monkeypatch):
-    monkeypatch.setattr(settings, "show_fictitious", False)
-    body = say(client, "Je voudrais un crédit de 3000 DT")
-    assert body["offer_ids"] == [] and body["fictif_ids"] == []
+def test_fictitious_notion_is_always_marked(client):
+    body = say(client, "chnowa el kridi?")
+    assert body["fictif_ids"] == ["NOT-001"] and "[mithel wahmi]" in body["reply_text"]
 
 
 def test_unanswered_log_is_scrubbed(client):
-    say(client, "ismi Amira Ben Salah, noumrou 22 123 456, nheb nchri karhba", "sess-pii")
+    say(client, "ismi Amira Ben Salah, noumrou 22 123 456, 3andi mochkla kbira", "sess-pii")
     rows = unanswered_rows()
     assert rows, "an unanswered message must be logged"
     raw = json.dumps(rows, ensure_ascii=False)
@@ -199,50 +172,25 @@ def test_unanswered_log_is_scrubbed(client):
     assert rows[-1]["session_id"] == "sess-pii" and "[NOM]" in rows[-1]["message"]
 
 
-def test_no_match_is_logged_scrubbed(client):
-    say(client, "Je voudrais un crédit de 900000 DT, mon tel +216 22 123 456", "sess-nomatch")
+def test_no_match_is_logged_scrubbed(client, finall):
+    empty = envelope("recommend_products")
+    empty["data"]["recommendations"] = []
+    finall.routes[("POST", "recommend/")] = empty
+    say(client, "Je cherche une assurance santé à Sousse, je suis artisan payé chaque mois, mon tel +216 22 123 456",
+        "sess-nomatch")
     rows = unanswered_rows()
-    assert rows and rows[-1]["kind"] == "besoin_sans_fiche"
+    assert rows and rows[-1]["kind"] == "besoin_sans_produit"
     assert "22 123 456" not in rows[-1]["message"]
-
-
-# ------------------------------------------------------------------ post-Phase-3 review: bare answers, languages, signs
-
-@pytest.mark.parametrize("answer", ["3000", "3 000", "3 mille", "3k", "3 alef", "٣٠٠٠", "3000 dinar", "3000dt", "3000 DT"])
-def test_bare_number_answers_the_amount_question(client, answer):
-    t1 = say(client, "n7eb kridi")
-    t2 = say(client, answer, t1["session_id"])
-    assert t2["offer_ids"] == ["OFF-002"] and (t2["lang"], t2["script"]) == ("tn", "arabizi")
-
-
-def test_the_question_decides_total_or_monthly(client, monkeypatch):
-    seen = []
-    real = pipeline.build_facts
-    monkeypatch.setattr(pipeline, "build_facts", lambda intent, need, **kw: seen.append(need) or real(intent, need, **kw))
-    sid = say(client, "n7eb tawfir")["session_id"]  # "how much each month?"
-    say(client, "50", sid)
-    assert seen[-1].montant_mensuel_dt == 50 and seen[-1].montant_total_dt is None
-    sid = say(client, "n7eb kridi")["session_id"]  # "how much to borrow?"
-    say(client, "3000", sid)
-    assert seen[-1].montant_total_dt == 3000 and seen[-1].montant_mensuel_dt is None
 
 
 def test_bare_number_without_a_pending_question_is_not_an_amount(client):
     assert say(client, "3000")["offer_ids"] == []
 
 
-def test_amount_buttons_parse_back_and_match_an_offer(client):
-    t1 = say(client, "Je voudrais un crédit")
-    assert t1["choices"] == ["500 DT", "3000 DT", "5000 DT"]  # only amounts some visible offer accepts
-    for label in t1["choices"]:
-        t1 = say(client, "Je voudrais un crédit")
-        assert say(client, label, t1["session_id"])["offer_ids"] == ["OFF-002"]
-
-
 def test_one_thing_per_question(client):
-    for msg in ("n7eb kridi", "Je voudrais un crédit", "I want a loan"):
+    for msg in ("n7eb ta2min", "Je voudrais une assurance", "I want insurance"):
         text = say(client, msg)["reply_text"]
-        assert text.count("?") == 1 and " wala " not in text and " ou " not in text and " or " not in text, text
+        assert text.count("?") == 1, text
 
 
 @pytest.mark.parametrize("message", [
@@ -263,36 +211,3 @@ def test_unsupported_language_is_told_in_english_and_never_recommended(client, m
                                      "ana mra", "dinar", "mille"])
 def test_supported_short_messages_are_not_taken_for_a_foreign_language(client, message):
     assert pipeline.foreign_language(message, "auto") is None
-
-
-def test_negative_amount_is_ignored_not_flipped(client):
-    body = say(client, "n7eb credit -500 dinar")
-    assert body["offer_ids"] == [] and "9addeh" in body["reply_text"]  # amount not stated -> the question
-    t2 = say(client, "-500", body["session_id"])
-    assert t2["offer_ids"] == []
-
-
-# ------------------------------------------------------------------ ambiguous amounts are confirmed before recommending
-
-def test_ambiguous_amount_is_confirmed_before_recommending(client):
-    first = say(client, "je veux un crédit de 2 millions")
-    assert not first["offer_ids"] and first["choices"] == ["2 000 DT", "2 000 000 DT"]
-    assert "2 000 DT" in first["reply_text"] and "2 000 000 DT" in first["reply_text"]
-    second = say(client, first["choices"][0], first["session_id"])
-    assert second["offer_ids"] == ["OFF-002"]
-
-
-def test_affirm_picks_the_first_reading(client):
-    first = say(client, "n7eb kridi b 50.000 DT")
-    assert first["choices"] == ["50 000 dinar", "50 dinar"] and not first["offer_ids"]
-    second = say(client, "ey", first["session_id"])
-    # 50 000 DT: no fiche covers it. Honest: name the amount, then show what exists without it.
-    assert "50 000 dinar" in second["reply_text"] and second["offer_ids"] == ["OFF-002"]
-
-
-@pytest.mark.parametrize("ask,answer", [("n7eb kridi", "khamsa miya dinar"), ("نحب كريدي", "خمسة مية دينار"),
-                                        ("je veux un crédit", "mille cinq cents dinars"),
-                                        ("n7eb kridi", "alef w khamsa miya")])
-def test_spoken_amount_answers_the_question(client, ask, answer):
-    first = say(client, ask)
-    assert say(client, answer, first["session_id"])["offer_ids"] == ["OFF-002"]

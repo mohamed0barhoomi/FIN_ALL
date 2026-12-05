@@ -32,7 +32,8 @@ export const STRINGS = {
     source: 'Source',
     secure: 'Mode confidentiel : rien ne quitte ce serveur',
     provider: { template: 'sans modèle', groq: 'Groq', local: 'modèle local', claude: 'Claude' },
-    fields: { montant: 'Montant', prime: 'Prime', mensualite: 'Mensualité dès', duree: 'Durée', mois: 'mois', parMois: 'DT / mois' },
+    snapshot: 'Données produits : copie locale du',
+    status: { verified: 'vérifié', 'to verify': 'à vérifier', incomplete: 'incomplet' },
     categories: { credit: 'Crédit', epargne: 'Épargne', assurance: 'Assurance', paiement: 'Paiement' },
     notion: 'Notion',
     chars: 'caractères',
@@ -68,7 +69,8 @@ export const STRINGS = {
     source: 'Source',
     secure: 'Secure mode: nothing leaves this server',
     provider: { template: 'no model', groq: 'Groq', local: 'local model', claude: 'Claude' },
-    fields: { montant: 'Amount', prime: 'Premium', mensualite: 'Monthly from', duree: 'Duration', mois: 'months', parMois: 'DT / month' },
+    snapshot: 'Product data: local copy from',
+    status: { verified: 'verified', 'to verify': 'to verify', incomplete: 'incomplete' },
     categories: { credit: 'Credit', epargne: 'Savings', assurance: 'Insurance', paiement: 'Payment' },
     notion: 'Notion',
     chars: 'characters',
@@ -104,7 +106,8 @@ export const STRINGS = {
     source: 'El masdar',
     secure: 'Mode confidentiel: 7atta chay ma yokhrej mel serveur',
     provider: { template: 'bla modèle', groq: 'Groq', local: 'modèle local', claude: 'Claude' },
-    fields: { montant: 'El mablagh', prime: 'Prime', mensualite: 'Fel chhar men', duree: 'Moudda', mois: 'chhar', parMois: 'DT / chhar' },
+    snapshot: 'Ma3loumet el produits: nos5a ma7alliya mta3',
+    status: { verified: 'mfayya9', 'to verify': 'lel tathabbot', incomplete: 'na9sa' },
     categories: { credit: 'Kridi', epargne: 'Tawfir', assurance: "Ta2min", paiement: 'Khlas' },
     notion: 'Mafhoum',
     chars: '7arf',
@@ -140,7 +143,8 @@ export const STRINGS = {
     source: 'المصدر',
     secure: 'الوضع السري: حتى شي ما يخرج من السيرفر',
     provider: { template: 'بلا نموذج', groq: 'Groq', local: 'نموذج محلي', claude: 'Claude' },
-    fields: { montant: 'المبلغ', prime: 'القسط', mensualite: 'في الشهر من', duree: 'المدة', mois: 'شهر', parMois: 'د.ت / شهر' },
+    snapshot: 'معطيات المنتوجات: نسخة محلية بتاريخ',
+    status: { verified: 'متثبّت منها', 'to verify': 'يلزم التثبت', incomplete: 'ناقصة' },
     categories: { credit: 'قرض', epargne: 'توفير', assurance: 'تأمين', paiement: 'خلاص' },
     notion: 'مفهوم',
     chars: 'حرف',
@@ -149,10 +153,10 @@ export const STRINGS = {
 
 // The demo's first questions, one per language: they are sent as typed messages.
 export const EXAMPLES = [
-  'aslema, el banka rafdhetli el kridi. chnowa el microcrédit?',
-  'شنوة هو الكريدي الصغير؟',
-  "Qu'est-ce qu'un microcrédit ?",
-  'What is a microcredit?',
+  'ana fella7a fel 9ayrawen w dakhli bel mousem, chnowa famma ta2min lia?',
+  'أنا فلاحة في القيروان ودخلي بالموسم، شنوة فما تأمين ليا؟',
+  'Je suis agricultrice à Kairouan, mes revenus sont saisonniers. Quelle assurance existe pour moi ?',
+  'I am a farmer in Kairouan with a seasonal income. What insurance is there for me?',
 ];
 
 export function strings(lang) {

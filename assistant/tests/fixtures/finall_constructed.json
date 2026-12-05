@@ -1,0 +1,53 @@
+{
+  "_source": "CONSTRUCTED for tests, NOT captured. Built from the numbers the user reported on 5 December 2026 for recommend_products with microinsurance: true (eligible_count 6; excluded reason 'Pas une micro-assurance (filtre micro-assurance uniquement)', count 332; a farmer's top results included contrat-emprunteur and carte-emprunteur, category credit-life). Product ids prefixed pr-test- are placeholders. Replace with a real capture when one exists.",
+  "recommend_micro_none": {
+    "ok": true,
+    "data": {
+      "client": {"segment": "agriculteurs", "segment_label": "Agriculteurs", "segment_derived_from_activity": true,
+                 "governorate": "Kairouan", "category": "health", "need": null, "phone": null},
+      "recommendations": [],
+      "eligible_count": 0,
+      "excluded_count": 338,
+      "excluded_reasons": [
+        {"reason": "Pas une micro-assurance (filtre micro-assurance uniquement)", "count": 332},
+        {"reason": "Catégorie Assurance liée à un prêt, vous cherchez : Santé", "count": 6}
+      ]
+    }
+  },
+  "recommend_micro_farmer": {
+    "ok": true,
+    "data": {
+      "client": {"segment": "agriculteurs", "segment_label": "Agriculteurs", "segment_derived_from_activity": true,
+                 "governorate": "Kairouan", "category": null, "need": null, "phone": null},
+      "recommendations": [
+        {"product_id": "pr-test-contrat-emprunteur", "name": "Contrat emprunteur", "company_id": "co-test",
+         "company_name": "Test Assurances", "category": "credit-life", "category_label": "Assurance liée à un prêt",
+         "is_microinsurance": true, "score": 5,
+         "score_breakdown": [{"criterion": "open_to_individuals", "points": 1}],
+         "reasons": ["Offre ouverte aux particuliers : couverture personnelle"],
+         "to_verify": ["Tarif non publié : demandez un devis à l'agence."],
+         "local_agencies": null, "status": "to verify", "source_url": "https://example.test/contrat-emprunteur"},
+        {"product_id": "pr-test-carte-emprunteur", "name": "Carte emprunteur", "company_id": "co-test",
+         "company_name": "Test Assurances", "category": "credit-life", "category_label": "Assurance liée à un prêt",
+         "is_microinsurance": true, "score": 4,
+         "score_breakdown": [{"criterion": "open_to_individuals", "points": 1}],
+         "reasons": ["Offre ouverte aux particuliers : couverture personnelle"],
+         "to_verify": ["Tarif non publié : demandez un devis à l'agence."],
+         "local_agencies": null, "status": "to verify", "source_url": "https://example.test/carte-emprunteur"},
+        {"product_id": "pr-new-enda-micro-assurance-hosp", "name": "Micro-assurance hospitalisation Enda Tamweel",
+         "company_id": "imf-enda-tamweel", "company_name": "Enda Tamweel", "category": "health",
+         "category_label": "Santé", "is_microinsurance": true, "score": 4,
+         "score_breakdown": [{"criterion": "open_to_individuals", "points": 1}],
+         "reasons": ["Offre ouverte aux particuliers : couverture personnelle"],
+         "to_verify": ["Tarif non publié : demandez un devis à l'agence."],
+         "local_agencies": null, "status": "incomplete",
+         "source_url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/"}
+      ],
+      "eligible_count": 6,
+      "excluded_count": 332,
+      "excluded_reasons": [
+        {"reason": "Pas une micro-assurance (filtre micro-assurance uniquement)", "count": 332}
+      ]
+    }
+  }
+}

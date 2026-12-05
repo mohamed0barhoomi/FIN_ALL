@@ -82,7 +82,7 @@ def test_arabizi_explain_verb_is_answered_in_arabizi(client, message):
 
 
 def test_a_need_without_an_explain_verb_is_still_a_need(client):
-    assert "9addeh" in say(client, "n7eb kridi")["reply_text"]
+    assert say(client, "n7eb ta2min")["reply_text"] == "Chnowa t7eb t7mi?"
 
 
 # ------------------------------------------------------------------ 2. normalisation before keyword matching
@@ -123,8 +123,8 @@ def test_resolved_avantage_renders_gain_and_cost(client, router):
 
 
 def test_resolved_family_continues_the_need_flow(client, router):
-    router(answer("besoin", categorie="credit"))
-    assert "9addeh" in say(client, UNREADABLE)["reply_text"]  # the normal amount question
+    router(answer("besoin", categorie="assurance"))
+    assert say(client, UNREADABLE)["reply_text"] == "Chnowa t7eb t7mi?"  # the normal category question
 
 
 def test_an_id_not_in_the_catalogue_is_rejected(client, router):
@@ -189,7 +189,7 @@ def test_never_runs_when_the_code_classified(client, router):
 
 def test_never_runs_on_an_answer_to_a_pending_question(client, router):
     r = router(answer("notion", notion_id="NOT-003"))
-    t1 = say(client, "n7eb kridi")
+    t1 = say(client, "n7eb ta2min")
     say(client, UNREADABLE, t1["session_id"])
     assert r.calls == []
 
@@ -279,7 +279,7 @@ def test_the_same_notion_twice_says_we_covered_it(client):
 @pytest.mark.parametrize("message", ["assurance sghira", "n7eb assurance rkhisa", "une petite assurance"])
 def test_size_and_quality_adjectives_are_not_criteria(message):
     ex = discovery.extract(message)
-    assert ex.type == "assurance" and not ex.sous_type
+    assert ex.type == "assurance" and ex.categorie is None and ex.objet is None
 
 
 def test_assurance_sghira_never_says_nothing_covers_sghira(client):

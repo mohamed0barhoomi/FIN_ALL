@@ -1,10 +1,9 @@
-"""Knowledge store: fiche models, loading, offer filtering/ranking, notion search, the facts pack.
+"""Knowledge store: the EDUCATION fiches (notions and avantages), their loading and search, the need, the facts pack.
 
-Rules (pinned with the user before Phase 3):
-- Filtering: a need field that is not stated never excludes an offer, and neither does a fiche field
-  that is not filled. Monthly amounts are compared only with monthly fields, totals only with totals.
-- Ranking is neutral between institutions: number of satisfied stated criteria, then the narrowest
-  total-amount band, then fiche id. Never file order, institution, or a hardcoded priority.
+Products are not here any more (user, FinAll integration stage 2): product, company and agency facts come only from
+the platform API (assistant/finall). offres.json and our own product filtering and ranking were deleted; the
+platform's recommend_products answer is the product half of the facts pack, in its own order.
+
 - Notion search goes through the Derja language layer, so Arabizi and Arabic-script queries match.
 
 - Loading degrades, never dies: an invalid or duplicated fiche is skipped and reported (stderr line
@@ -17,7 +16,6 @@ Strict pre-flight check of the JSON files (exit 1 on any reject):
 from __future__ import annotations
 
 import json
-import math
 import re
 import sys
 import unicodedata
@@ -30,10 +28,9 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_valida
 from assistant.lang.derja import normalize_tunisian_query
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent
-OFFRES_FILE = KNOWLEDGE_DIR / "offres.json"
 NOTIONS_FILE = KNOWLEDGE_DIR / "notions.json"
 
-MAX_OFFERS = 8
+MAX_PRODUCTS = 2  # recommendations shown in one reply (finall.products.SHOWN)
 MAX_NOTIONS = 2
 
 Categorie = Literal["paiement", "epargne", "credit", "assurance"]
@@ -53,12 +50,6 @@ class Source(_Strict):
     url: Optional[str] = None
 
 
-class Conditions(_Strict):
-    age_min: Optional[int] = None
-    age_max: Optional[int] = None
-    regions: list[str] = []  # empty = every region
-
-
 class _Fiche(_Strict):
     fictif: bool = False
     source: Source  # mandatory: a fiche with nothing to cite cannot be shown
@@ -72,39 +63,6 @@ class Texte(_Strict):
     fr: str = Field(min_length=1)
     derja_ar: str = Field(min_length=1)
     arabizi: str = Field(min_length=1)
-
-
-class Offre(_Fiche):
-    id: str = Field(pattern=r"^OFF-\d{3,}$")
-    institution: str = Field(min_length=1)
-    nom: str = Field(min_length=1)
-    categorie: Categorie
-    type: str = Field(min_length=1)  # finer label, e.g. "micro_assurance_sante"
-    public_cible: list[str] = []  # empty = everyone
-    conditions: Conditions = Conditions()
-    montant_min_dt: Optional[float] = None  # total amount band (credit, savings goal...)
-    montant_max_dt: Optional[float] = None
-    prime_dt_mois: Optional[float] = None  # monthly premium (insurance)
-    mensualite_min_dt: Optional[float] = None  # smallest monthly payment (credit instalment, savings deposit)
-    duree_min_mois: Optional[int] = None  # duration band in months (credit term, savings lock-in...);
-    duree_max_mois: Optional[int] = None  # schema frozen now, filtering on it NOT implemented yet
-    garanties: list[str] = []
-    exclusions: list[str] = []
-    pieces: list[str] = []
-    # Can it be paid in cash (at an agent, an office)? null = not stated: never excludes, never shown.
-    paiement_cash: Optional[bool] = None
-
-    @model_validator(mode="after")
-    def _bands_are_ordered(self) -> "Offre":
-        for lo, hi in (("montant_min_dt", "montant_max_dt"), ("duree_min_mois", "duree_max_mois")):
-            a, b = getattr(self, lo), getattr(self, hi)
-            if a is not None and b is not None and a > b:
-                raise ValueError(f"{lo} > {hi}")
-        return self
-
-    @property
-    def cout_mensuel_dt(self) -> Optional[float]:
-        return self.prime_dt_mois if self.prime_dt_mois is not None else self.mensualite_min_dt
 
 
 class Notion(_Fiche):
@@ -138,31 +96,46 @@ class Notion(_Fiche):
 
 
 class Need(BaseModel):
-    """What the visitor has stated so far. Every field is optional; None means 'not stated'."""
-    type: Optional[Categorie] = None  # compared with Offre.categorie
+    """What the visitor has stated so far. Every field is optional; None means 'not stated'.
+
+    type is the FAMILY (credit / epargne / assurance / paiement): it drives the notions and says whether the platform
+    has products for it (insurance only). The four platform fields are what recommend_products is called with, in the
+    order discovery asks for them. Amounts, age and cash describe the visitor: they never filter a product."""
+    type: Optional[Categorie] = None
+    categorie: Optional[str] = None  # one of the platform's 8 insurance category codes (finall.vocab.CATEGORY_CODES)
+    governorate: Optional[str] = None  # exact spelling of one of the 24 (finall.vocab.GOVERNORATES)
+    activity: Optional[str] = None  # free text; the platform derives the segment from it
+    income_frequency: Optional[str] = None  # weekly | monthly | seasonal | irregular
+    objet: Optional[str] = None  # what the visitor wants to protect when no category matches it ("pc"): quoted back
     montant_total_dt: Optional[float] = None
     montant_mensuel_dt: Optional[float] = None
-    duree_mois: Optional[int] = None  # carried for discovery/the model; no fiche field filters on it yet
-    profil: Optional[str] = None  # compared with Offre.public_cible
-    region: Optional[str] = None
+    duree_mois: Optional[int] = None
     age: Optional[int] = None
-    sous_type: Optional[str] = None  # what to protect/finance ("sante", "agricole"...): substring of Offre.type
-    cash: Optional[bool] = None  # wants to pay in cash: excludes only offers that say paiement_cash = false
+    cash: Optional[bool] = None  # lives in cash: what cash is good for comes first in an avantage answer
+    loan: Optional[bool] = None  # mentioned a loan, credit or repayment: only then is credit-life a recommendation
 
 
 class FactsPack(BaseModel):
-    """What Phase 3's pipeline hands to a provider or to the template."""
+    """What the pipeline hands to a provider or to the template: notions (ours) or the platform's recommendation."""
     intent: Intent
     lang: str
     script: str
     need: Need
-    offers: list[Offre] = Field(default_factory=list, max_length=MAX_OFFERS)
+    products: list[dict] = Field(default_factory=list, max_length=MAX_PRODUCTS)  # recommend_products items, in order
+    reco: dict = Field(default_factory=dict)  # the whole recommend_products data (counts, excluded reasons, client)
+    # How the two passes went (finall.products): "micro" = micro-insurance shown; "regular" = no micro-insurance for
+    # this need, regular insurers shown; None = the micro pass gave no answer. micro_excluded: the platform's own
+    # "not a micro-insurance" excluded reason and count, with the total, for the scarcity line.
+    micro: Optional[str] = None
+    micro_excluded: Optional[dict] = None
+    skipped: int = 0  # credit-life products set aside because no loan was mentioned
     notions: list[Notion] = Field(default_factory=list, max_length=MAX_NOTIONS)
-    ex_aequo: int = 0  # how many offers share the top rank (same score and band): >= 3 means "do not pick one"
+    source: str = "live"  # live | cache: the product data is a local snapshot when "cache"
+    cached_at: Optional[str] = None
 
     @property
     def empty(self) -> bool:
-        return not self.offers and not self.notions
+        return not self.products and not self.notions
 
 
 # --------------------------------------------------------------------------- loading
@@ -207,19 +180,9 @@ def _load(path: Path, model: type[_Fiche]) -> tuple[list, list[Reject]]:
 
 
 @lru_cache(maxsize=1)
-def _offres_loaded() -> tuple[tuple[Offre, ...], tuple[Reject, ...]]:
-    valid, rejects = _load(OFFRES_FILE, Offre)
-    return tuple(valid), tuple(rejects)
-
-
-@lru_cache(maxsize=1)
 def _notions_loaded() -> tuple[tuple[Notion, ...], tuple[Reject, ...]]:
     valid, rejects = _load(NOTIONS_FILE, Notion)
     return tuple(valid), tuple(rejects)
-
-
-def load_offres() -> tuple[Offre, ...]:
-    return _offres_loaded()[0]
 
 
 def load_notions() -> tuple[Notion, ...]:
@@ -229,7 +192,7 @@ def load_notions() -> tuple[Notion, ...]:
 def fiches_report() -> dict:
     """Counts and rejects, for the startup line and GET /health (Phase 3)."""
     report = {}
-    for name, (valid, rejects) in (("offres", _offres_loaded()), ("notions", _notions_loaded())):
+    for name, (valid, rejects) in (("notions", _notions_loaded()),):
         report[name] = {
             "chargees": len(valid),
             "rejetees": len(rejects),
@@ -248,9 +211,8 @@ def _startup_line() -> None:
     """One summary line at import (uvicorn startup), plus one line per rejected fiche. Never raises."""
     try:
         r = fiches_report()
-        _safe_stderr(f"[fiches] offres: {r['offres']['chargees']} loaded, {r['offres']['rejetees']} REJECTED | "
-                     f"notions: {r['notions']['chargees']} loaded, {r['notions']['rejetees']} REJECTED")
-        for name in ("offres", "notions"):
+        _safe_stderr(f"[fiches] notions: {r['notions']['chargees']} loaded, {r['notions']['rejetees']} REJECTED")
+        for name in ("notions",):
             for rej in r[name]["rejets"]:
                 _safe_stderr(f"[fiches] REJECTED {name} {rej['id']}: {rej['reason']}")
     except Exception as exc:  # reporting must never be what kills the bot
@@ -260,79 +222,8 @@ def _startup_line() -> None:
             pass
 
 
-# --------------------------------------------------------------------------- offers
-
 def _fold(text: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c)).strip()
-
-
-def _score(offre: Offre, need: Need) -> Optional[int]:
-    """Number of stated criteria the offer positively satisfies, or None if one excludes it."""
-    score = 0
-    if need.type is not None:
-        if offre.categorie != need.type:
-            return None
-        score += 1
-    if need.montant_total_dt is not None and (offre.montant_min_dt is not None or offre.montant_max_dt is not None):
-        lo = offre.montant_min_dt if offre.montant_min_dt is not None else -math.inf
-        hi = offre.montant_max_dt if offre.montant_max_dt is not None else math.inf
-        if not lo <= need.montant_total_dt <= hi:
-            return None
-        score += 1
-    if need.montant_mensuel_dt is not None and offre.cout_mensuel_dt is not None:
-        if offre.cout_mensuel_dt > need.montant_mensuel_dt:
-            return None
-        score += 1
-    if need.profil and offre.public_cible:
-        if _fold(need.profil) not in {_fold(p) for p in offre.public_cible}:
-            return None
-        score += 1
-    c = offre.conditions
-    if need.age is not None and (c.age_min is not None or c.age_max is not None):
-        if (c.age_min is not None and need.age < c.age_min) or (c.age_max is not None and need.age > c.age_max):
-            return None
-        score += 1
-    if need.region and c.regions:
-        if _fold(need.region) not in {_fold(r) for r in c.regions}:
-            return None
-        score += 1
-    if need.sous_type:
-        if _fold(need.sous_type) not in _fold(offre.type):
-            return None
-        score += 1
-    if need.cash and offre.paiement_cash is not None:
-        if not offre.paiement_cash:
-            return None
-        score += 1
-    return score
-
-
-# The criteria a visitor can state, in the order an honest "nothing covers that" names them.
-CRITERIA = ("sous_type", "profil", "region", "age", "montant_total_dt", "montant_mensuel_dt", "cash")
-
-
-def blocking_criteria(need: Need, show_fictitious: Optional[bool] = None) -> tuple[list[str], list[Offre]]:
-    """When no offer matches: which single stated criterion, once dropped, lets offers through, and those offers.
-    -> ([criteria that each alone block], offers matching without the first of them). ([], []) when even the
-    product family has nothing, or when no single criterion explains it."""
-    blocking, alternatives = [], []
-    for k in CRITERIA:
-        if getattr(need, k) in (None, False):
-            continue
-        relaxed = filter_offres(need.model_copy(update={k: None}), show_fictitious=show_fictitious)
-        if relaxed:
-            blocking.append(k)
-            alternatives = alternatives or relaxed
-    return blocking, alternatives
-
-
-def _band_width(offre: Offre, need: Need) -> float:
-    """Only meaningful when a total is stated; otherwise every offer ties, so a band never buys rank."""
-    if need.montant_total_dt is None:
-        return 0.0
-    if offre.montant_min_dt is not None and offre.montant_max_dt is not None:
-        return offre.montant_max_dt - offre.montant_min_dt
-    return math.inf
 
 
 def _show_fictitious(flag: Optional[bool]) -> bool:
@@ -340,28 +231,6 @@ def _show_fictitious(flag: Optional[bool]) -> bool:
         return flag
     from assistant.settings import settings  # read at call time so a flipped .env applies on restart
     return settings.show_fictitious
-
-
-def _rank(need: Need, offres, show_fictitious: Optional[bool]) -> list[tuple[tuple, Offre]]:
-    pool = load_offres() if offres is None else offres
-    show = _show_fictitious(show_fictitious)
-    ranked = [((-s, _band_width(o, need)), o) for o in pool
-              if (show or not o.fictif) and (s := _score(o, need)) is not None]
-    ranked.sort(key=lambda ko: (ko[0], ko[1].id))
-    return ranked
-
-
-def filter_offres(need: Need, offres: Optional[list[Offre] | tuple[Offre, ...]] = None,
-                  show_fictitious: Optional[bool] = None) -> list[Offre]:
-    """Matching offers, ranked neutrally, at most MAX_OFFERS. show_fictitious=None reads settings."""
-    return [o for _, o in _rank(need, offres, show_fictitious)[:MAX_OFFERS]]
-
-
-def count_ex_aequo(need: Need, offres: Optional[list[Offre] | tuple[Offre, ...]] = None,
-                   show_fictitious: Optional[bool] = None) -> int:
-    """How many matching offers share the top rank key (score, band): only the id would separate them."""
-    ranked = _rank(need, offres, show_fictitious)
-    return sum(1 for key, _ in ranked if key == ranked[0][0]) if ranked else 0
 
 
 # --------------------------------------------------------------------------- notions
@@ -489,45 +358,19 @@ def notion_matches(query: str, notions: Optional[list[Notion] | tuple[Notion, ..
     return [(n, m) for m, n in hits[:MAX_NOTIONS]]
 
 
-# --------------------------------------------------------------------------- facts pack
-
-def build_facts(
-    intent: Intent,
-    need: Need,
-    *,
-    lang: str,
-    script: str,
-    query: str = "",
-    offres: Optional[list[Offre] | tuple[Offre, ...]] = None,
-    notions: Optional[list[Notion] | tuple[Notion, ...]] = None,
-    show_fictitious: Optional[bool] = None,
-) -> FactsPack:
-    found_offres: list[Offre] = []
-    found_notions: list[Notion] = []
-    ex_aequo = 0
-    if intent == "besoin":
-        found_offres = filter_offres(need, offres, show_fictitious)
-        ex_aequo = count_ex_aequo(need, offres, show_fictitious)
-    elif intent == "notion":
-        found_notions = search_notions(query, notions, show_fictitious)
-    return FactsPack(intent=intent, lang=lang, script=script, need=need,
-                     offers=found_offres, notions=found_notions, ex_aequo=ex_aequo)
-
-
 def _preflight() -> int:
     """Strict check for whoever edits the JSON files: any reject -> list them all, exit 1."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")  # cp1252 console + Arabic text must not crash the check
     r = fiches_report()
-    bad = [(name, rej) for name in ("offres", "notions") for rej in r[name]["rejets"]]
+    bad = [(name, rej) for name in ("notions",) for rej in r[name]["rejets"]]
     for name, rej in bad:
         print(f"ERREUR {name} {rej['id']}: {rej['reason']}")
     if bad:
         print(f"ÉCHEC: {len(bad)} fiche(s) rejetée(s). Elles ne seront jamais recommandées tant qu'elles ne sont pas corrigées.")
         return 1
-    o, n = load_offres(), load_notions()
-    print(f"OK: {len(o)} offres, {len(n)} notions "
-          f"({sum(x.fictif for x in o)} offres fictives, {sum(x.fictif for x in n)} notions fictives)")
+    n = load_notions()
+    print(f"OK: {len(n)} notions ({sum(x.fictif for x in n)} fictives)")
     return 0
 
 

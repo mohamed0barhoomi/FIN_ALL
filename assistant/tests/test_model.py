@@ -14,13 +14,31 @@ from openai import OpenAI
 from assistant import generation, pipeline
 from assistant.api import app
 from assistant.guard.validate import Rejected, numbers_in, validate
-from assistant.knowledge.store import Need, build_facts, load_offres
+from assistant.knowledge.store import FactsPack, Need
 from assistant.metrics import METRICS
 from assistant.providers.base import Completion, ModelOutput, ProviderError
 from assistant.providers.openai_compat import OpenAICompatProvider
 from assistant.settings import settings
+from assistant.tests.finall_stub import envelope
 
-CREDIT_FR = "Je voudrais un crédit de 3000 DT"  # -> OFF-002 (500-5000 DT, 6-36 months, from 50 DT/month)
+# One message, every recommend_products input: the platform's captured answer (pr-mae-sahtek) in one turn.
+REQ_FR = "Je cherche une assurance santé à Kairouan, je suis agricultrice, mes revenus sont saisonniers"
+REQ = {"arabizi": "n7eb ta2min sa77a, ana fella7a fel 9ayrawen, dakhli bel mousem",
+       "ar": "نحب تأمين صحة، أنا فلاحة في القيروان، دخلي بالموسم",
+       "en": "I need health insurance, I am a farmer in Kairouan, paid by season"}
+SAHTEK = "pr-mae-sahtek"
+GOOD_FR = ("Sahtek de M A E est une assurance santé ouverte aux particuliers, avec 2 agences à Kairouan. "
+           "Le tarif n'est pas publié : demandez un devis à l'agence.")
+
+
+def reco_data():
+    return envelope("recommend_products")["data"]
+
+
+def sahtek_pack(lang="fr", script="latin"):
+    d = reco_data()
+    return FactsPack(intent="besoin", lang=lang, script=script, need=Need(type="assurance", categorie="health"),
+                     products=d["recommendations"], reco=d)
 
 
 class Fake:
@@ -42,7 +60,7 @@ class Fake:
         return Completion(text=text, prompt_tokens=120, completion_tokens=40)
 
 
-def ok(text, offers=("OFF-002",), notions=()):
+def ok(text, offers=(SAHTEK,), notions=()):
     return {"reply_text": text, "offer_ids": list(offers), "notion_ids": list(notions)}
 
 
@@ -77,14 +95,16 @@ def delta(before):
 # ------------------------------------------------------------------ accepted reply: model body, code frame
 
 def test_accepted_reply_keeps_the_code_owned_frame(client, plug):
-    plug(Fake(ok("Ce microcrédit permet d'emprunter de 500 à 5000 DT sur 6 à 36 mois, donc vos 3000 DT entrent dans la fourchette.")))
+    plug(Fake(ok(GOOD_FR)))
     before = METRICS.snapshot()
-    body = chat(client, CREDIT_FR)
-    assert body["provider"] == "fake" and body["offer_ids"] == ["OFF-002"] and body["fictif_ids"] == ["OFF-002"]
-    offer = next(o for o in load_offres() if o.id == "OFF-002")
-    assert body["reply_text"].startswith("Ce microcrédit")
-    assert offer.source.titre in body["reply_text"] and "[exemple fictif]" in body["reply_text"]
-    assert "l'institution" in body["reply_text"]  # the disclaimer, added by code
+    body = chat(client, REQ_FR)
+    assert body["provider"] == "fake" and body["offer_ids"] == [SAHTEK] and body["fictif_ids"] == []
+    text = body["reply_text"]
+    assert GOOD_FR in text
+    assert text.index("26 assurances correspondent") < text.index(GOOD_FR)  # the platform's counts, by code
+    assert "https://www.mae.tn/fr/particuliers/sante-individuelle" in text  # source_url, by code
+    assert "Informations à confirmer à l'agence" in text  # status incomplete, by code
+    assert "l'institution" in text  # the disclaimer, by code
     assert delta(before) == {**delta(before), "calls": 1, "accepted": 1}
 
 
@@ -97,7 +117,7 @@ def test_notion_goes_through_the_model_with_its_follow_up_button(client, plug):
 
 def test_questions_and_small_talk_never_call_the_model(client, plug):
     fake = plug(Fake(ok("x")))
-    chat(client, "n7eb kridi")  # the amount question
+    chat(client, "n7eb ta2min")  # the category question
     chat(client, "aslema")
     assert fake.calls == []
 
@@ -105,112 +125,120 @@ def test_questions_and_small_talk_never_call_the_model(client, plug):
 # ------------------------------------------------------------------ number whitelist
 
 @pytest.mark.parametrize("text", [
-    "Il y a 2 offres possibles ; la 1re vous convient : de 500 à 5000 DT, sur 6 à 36 mois.",
-    "En 2026, ce microcrédit étudie une demande de 3000 DT, avec une mensualité dès 50 DT.",
-    "Le 1er versement est d'au moins 50 DT par mois.",
-    "Vos 3 000 DT sont entre 500 et 5 000 DT.",
+    "Sur 26 assurances qui vous correspondent, la 1re est Sahtek de M A E.",
+    "En 2026, Sahtek a 2 agences dans votre gouvernorat.",
+    "312 assurances ne correspondent pas ; Sahtek, oui.",
 ])
 def test_legitimate_numbers_pass(text):
-    pack = build_facts("besoin", Need(type="credit", montant_total_dt=3000), lang="fr", script="latin", show_fictitious=True)
-    offers = [o for o in pack.offers if o.id == "OFF-002"]
-    validate(ModelOutput(**ok(text)), style="fr", offers=offers, notions=[], need=pack.need)
+    pack = sahtek_pack()
+    validate(ModelOutput(**ok(text)), style="fr", products=pack.products, notions=[], need=pack.need,
+             extra_numbers=[26, 312])
 
 
 @pytest.mark.parametrize("text, bad", [
-    ("Le taux est de 4,5 % par an.", "4.5"),
-    ("Vous pouvez emprunter jusqu'à 7000 DT.", "7000"),
-    ("Remboursement en 48 mois.", "48"),
+    ("Le remboursement est de 80 % des frais.", "80"),
+    ("Sahtek couvre jusqu'à 5000 DT.", "5000"),
+    ("Il y a 14 agences à Kairouan.", "14"),
 ])
 def test_invented_numbers_are_rejected(text, bad):
-    pack = build_facts("besoin", Need(type="credit", montant_total_dt=3000), lang="fr", script="latin", show_fictitious=True)
+    pack = sahtek_pack()
     with pytest.raises(Rejected) as e:
-        validate(ModelOutput(**ok(text)), style="fr", offers=pack.offers[:1], notions=[], need=pack.need)
+        validate(ModelOutput(**ok(text)), style="fr", products=pack.products, notions=[], need=pack.need)
     assert e.value.reason == "unknown_number" and bad in e.value.detail
 
 
+def test_product_ids_are_not_numbers():
+    assert numbers_in("pr-mae-sahtek, co-m-a-e, ag-ctama-agence-1200, imf-enda-tamweel") == []
+
+
 def test_arabizi_letter_digits_are_not_numbers():
-    assert numbers_in("n7eb 3ardh, 9addeh tetsallef? 3000 dinar w 12DT, el 1er, OFF-002") == [3000.0, 12.0, 1.0]
+    assert numbers_in("n7eb 3ardh, 9addeh tetsallef? 3000 dinar w 12DT, el 1er, NOT-002") == [3000.0, 12.0, 1.0]
     assert numbers_in("٣٠٠٠ دينار") == [3000.0]
 
 
 # ------------------------------------------------------------------ ids, wording, script
 
 def test_bad_id_falls_back_to_the_template(client, plug):
-    plug(Fake(ok("Voici une offre adaptée de 500 à 5000 DT.", offers=("OFF-002", "OFF-999"))))
+    plug(Fake(ok(GOOD_FR, offers=(SAHTEK, "pr-invented-product"))))
     before = METRICS.snapshot()
-    body = chat(client, CREDIT_FR)
-    assert body["provider"] == "template" and body["offer_ids"] == ["OFF-002"]
+    body = chat(client, REQ_FR)
+    assert body["provider"] == "template" and body["offer_ids"] == [SAHTEK]
     assert delta(before)["bad_id"] == 1
 
 
 def test_commitment_wording_is_rejected(client, plug):
-    plug(Fake(ok("Votre crédit de 3000 DT est garanti.")))
+    plug(Fake(ok("Votre remboursement est garanti avec Sahtek.")))
     before = METRICS.snapshot()
-    assert chat(client, CREDIT_FR)["provider"] == "template"
+    assert chat(client, REQ_FR)["provider"] == "template"
     assert delta(before)["commitment_wording"] == 1
 
 
-@pytest.mark.parametrize("message, reply", [
-    ("n7eb kridi 3000 dinar", "Voici un microcrédit de 500 à 5000 DT qui correspond à votre demande."),  # arabizi asked, French written
-    ("نحب كريدي 3000 دينار", "Voici un microcrédit de 500 à 5000 DT qui correspond à votre demande."),  # Arabic asked
-    ("I need a loan of 3000 dinars", "Voici un microcrédit de 500 à 5000 DT qui correspond à votre demande."),  # English asked
-])
-def test_wrong_script_is_rejected_not_loosened(client, plug, message, reply):
-    plug(Fake(ok(reply)))
+def test_the_coverage_noun_is_not_a_commitment():
+    validate(ModelOutput(**ok("Les garanties de Sahtek sont détaillées par la compagnie.")), style="fr",
+             products=sahtek_pack().products, notions=[], need=None)
+
+
+@pytest.mark.parametrize("style", ["arabizi", "ar", "en"])
+def test_wrong_script_is_rejected_not_loosened(client, plug, style):
+    plug(Fake(ok(GOOD_FR)))  # French written, another language asked
     before = METRICS.snapshot()
-    assert chat(client, message)["provider"] == "template"
+    assert chat(client, REQ[style])["provider"] == "template"
     assert delta(before)["wrong_script"] == 1
 
 
-@pytest.mark.parametrize("message, reply", [
-    ("n7eb kridi 3000 dinar", "Hedha kridi sghir mta3 Institution Démo B: tnajjem tetsallef bin 500 w 5000 dinar, "
-                              "w tkhalles kol chhar men 50 dinar."),
-    ("نحب كريدي 3000 دينار", "هذا كريدي صغير يناسبك: تنجم تتسلف بين 500 و 5000 دينار وتخلص كل شهر."),
-    ("I need a loan of 3000 dinars", "This microcredit lets you borrow between 500 and 5000 DT, so your 3000 DT fits."),
-])
-def test_right_script_is_accepted(client, plug, message, reply):
-    plug(Fake(ok(reply)))
-    assert chat(client, message)["provider"] == "fake"
+RIGHT = {
+    "arabizi": "Sahtek mta3 M A E ta2min sa77a, mafthou7 lel nas lkol, w famma 2 agences fel 9ayrawen. "
+               "Essoum mouch manchour: otlob devis mel agence.",
+    "ar": "صحتك متاع M A E تأمين صحة مفتوح للناس الكل، وفما 2 وكالات في القيروان. السوم موش منشور: اطلب تسعيرة من الوكالة.",
+    "en": "Sahtek from M A E is a health insurance open to individuals, with 2 agencies in Kairouan. "
+          "The price is not published: ask the agency for a quote.",
+}
+
+
+@pytest.mark.parametrize("style", ["arabizi", "ar", "en"])
+def test_right_script_is_accepted(client, plug, style):
+    plug(Fake(ok(RIGHT[style])))
+    assert chat(client, REQ[style])["provider"] == "fake"
 
 
 def test_a_style_left_out_of_model_styles_never_calls_the_model(client, plug, monkeypatch):
     monkeypatch.setattr(settings, "model_styles", "fr,en,ar")
-    fake = plug(Fake(ok("Hedha kridi sghir: bin 500 w 5000 dinar.")))
-    assert chat(client, "n7eb kridi 3000 dinar")["provider"] == "template" and fake.calls == []
+    fake = plug(Fake(ok(RIGHT["arabizi"])))
+    assert chat(client, REQ["arabizi"])["provider"] == "template" and fake.calls == []
 
 
 # ------------------------------------------------------------------ retry policy
 
 def test_invalid_json_is_retried_once_then_accepted(client, plug):
-    fake = plug(Fake("not json at all", ok("Ce microcrédit va de 500 à 5000 DT.")))
+    fake = plug(Fake("not json at all", ok(GOOD_FR)))
     before = METRICS.snapshot()
-    assert chat(client, CREDIT_FR)["provider"] == "fake"
+    assert chat(client, REQ_FR)["provider"] == "fake"
     assert len(fake.calls) == 2 and delta(before)["retries"] == 1 and delta(before)["invalid_json"] == 0
 
 
 def test_invalid_json_twice_goes_to_the_template(client, plug):
     fake = plug(Fake("{broken"))
     before = METRICS.snapshot()
-    assert chat(client, CREDIT_FR)["provider"] == "template"
+    assert chat(client, REQ_FR)["provider"] == "template"
     assert len(fake.calls) == 2 and delta(before)["invalid_json"] == 1
 
 
 def test_content_failure_is_never_retried(client, plug):
-    fake = plug(Fake(ok("Jusqu'à 9999 DT.")))
-    assert chat(client, CREDIT_FR)["provider"] == "template" and len(fake.calls) == 1
+    fake = plug(Fake(ok("Sahtek couvre jusqu'à 9999 DT.")))
+    assert chat(client, REQ_FR)["provider"] == "template" and len(fake.calls) == 1
 
 
 def test_transport_error_is_retried_once(client, plug):
-    fake = plug(Fake(ProviderError("transport"), ok("Ce microcrédit va de 500 à 5000 DT.")))
-    assert chat(client, CREDIT_FR)["provider"] == "fake" and len(fake.calls) == 2
+    fake = plug(Fake(ProviderError("transport"), ok(GOOD_FR)))
+    assert chat(client, REQ_FR)["provider"] == "fake" and len(fake.calls) == 2
 
 
 @pytest.mark.parametrize("reason", ["rate_limit", "timeout", "http_error"])
 def test_429_timeout_and_4xx_fall_back_without_retry(client, plug, reason):
     fake = plug(Fake(ProviderError(reason)))
     before = METRICS.snapshot()
-    body = chat(client, CREDIT_FR)
-    assert body["provider"] == "template" and body["offer_ids"] == ["OFF-002"]
+    body = chat(client, REQ_FR)
+    assert body["provider"] == "template" and body["offer_ids"] == [SAHTEK]
     assert len(fake.calls) == 1 and delta(before)[reason] == 1
 
 
@@ -224,7 +252,7 @@ def test_the_timeout_bounds_the_whole_step(client, plug, monkeypatch):
             raise ProviderError("transport")
 
     fake = plug(Slow())
-    assert chat(client, CREDIT_FR)["provider"] == "template"
+    assert chat(client, REQ_FR)["provider"] == "template"
     assert len(fake.calls) == 1 and fake.calls[0]["timeout"] <= 0.6  # < 1 s left: no retry
 
 
@@ -234,35 +262,35 @@ def test_a_crashing_provider_never_breaks_the_turn(client, plug):
             raise KeyError("bug")
 
     plug(Crash())
-    assert chat(client, CREDIT_FR)["provider"] == "template"
+    assert chat(client, REQ_FR)["provider"] == "template"
 
 
 # ------------------------------------------------------------------ prompt size
 
 def test_prompt_carries_the_minimum():
-    pack = build_facts("besoin", Need(type="credit", montant_total_dt=3000), lang="tn", script="arabizi", show_fictitious=True)
-    user, offers, notions, _ = generation.build_prompt(pack, "arabizi")
+    user, products, notions, extra = generation.build_prompt(sahtek_pack("tn", "arabizi"), "arabizi")
     facts = json.loads(user)
-    assert len(facts["offres"]) <= generation.MAX_PROMPT_OFFERS and not notions
-    for o in facts["offres"]:
-        assert set(o) <= {"id", "nom", "institution", "categorie", "montant_min_dt", "montant_max_dt", "prime_dt_mois",
-                          "mensualite_min_dt", "duree_min_mois", "duree_max_mois", "resume"}
-        assert "garanties" not in o and "pieces" not in o and "exclusions" not in o
-    assert facts["exemple_de_style"] == offers[0].resume_arabizi  # the style example for Arabizi
-    assert facts["offres"][0]["resume"] == offers[0].resume_arabizi
+    assert [p["product_id"] for p in facts["produits"]] == [SAHTEK] and not notions
+    for p in facts["produits"]:
+        assert set(p) <= {"product_id", "name", "company_name", "category_label", "reasons", "to_verify", "status",
+                          "local_agencies", "precondition"}
+        assert "score" not in p and "score_breakdown" not in p  # the order already carries the score
+    assert facts["produits"][0]["reasons"] == reco_data()["recommendations"][0]["reasons"]  # theirs, verbatim
+    assert facts["exemple_de_style"] == generation._ARABIZI_EXAMPLE
+    assert {26.0, 312.0} <= set(extra)  # the platform's counts may be restated
 
 
-def test_prompt_uses_the_summary_in_the_visitor_script():
-    pack = build_facts("besoin", Need(type="credit", montant_total_dt=3000), lang="tn", script="arabic", show_fictitious=True)
-    facts = json.loads(generation.build_prompt(pack, "ar")[0])
-    assert facts["offres"][0]["resume"] == pack.offers[0].resume_derja_ar and "exemple_de_style" not in facts
+def test_prompt_carries_only_the_platform_products():
+    pack = sahtek_pack()
+    user, products, _, _ = generation.build_prompt(pack, "fr")
+    assert products == pack.products and "OFF-" not in user and "prime" not in user.replace("la prime", "")
 
 
 # ------------------------------------------------------------------ observability
 
 def test_usage_log_and_health_counters(client, plug):
-    plug(Fake(ok("Ce microcrédit va de 500 à 5000 DT.")))
-    chat(client, CREDIT_FR)
+    plug(Fake(ok(GOOD_FR)))
+    chat(client, REQ_FR)
     row = json.loads(settings.usage_log_file.read_text(encoding="utf-8").splitlines()[-1])
     assert row["provider"] == "fake" and row["model"] == "fake-model" and row["outcome"] == "ok"
     assert row["prompt_tokens"] == 120 and row["completion_tokens"] == 40 and isinstance(row["latency_ms"], int)
@@ -339,29 +367,33 @@ def test_secure_mode_never_uses_a_cloud_provider(monkeypatch):
 
 
 def test_a_secure_request_gets_the_template(client, plug):
-    fake = plug(Fake(ok("Ce microcrédit va de 500 à 5000 DT.")))
-    r = client.post("/assistant/chat", json={"message": CREDIT_FR, "secure": True}).json()
-    assert r["provider"] == "template" and r["offer_ids"] == ["OFF-002"] and fake.calls == []
+    fake = plug(Fake(ok(GOOD_FR)))
+    r = client.post("/assistant/chat", json={"message": REQ_FR, "secure": True}).json()
+    assert r["provider"] == "template" and r["offer_ids"] == [SAHTEK] and fake.calls == []
 
 
 # ------------------------------------------------------------------ reply length (padding)
 
+def _base(rec):
+    return " ".join([*rec["reasons"], *rec["to_verify"]])
+
+
 def test_padding_is_rejected_as_too_long():
     from assistant.guard.validate import length_limit
-    o = next(x for x in load_offres() if x.id == "OFF-002")
-    limit = length_limit("arabizi", [o])
-    assert limit == 2 * len(o.resume_arabizi.strip()) + 40
-    padded = (o.resume_arabizi.strip() + " ") * 3
+    rec = reco_data()["recommendations"][0]
+    limit = length_limit("fr", [rec])
+    assert limit == 2 * len(_base(rec)) + 40
+    padded = (_base(rec) + " ") * 3
     with pytest.raises(Rejected) as e:
-        validate(ModelOutput(**ok(padded)), style="arabizi", offers=[o], notions=[], need=None)
+        validate(ModelOutput(**ok(padded)), style="fr", products=[rec], notions=[], need=None)
     assert e.value.reason == "too_long"
 
 
-def test_a_reply_as_long_as_its_summary_passes_the_length_check():
+def test_a_reply_as_long_as_its_reasons_passes_the_length_check():
     from assistant.guard.validate import check_length
-    o = next(x for x in load_offres() if x.id == "OFF-002")
-    check_length(o.resume_fr, "fr", [o])
-    check_length(o.resume_fr + " " + o.resume_fr, "fr", [o])  # double: still allowed
+    rec = reco_data()["recommendations"][0]
+    check_length(_base(rec), "fr", [rec])
+    check_length(_base(rec) + " " + _base(rec), "fr", [rec])  # double: still allowed
 
 
 def test_the_cap_and_the_prompt_ask_for_short_replies():

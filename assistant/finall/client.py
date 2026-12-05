@@ -258,9 +258,10 @@ def compare_products(product_ids: list[str]) -> Result:
 def recommend_products(*, governorate: Optional[str] = None, activity: Optional[str] = None,
                        income_frequency: Optional[str] = None, category: Optional[str] = None,
                        segment: Optional[str] = None, need: Optional[str] = None,
-                       limit: Optional[int] = None) -> Result:
+                       microinsurance: Optional[bool] = None, limit: Optional[int] = None) -> Result:
     body = {k: v for k, v in {"governorate": governorate, "activity": activity, "income_frequency": income_frequency,
-                              "category": category, "segment": segment, "need": need, "limit": limit}.items()
+                              "category": category, "segment": segment, "need": need,
+                              "microinsurance": microinsurance, "limit": limit}.items()
             if v is not None}
     return call("recommend_products", "POST", "recommend/", body=body)
 
