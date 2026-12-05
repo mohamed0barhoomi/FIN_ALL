@@ -40,7 +40,7 @@ cd /d "%ROOT%"
 if exist "%ROOT%.venv\Scripts\python.exe" (
   if not exist "%ROOT%.env" copy "%ROOT%.env.example" "%ROOT%.env" >nul
   echo --- assistant lance >> "%LOG%"
-  start "FinAll assistant (Salima) - ne pas fermer" cmd /k ""%ROOT%.venv\Scripts\python.exe" -m uvicorn assistant.api:app --port 8765 --host 127.0.0.1"
+  start "FinAll assistant (Salima) - ne pas fermer" cmd /k ""%ROOT%.venv\Scripts\python.exe" -m assistant"
 ) else (
   echo [INFO] Assistant non installe : python -m venv .venv puis .venv\Scripts\python.exe -m pip install -r requirements.txt
   echo [INFO] En attendant, Salima affiche "assistant indisponible".

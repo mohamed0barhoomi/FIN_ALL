@@ -1,5 +1,5 @@
 {
-  "_source": "CONSTRUCTED for tests, NOT captured. Built from the numbers the user reported on 5 December 2026 for recommend_products with microinsurance: true (eligible_count 6; excluded reason 'Pas une micro-assurance (filtre micro-assurance uniquement)', count 332; a farmer's top results included contrat-emprunteur and carte-emprunteur, category credit-life). Product ids prefixed pr-test- are placeholders. Replace with a real capture when one exists.",
+  "_source": "CONSTRUCTED for tests, NOT captured. Built from the numbers the user reported on 5 December 2026 for recommend_products with microinsurance: true (eligible_count 6; excluded reason 'Pas une micro-assurance (filtre micro-assurance uniquement)', count 332; a farmer's top results included contrat-emprunteur and carte-emprunteur, category credit-life). Product ids prefixed pr-test- are placeholders. A real capture now exists (finall_captured_micro.json, 5 December 2026): test_captured_micro.py proves this fixture has the same shape, so the flow tests built on it hold for the real platform.",
   "recommend_micro_none": {
     "ok": true,
     "data": {

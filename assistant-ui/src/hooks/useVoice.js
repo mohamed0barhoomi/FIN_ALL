@@ -105,6 +105,9 @@ export function useVoice({ lang, onFinal, secure = false }) {
   const [error, setError] = useState(null); // 'unavailable' | 'denied' | 'busy' | null
   const [dialectNotice, setDialectNotice] = useState(false);
   const [noLocalVoice, setNoLocalVoice] = useState(false);
+  // Why the server voice was not used for the last reply: 'secure' (refused on purpose, the text stays on the
+  // machine) or 'offline' (the voice service could not be reached). null when the server voice played.
+  const [voiceNotice, setVoiceNotice] = useState(null);
   const [lastSttPath, setLastSttPath] = useState(null); // 'groq_whisper' | 'faster_whisper' (from the response)
   const recRef = useRef(null);
   const recognitionGenRef = useRef(0);
@@ -324,6 +327,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
       setSpeakingId(id);
 
       // Server voice (edge-tts) only outside secure mode: it sends the text to Microsoft.
+      if (secure) setVoiceNotice('secure');
       if (!secure) {
         try {
           const url = await synthesize({
@@ -337,6 +341,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
             return false;
           }
           if (url) {
+            setVoiceNotice(null);
             cleanupAudio();
             const a = new Audio(url);
             audioRef.current = a;
@@ -365,7 +370,11 @@ export function useVoice({ lang, onFinal, secure = false }) {
               });
             });
           }
-        } catch {
+        } catch (err) {
+          // 403 TTS_REFUSED_SECURE_MODE: the backend runs in secure mode. Status 0: network down / offline.
+          if (err?.status === 403) setVoiceNotice('secure');
+          else if (err?.status === 0 || err?.message === 'network' || !navigator.onLine) setVoiceNotice('offline');
+          else setVoiceNotice(null);
           /* fall back to the browser voice below */
         }
       }
@@ -453,7 +462,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
 
   return {
     listening, transcribing, interim, error, setError, startListening, stopListening, cancelListening,
-    speak, stopSpeaking, speakingId, autoplayBlocked, dialectNotice, noLocalVoice, recognizer, lastSttPath,
+    speak, stopSpeaking, speakingId, autoplayBlocked, dialectNotice, noLocalVoice, voiceNotice, recognizer, lastSttPath,
     forceSttLang: (code) => { forceSttLangRef.current = code || null; },
     sttSupported: sttSupported && secureContext,
     ttsSupported: !!window.speechSynthesis || !secure,

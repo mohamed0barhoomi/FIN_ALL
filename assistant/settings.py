@@ -52,6 +52,10 @@ class Settings(BaseSettings):
     # Model-assisted routing when code cannot classify (pipeline / fallback.py). One line to switch it off on stage.
     model_fallback: bool = True
 
+    # Where this assistant listens (stage 5). The platform's Django owns 8000; 8765 by default. One line in .env to change.
+    api_port: int = 8765
+    api_host: str = "127.0.0.1"
+
     # FinAll platform API (assistant/finall/client.py): product, company and agency facts come ONLY from it.
     finall_api_base: str = "http://localhost:8000/api/tools/"  # Django: keep the trailing slash
     finall_timeout_seconds: float = 10.0  # per attempt; one retry, then the on-disk snapshot answers
@@ -99,7 +103,7 @@ class Settings(BaseSettings):
     stt_warmup: bool = True
 
     @field_validator(
-        "llm_mode", "secure_mode", "force_provider",
+        "llm_mode", "secure_mode", "force_provider", "api_port", "api_host",
         "ollama_base_url", "claude_model", "daily_token_budget",
         "groq_base_url", "model_timeout_seconds", "model_fallback", "local_model_timeout_seconds", "groq_reasoning_effort",
         "ollama_num_ctx", "ollama_num_predict", "ollama_keep_alive", "model_styles", "usage_log_path",

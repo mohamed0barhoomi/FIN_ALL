@@ -3,6 +3,15 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
+**2026-12-05 — branche `integration` : étapes 3 et 5 FAITES, 816 passed + 1 skipped.**
+- Étape 5 (port) : `API_PORT=8765` / `API_HOST` dans les settings, `python -m assistant` (assistant/__main__.py), alias `/chat` de `/assistant/chat`. Tests : assistant/tests/test_stage5.py.
+- Étape 3 (aucun prix) : règle `price_claim` dans assistant/guard/validate.py — « pas cher », « abordable », « gratuit », « coûte », cheap, affordable, rkhis, رخيص… rejetés sauf s'ils sont dans les fiches envoyées ; « Tarif non publié : demandez un devis » reste permis. Raison comptée dans les métriques. Tests : test_price_rule.py.
+- Vraie capture micro-assurance : assistant/tests/fixtures/finall_captured_micro.json (agriculteurs, Kairouan : sans catégorie, santé, véhicule). test_captured_micro.py prouve que finall_constructed.json a la même forme (la plateforme n'a ajouté que `kashy_compatible`) et rejoue le flux réel : santé → Enda hospitalisation ; crédit-vie écarté sans prêt ; véhicule → repli sur les assureurs classiques avec le message.
+- Bug « voiture » : déjà corrigé depuis l'étape 2 (couvert par le test véhicule ci-dessus).
+- Preflight : `check_providers.py --preflight` a une section « demo day » (LLM_MODE, FORCE_PROVIDER, SECURE_MODE, groq, claude, ollama, lexiques suivis par git, graine, cache, edge-tts, port 8765). Aucun réseau dans les tests.
+- assistant-ui : deux messages distincts quand la voix du serveur n'est pas utilisée — mode confidentiel (refus 403 ou `secure`) et hors ligne.
+- RESTE sur la machine de Hadded/Mohamed : Ollama (OLLAMA_MODELS + modèle servi), test Derja en mode local, test micro réel avec Groq, et avant le pitch : `LLM_MODE=prod`, `FORCE_PROVIDER` vide, `SHOW_FICTITIOUS=false`, vraies fiches notion.
+
 Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken numbers + amount confirmation) done, 279 passed. **Waiting for the user's real-microphone test before Part B** (B1 conversation bugs, B2 avantage fiche type, B3 tone, B4 content lists, B5 demo test rewrite).
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).

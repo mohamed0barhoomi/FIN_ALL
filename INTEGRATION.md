@@ -46,3 +46,22 @@ The same thing through the running assistant instead:
 5. Check `/health`: `finall_api.snapshot.per_tool` should show `seed` > 0 for `recommend_segment` and
    `find_agencies`.
 
+
+## Before the pitch: the preflight
+
+`python check_providers.py --preflight` checks everything above and the demo-day settings, without calling any model
+and without sending any text anywhere:
+
+| Row | FAIL when | WARN / SKIP |
+|---|---|---|
+| `LLM_MODE` | it is `test` (the model layers are not loaded) | — |
+| `FORCE_PROVIDER` | it is set (the chain is pinned to one provider) | — |
+| `SECURE_MODE` | — | WARN when on: no Groq, no Claude, no edge-tts |
+| `groq` / `claude` | — | shows the key count and the pitch key; SKIP in test mode |
+| `ollama` | the configured model is not served, or Ollama does not answer | SKIP when no model is configured |
+| lexicons | a lexicon is missing, empty or not tracked by git | — |
+| `seed` | `data/seed/` has no `recommend_segment` entry (`python capture_seed.py`) | — |
+| `edge-tts` | — | WARN when unreachable (the browser voice takes over); SKIP in secure mode |
+| `port 8765` | the port is taken by another program | PASS when the assistant itself is already there |
+
+The assistant listens on `API_PORT` (8765 by default) and `API_HOST`; start it with `python -m assistant`.

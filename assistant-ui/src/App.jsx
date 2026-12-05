@@ -198,7 +198,7 @@ export default function App() {
       </main>
 
       <footer className="composer">
-        {(status || voiceError || netError || voice.dialectNotice || voice.noLocalVoice || voice.autoplayBlocked) && (
+        {(status || voiceError || netError || voice.dialectNotice || voice.noLocalVoice || voice.voiceNotice || voice.autoplayBlocked) && (
           <div className="status" dir="auto">
             {status && <span>{status}</span>}
             {(voice.listening || voice.transcribing) && <span className="muted">{pathLabel}</span>}
@@ -206,6 +206,8 @@ export default function App() {
             {netError && <span className="warn">{t.errNetwork}</span>}
             {voice.dialectNotice && <span className="muted">{t.dialect}</span>}
             {voice.noLocalVoice && <span className="muted">{t.noLocalVoice}</span>}
+            {voice.voiceNotice === 'secure' && !voice.noLocalVoice && <span className="muted">🔒 {t.voiceSecure}</span>}
+            {voice.voiceNotice === 'offline' && <span className="muted">{t.voiceOffline}</span>}
             {voice.autoplayBlocked && (
               <button type="button" className="link" onClick={() => voice.speak(voice.autoplayBlocked.id, voice.autoplayBlocked.text, voice.autoplayBlocked.opts)}>
                 🔊 {t.replay}

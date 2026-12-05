@@ -1,6 +1,6 @@
 """FastAPI routes (SPEC "API contract").
 
-    .\\.venv\\Scripts\\python.exe -m uvicorn assistant.api:app --reload --port 8000
+    .\\.venv\\Scripts\\python.exe -m assistant          (API_PORT from .env, default 8765)
 """
 
 from __future__ import annotations
@@ -47,6 +47,7 @@ app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allo
 
 
 @app.post("/assistant/chat", response_model=ChatResponse)
+@app.post("/chat", response_model=ChatResponse, include_in_schema=False)  # stage 5 alias, same contract
 def chat(req: ChatRequest) -> ChatResponse:
     return pipeline.safe_turn(req)
 
@@ -164,7 +165,7 @@ def health() -> dict:
 async def _last_resort(request: Request, exc: Exception) -> JSONResponse:
     """Second net behind pipeline.safe_turn (e.g. a failure while serialising the response)."""
     log.exception("unhandled error on %s", request.url.path)
-    if request.url.path == "/assistant/chat":
+    if request.url.path in ("/assistant/chat", "/chat"):
         return JSONResponse(status_code=200, content={
             "session_id": "", "reply_text": template.t("apology", "fr"), "offer_ids": [], "notion_ids": [],
             "choices": [], "fictif_ids": [], "lang": "fr", "script": "latin", "provider": template.NAME})

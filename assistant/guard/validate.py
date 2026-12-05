@@ -1,7 +1,7 @@
 """Check a model reply against the facts pack before anyone sees it. Any failure -> the template answers.
 
-Each check raises Rejected(reason) with a reason counted in metrics (bad_id, commitment_wording, wrong_script,
-unknown_number). The checks are strict on what matters and deliberately NOT on what a fluent reply naturally
+Each check raises Rejected(reason) with a reason counted in metrics (bad_id, commitment_wording, price_claim,
+wrong_script, unknown_number). The checks are strict on what matters and deliberately NOT on what a fluent reply naturally
 contains:
 
 Fiches are our notions (pydantic models) and the platform's products (dicts, exactly as recommend_products returned
@@ -15,6 +15,11 @@ them). Product, company and agency ids (pr-..., co-..., imf-..., ag-...) are nev
   no other signature the validator can see;
 - commitment: "garanti(e)" is a promise and is rejected; the NOUN "les garanties" (an insurance's coverage, in the
   platform's own reasons: "Garanties détaillées publiées") is not;
+- price claim (stage 3): no insurer publishes a price, so a reply may not say or suggest one: "pas cher",
+  "abordable", "gratuit", "ça coûte", "cheap", "affordable", "rkhis", "رخيص"... are rejected as price_claim
+  unless the same word is in the facts sent (an avantage fiche's own cost line). "Tarif non publié : demandez un
+  devis" and "pas de prix publié" are the platform's message, never a claim. Amounts the insurance PAYS (a daily
+  hospital allowance) stay allowed: they are in the product's data and pass the number check;
 - script: Arabic-script style -> mostly Arabic letters; fr / en / arabizi -> that language as language.py
   reads it. Never loosened to make a style pass: a style that keeps failing goes back to the template
   (settings.model_styles), as a measured result.
@@ -144,8 +149,30 @@ _PRESSURE_RE = re.compile(
 _COVERAGE_NOUN_RE = re.compile(
     r"\b(?:les|des|vos|ses|aux|mes|leurs|nos|ces)\s+garanties\b|\bgaranties\s+(?:d[ée]taill|publi|couvert|propos)\w*",
     re.I)
+# Stage 3: what would state or suggest a price. Matched words are rejected unless the facts sent contain them.
+_PRICE_CLAIM_RE = re.compile(
+    r"\b(?:pas|peu|moins) ch[eè]r\w*|\bbon march[ée]\b|\babordable\w*|\bgratuit\w*|\bsans frais\b"
+    r"|\bpetit prix\b|\bprix (?:bas|r[ée]duit|int[ée]ressant)\w*|\bco[ûu]te(?:nt|ra)?\b|\bco[ûu]t de\b|\bprime de\b"
+    r"|\bcheap\w*|\baffordabl\w*|\binexpensive\b|\bfree of charge\b|\blow[- ]cost\b|\bit costs\b|\bpremium of\b"
+    r"|\br(?:k|5)his\w*|\bm(?:ou|e)ch gh(?:a|e)li\w*|\bbla flous\b|\bbel ba(?:la|le)ch\b"
+    r"|رخيص\w*|ببلاش|مجان\w*|(?:مش|موش) غالي\w*",
+    re.I,
+)
+# The platform's own "no price" message and a quote request are never a claim.
+_NO_PRICE_RE = re.compile(
+    r"\b(?:tarif|prix|price|premium)s?\s+(?:non|not|pas)\s+publi\w*|\bpas de (?:tarif|prix)\s+publi\w*"
+    r"|\bno (?:price|premium) (?:is )?published\b|\bdevis\b|\bquote\b|تسعيرة|\bta?s3ira\b",
+    re.I)
 _ARABIC_LETTER = re.compile(r"[ء-يٱ-ۓ]")
 _ANY_LATIN = re.compile(r"[A-Za-z]")
+
+
+def check_price_claim(text: str, fiches: Iterable[Fiche]) -> None:
+    """Stage 3: a reply never states or suggests a price the platform does not publish."""
+    facts = " ".join(str(v) for f in fiches for v in _walk(_data(f)) if isinstance(v, str)).lower()
+    for m in _PRICE_CLAIM_RE.finditer(_NO_PRICE_RE.sub(" ", text)):
+        if m.group(0).lower() not in facts:
+            raise Rejected("price_claim", m.group(0))
 
 
 def _strip_names(text: str, fiches: Iterable[Fiche]) -> str:
@@ -201,6 +228,7 @@ def validate(out: ModelOutput, *, style: str, products: list[dict], notions: lis
     if m:
         raise Rejected("pressure_wording", m.group(0))
     fiches = [*products, *notions]
+    check_price_claim(out.reply_text, fiches)
     check_length(out.reply_text, style, fiches)
     check_script(out.reply_text, style, fiches)
     allowed = allowed_numbers(fiches, need, extra_numbers)

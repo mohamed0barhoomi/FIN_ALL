@@ -10,7 +10,7 @@ import sys
 import time
 import wave
 
-OK, BAD, SKIP = "PASS", "FAIL", "skip"
+OK, BAD, SKIP, WARN = "PASS", "FAIL", "skip", "WARN"
 rows = []
 
 
@@ -57,7 +57,41 @@ def try_provider(layer, provider, timeout):
 
 # ------------------------------------------------------------------ --preflight: is this setup sound? (no model)
 
-ASSISTANT_PORT = 8000  # where the backend listens today (frontend/vite.config.js); stage 5 moves it to 8765
+EDGE_TTS_HOST = "speech.platform.bing.com"  # where edge-tts sends the text (Microsoft)
+
+
+def _tcp_reachable(host, port=443, timeout=2.0):
+    import socket
+    try:
+        with socket.create_connection((host, port), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _ollama_tags():
+    """The model names the local Ollama serves, or None when it does not answer."""
+    import json
+    import urllib.request
+    from assistant.providers.ollama import native_base
+    from assistant.settings import settings
+    try:
+        with urllib.request.urlopen(native_base(settings.ollama_base_url) + "/api/tags", timeout=2) as r:
+            body = json.loads(r.read().decode("utf-8"))
+        return [m.get("name") or m.get("model") for m in body.get("models", [])]
+    except Exception:
+        return None
+
+
+def _git_tracked(paths):
+    """True / False, or None when git is not available."""
+    import shutil
+    import subprocess
+    from assistant.settings import PROJECT_ROOT
+    if shutil.which("git") is None:
+        return None
+    out = subprocess.run(["git", "ls-files", "--error-unmatch", *paths], cwd=PROJECT_ROOT, capture_output=True)
+    return out.returncode == 0
 
 
 def _port_state(port):
@@ -109,12 +143,15 @@ def preflight():
     say("FinAll platform API")
     from assistant.finall import client
     r = client.get_reference_values()
+    snap = client.snapshot_info()
     if r.ok and r.source == "live":
         row("platform", OK, f"answers at {settings.finall_api_base}")
     else:
+        seed_rec = sum(1 for e in client._dir_entries(client.seed_dir(), "seed", "recommend_segment").values())
         row("platform", BAD, f"not reachable at {settings.finall_api_base} ({(r.error or {}).get('message')}): "
-                             "products come only from the offline copy below")
-    snap = client.snapshot_info()
+                             "products come only from the offline copy below — "
+                             + (f"the seed can carry it ({seed_rec} recommendations)" if seed_rec else
+                                "and the seed is EMPTY: no product can be shown"))
     for tool, label in (("recommend_segment", "offline products"), ("find_agencies", "offline agencies")):
         t = snap["per_tool"].get(tool, {})
         n = t.get("cache", 0) + t.get("seed", 0)
@@ -124,17 +161,75 @@ def preflight():
             "none: with the platform down there is nothing to show. Run `python capture_seed.py` next to the "
             "platform, then commit data/seed/")
 
+    say("demo day (what the pitch needs)")
+    demo = settings.groq_demo_index
+    if settings.llm_mode == "test":
+        row("LLM_MODE", BAD, "test: the reserved pitch key" + (f" (#{demo})" if demo else "") + " is held back, so the "
+            "pitch would run on whichever key tonight drained. Set LLM_MODE=prod and restart")
+    else:
+        row("LLM_MODE", OK, "prod" + (f": pitch key #{demo} goes first" if demo else ": no pitch key reserved "
+                                      "(GROQ_DEMO_KEY_INDEX empty), keys are used in order"))
+    row("FORCE_PROVIDER", BAD if settings.force_provider else OK,
+        f"set to {settings.force_provider!r}: remove it from .env before the pitch" if settings.force_provider
+        else "not set: the normal chain answers")
+    row("SECURE_MODE", WARN if settings.secure_mode else OK,
+        "on: cloud models (Groq, Claude) and the server voice (edge-tts) are off; Ollama, then the template, answer"
+        if settings.secure_mode else "off")
+    if settings.groq_key_count:
+        row("groq", OK, f"{settings.groq_key_count} key(s), pitch key index {demo or '(none)'}, "
+                        f"GROQ_WAIT_MAX_S={settings.groq_wait_max_s:g}, model {settings.groq_model or '(empty)'}")
+    else:
+        row("groq", SKIP, "no key: no cloud model in test or prod")
+    row("claude", OK if settings.anthropic_api_key else SKIP,
+        "key present (used in LLM_MODE=prod only; not called here)" if settings.anthropic_api_key else
+        ("not loaded in LLM_MODE=test (on purpose)" if settings.llm_mode == "test" else "no ANTHROPIC_API_KEY"))
+    if settings.ollama_model:
+        tags = _ollama_tags()
+        if tags is None:
+            row("ollama", BAD, f"not answering at {settings.ollama_base_url}: no local fallback, no secure mode. "
+                               "Start the Ollama app")
+        elif settings.ollama_model in tags:
+            row("ollama", OK, f"{settings.ollama_model} is served")
+        else:
+            row("ollama", BAD, f"{settings.ollama_model} is not in `ollama list` ({len(tags)} model(s) seen). "
+                               "Pull it, or set OLLAMA_MODELS to the folder that holds it (qwen3:4b does not work)")
+    else:
+        row("ollama", SKIP, "OLLAMA_MODEL empty: no local fallback, no secure mode")
+    tracked = _git_tracked([str(settings.derja_lexicon_path), str(settings.tunisian_lexicon_path)])
+    row("lexicons in git", SKIP if tracked is None else (OK if tracked else BAD),
+        "git not installed" if tracked is None else ("both tracked" if tracked else
+                                                       "not tracked: a clone would miss them. git add them"))
+    # The seed on its own (the snapshot view above merges the live cache over it, which hides seed files).
+    seed_entries = list(client._dir_entries(client.seed_dir(), "seed", None).values())
+    seeded = {}
+    for e in seed_entries:
+        seeded[e.get("tool", "?")] = seeded.get(e.get("tool", "?"), 0) + 1
+    oldest = min((e.get("fetched_at") for e in seed_entries if e.get("fetched_at")), default=None)
+    row("seed", OK if seeded.get("recommend_segment") else BAD,
+        ", ".join(f"{t} {n}" for t, n in sorted(seeded.items())) + f" (oldest {oldest})"
+        if seeded.get("recommend_segment") else
+        "no recommendation in data/seed/: offline, no product can be shown. Run `python capture_seed.py`, commit")
+    row("cache", OK, ", ".join(f"{t} {v.get('cache', 0)}" for t, v in sorted(snap["per_tool"].items())) or "empty")
+    if settings.secure_mode:
+        row("edge-tts", SKIP, "secure mode: the server voice is never asked (the browser speaks locally)")
+    elif _tcp_reachable(EDGE_TTS_HOST):
+        row("edge-tts", OK, f"{EDGE_TTS_HOST} reachable: the server voice works")
+    else:
+        row("edge-tts", WARN, f"{EDGE_TTS_HOST} unreachable: no server voice, the browser voice takes over "
+                              "(say it on stage if wifi is off)")
+
     say("port")
-    state = _port_state(ASSISTANT_PORT)
-    row(f"port {ASSISTANT_PORT}", OK if state in ("free", "assistant") else BAD, {
-        "free": "free for the assistant",
+    port = settings.api_port
+    state = _port_state(port)
+    row(f"port {port}", OK if state in ("free", "assistant") else BAD, {
+        "free": "free for the assistant (API_PORT)",
         "assistant": "the assistant is already running there",
-        "other": "taken by another program (the platform's Django uses 8000 too): the assistant cannot start "
-                 "there; stage 5 moves it to 8765"}[state])
+        "other": "taken by another program: change API_PORT in .env (the platform's Django owns 8000)"}[state])
 
     bad = [x for x in rows if x[1] == BAD]
     print(f"\n==== preflight: {len(bad)} failing, {sum(1 for x in rows if x[1] == OK)} passing, "
-          f"{sum(1 for x in rows if x[1] == SKIP)} skipped (no model was called)")
+          f"{sum(1 for x in rows if x[1] == WARN)} warning, {sum(1 for x in rows if x[1] == SKIP)} skipped "
+          "(no model was called)")
     for layer, _, detail in bad:
         print(f"  FAIL {layer}: {detail}")
     return 1 if bad else 0

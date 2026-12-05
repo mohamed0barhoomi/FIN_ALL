@@ -31,11 +31,14 @@ alors uniquement avec le gabarit.
 
 Le backend :
 
-    .venv\Scripts\python.exe -m uvicorn assistant.api:app --port 8000 --host 127.0.0.1
+    .venv\Scripts\python.exe -m assistant
 
-**Attention au port.** Aujourd'hui, le backend écoute sur 8000, comme le Django de la plateforme. Les deux ne
-peuvent pas tourner ensemble sur ce port. Il est prévu de passer l'assistant sur 8765 (voir STATE.md). En
-attendant, lance-le sur un autre port, et mets ce même port dans le proxy de `frontend/vite.config.js`.
+Il écoute sur `API_PORT` (8765 par défaut, réglable dans `.env`) et `API_HOST` (127.0.0.1). Le port 8000 reste au
+Django de la plateforme. `/chat` est un alias de `/assistant/chat` (même contrat).
+
+Avant le pitch : `python check_providers.py --preflight`. La section « demo day » échoue tant que `LLM_MODE=test`
+ou `FORCE_PROVIDER` est réglé, vérifie le modèle Ollama, la graine hors ligne, les lexiques et edge-tts, sans
+appeler aucun modèle.
 
 L'interface (React/Vite) :
 
