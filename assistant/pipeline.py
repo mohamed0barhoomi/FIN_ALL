@@ -25,7 +25,7 @@ from assistant import fallback, generation
 from assistant.guard.pii import anonymize_text
 from assistant.knowledge import discovery
 from assistant.knowledge.amounts import bare_amount
-from assistant.knowledge.store import (Categorie, FactsPack, Need, blocking_criteria, build_facts, filter_offres, load_notions,
+from assistant.knowledge.store import (MAX_NOTIONS, Categorie, FactsPack, Need, blocking_criteria, build_facts, filter_offres, load_notions,
                                        load_offres, search_notions)
 from assistant.lang.language import detect_language_and_script
 from assistant.providers import template
@@ -89,6 +89,7 @@ class Session:
     asked_as: Optional[str] = None  # "ask" | "reask": how the pending question was worded (never twice the same)
     questions: int = 0  # discriminator questions asked in the current need flow
     topic: Optional[Categorie] = None  # product family of the last notion explained
+    last_ids: tuple = ((), ())  # (offer_ids, notion_ids) of the previous reply: never served twice in a row
     history: deque = field(default_factory=lambda: deque(maxlen=2 * HISTORY_TURNS))
     touched: float = field(default_factory=time.time)
 
@@ -261,14 +262,16 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
                              session.alternatives)
     notions = discovery.find_notions(message, show)
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
+    prev_need = session.need
     if kind == "notion" and not notions and ex.type:
-        # "tell me about loans": the family is known but no fiche keyword matched -> that family's notion.
-        notions = [n for n in load_notions() if n.type == "notion" and (show or not n.fictif)
-                   and discovery.notion_categorie(n) == ex.type][:1]
+        # "tell me about loans": the family is known but no fiche keyword matched -> the notion ABOUT that family
+        # ("Le crédit"), never a notion that merely belongs to it (relevance floor).
+        notions = [n for n in discovery.family_notions(ex.type, show) if discovery.is_family_notion(n)][:1]
     if session.pending == "assurance_quoi" and kind in ("inconnu", "hors_sujet") and any(c.isalpha() for c in message):
         # "pc", "nheb nehmi l pc": a free-text answer to "what do you want to protect?" IS the answer. If the
         # catalogue has nothing for it, the honest no-match path says so; never "I did not understand".
-        ex.sous_type = discovery.free_answer(message) or message.strip()[:40]
+        # An answer made only of adjectives ("sghira") names nothing: it is not a criterion.
+        ex.sous_type = discovery.free_answer(message) or None
         kind = "besoin"
     elif session.pending and kind == "inconnu":
         kind = "besoin"  # an answer we could not read: ask again, in other words, with the buttons
@@ -276,7 +279,7 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
     reply: Reply
     provider = template.NAME
     routed: Optional[fallback.Routed] = None
-    if _fallback_wanted(kind, notions, session, req, show):
+    if _fallback_wanted(kind, notions, ex, session, req, show):
         # The code could not classify (or found no fiche): a model picks the route on a closed list, then the
         # normal deterministic path below builds and renders the answer.
         routed = fallback.route(message, style, _fallback_provider(req.secure), show=show)
@@ -332,27 +335,28 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             session.topic = cat or session.topic
             reply = template.avantage_reply(av, offers[0] if offers else None, style, cash_first=bool(ex.cash))
     elif kind == "notion":
-        if routed and routed.fiche:
-            pack = FactsPack(intent="notion", lang=lang, script=script, need=session.need, notions=[routed.fiche])
-        elif notions and not discovery.find_notions(message, show):
-            pack = FactsPack(intent="notion", lang=lang, script=script, need=session.need, notions=notions)
-        else:
-            pack = build_facts("notion", session.need, lang=lang, script=script, query=message, show_fictitious=show)
-        session.topic = next((c for n in pack.notions if (c := discovery.notion_categorie(n))), session.topic)
+        # Only notions past the relevance floor (discovery.find_notions), or the one the routing model picked.
+        served = [routed.fiche] if routed and routed.fiche else notions
+        pack = FactsPack(intent="notion", lang=lang, script=script, need=session.need, notions=served[:MAX_NOTIONS])
+        session.topic = next((c for n in pack.notions if (c := discovery.notion_categorie(n))), ex.type or session.topic)
         session.pending = None
-        if pack.empty:
-            reply = template.simple("inconnu", style, with_type_choices=True)
-        else:
+        if not pack.empty:
             reply, provider = _generate(pack, style, categorie=session.topic, secure=req.secure)
+        elif ex.type:
+            # A family word alone is not an answer: say which subject is missing, name what we do cover.
+            log_unanswered(message, session_id, "notion_absente", lang)
+            reply = template.notion_absente(discovery.subject_of(message), ex.type,
+                                            discovery.family_notions(ex.type, show), style)
+        else:
+            reply = template.simple("inconnu", style, with_type_choices=True)
     elif kind == "hors_sujet":
         reply = template.simple("refus", style, with_type_choices=True)
     elif kind == "unclear":
         # Even the routing model could not tell: its own question if it passed the checks, else what we CAN do,
         # with two examples. Buttons either way; never a bare "I did not understand".
         log_unanswered(message, session_id, "inconnu", lang)
-        if routed and routed.question:
-            reply = Reply(reply_text=routed.question, choices=template.type_choices(style))
-            provider = _fallback_provider(req.secure).name
+        if routed and routed.categorie:
+            reply = template.clarifier_famille(routed.categorie, style)  # the model picked, the template speaks
         else:
             reply = template.simple("dernier_recours", style, with_type_choices=True)
     elif kind in ("greet", "thanks", "wellbeing", "meta"):
@@ -365,19 +369,27 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             log_unanswered(message, session_id, "inconnu", lang)
             reply = template.simple("inconnu", style, with_type_choices=True)
 
+    ids = (tuple(reply.offer_ids), tuple(reply.notion_ids))
+    if any(ids) and ids == session.last_ids and session.need == prev_need:
+        # Never the same answer twice in a row (a re-recommendation after NEW information is not a repeat).
+        family = session.topic or session.need.type
+        adjacent = [n for n in discovery.family_notions(family, show) if n.id not in ids[1]] if family else []
+        reply, provider, ids = template.deja_dit(adjacent, style), template.NAME, ((), ())
+    session.last_ids = ids
     session.history.append(("user", message))
     session.history.append(("assistant", reply.reply_text))
     return ChatResponse(session_id=session_id, lang=lang, script=script, provider=provider, **reply.model_dump())
 
 
-def _fallback_wanted(kind: str, notions: list, session: Session, req: ChatRequest, show: bool) -> bool:
+def _fallback_wanted(kind: str, notions: list, ex, session: Session, req: ChatRequest, show: bool) -> bool:
     """The routing fallback runs only when the code could not classify (no question pending, no fiche open on
-    screen to describe), or classified a notion question but found no fiche."""
+    screen to describe), or classified a notion question but found no fiche AND no family (with a family, the code
+    already knows what to say: the subject is missing, here is what we cover)."""
     if not settings.model_fallback or session.pending:
         return False
     if kind == "inconnu":
         return _context_offer(req.contexte, show) is None
-    return kind == "notion" and not notions
+    return kind == "notion" and not notions and not ex.type
 
 
 def _fallback_provider(secure: bool):

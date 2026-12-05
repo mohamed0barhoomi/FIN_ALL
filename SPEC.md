@@ -25,6 +25,12 @@ Change log:
   think stripping, raw generate for thinking-only builds), Claude via the Anthropic SDK (prod only),
   explicit chain per mode, LOCAL_MODEL_TIMEOUT_SECONDS, GROQ_REASONING_EFFORT, OLLAMA_NUM_CTX /
   OLLAMA_NUM_PREDICT / OLLAMA_KEEP_ALIVE; OLLAMA_BASE_URL loses its /v1; /health gains `layers`.
+- 2026-12-05: explain-verbs, keyword normalisation, model-assisted routing fallback (MODEL_FALLBACK),
+  last-resort message (requested by user).
+- 2026-12-05: live-run fixes (requested by user): relevance floor on notions, the routing model writes
+  no text, local budget for any local step + secure-mode warm-up, one time budget across the Groq
+  rotation with fast unreachable marking, never the same answer twice in a row, adjectives are not
+  criteria.
 
 ## Objective
 
@@ -190,6 +196,17 @@ they carry the quality of the whole system.
    INVARIANT: avantage answers are always rendered by the template, never by a model, including once
    Claude is wired in. Reason: a required cost field is worthless if a model can drop it.
    Every recommendation ends with one concrete next step (institution, papers, monthly cost).
+   Explain-verbs (chnowa, fasarli, ahkili, explique, tell me about, شنوة...): an explain-verb AND a
+   product word is a notion, checked after avantage and before besoin. Before keyword matching `_`
+   and `-` split words and a plural adds its singular when the singular is a known keyword.
+   Relevance floor: a notion is served only when one of ITS OWN keywords occurs in the message (exact,
+   normalised, or the anchored substring rule). A match through the product family alone is not an
+   answer: the reply names the subject we have no fiche for, names the family we do cover, and offers
+   that family's notions and "I am looking for <family>" as buttons.
+   Never the same answer twice in a row: a reply whose offer and notion ids equal the previous turn's
+   (same need) becomes "we already covered that" plus the adjacent notions of the family.
+   Size and quality adjectives (sghira, kbira, rkhisa, ghalia, mlih, petite, small, cheap...) are never
+   the thing to protect nor a filter criterion: "assurance sghira" is an insurance need.
    Tone: no pressure wording (the validator rejects it: pressure_wording), never judge cash, every
    benefit with its cost, no promise of approval, rate or eligibility.
    Reply style: fr; en (English framing + resume_fr); ar and Derja in Arabic script (resume_derja_ar);
@@ -198,6 +215,16 @@ they carry the quality of the whole system.
 6. Pick the provider chain.
 7. Call the first provider; on error or failed validation, fall to the next.
 8. Return, and log provider, tokens, and any question with no matching fiche.
+
+Routing fallback (MODEL_FALLBACK=true, `assistant/fallback.py`): only when the code cannot classify
+(no question pending, no fiche on screen) or a notion question finds no fiche. The first layer of
+the turn's chain (secure: the local model or nothing) receives the message, the four families and
+id + titre + type of every notion and avantage, nothing else, under a strict JSON schema whose
+fields are all enums: intent, notion_id, categorie. The model picks, the template speaks: it writes
+no text. An id outside the catalogue is rejected in code. A resolved id or family continues down the
+normal path; "unclear" with a family gets the template's clarifying question for that family;
+"unclear" with nothing gets the last resort (what we can do, two examples, buttons). One attempt,
+no retry; any failure gives today's template answer.
 
 Pseudo-code:
 
@@ -234,6 +261,15 @@ First rule that applies wins (`pipeline.chain_names`). A layer that is not confi
 key, Claude outside prod) is skipped, and only the layers named are ever constructed. Any provider
 error, a validator rejection, or all Groq keys exhausted moves to the next entry. Secure mode never
 touches Groq or Claude, even when keys are present.
+
+Any step whose provider is the local model (reply or routing) uses LOCAL_MODEL_TIMEOUT_SECONDS.
+With SECURE_MODE=on the local model is warmed at startup, in the background.
+
+Groq rotation: MODEL_TIMEOUT_SECONDS spans the whole rotation; each attempt gets only what remains
+(connect capped at 1.5 s), and when it is spent the template answers. A failed DNS lookup (bounded
+at 1 s), a connection error or a connect timeout marks the network unreachable for 15 s: no further
+key is tried and later turns skip Groq without a call. A read timeout sets the key aside without
+rotating; only a 5xx or a rate limit moves to the next key.
 
 Budgets: the cloud layers share MODEL_TIMEOUT_SECONDS (8). Ollama has LOCAL_MODEL_TIMEOUT_SECONDS
 (45), which is also the turn's deadline when it is in the chain: after a cloud failure it gets
@@ -284,7 +320,8 @@ commitment wording (garanti, مضمون, accepté).
     OLLAMA_BASE_URL=http://127.0.0.1:11434   OLLAMA_MODEL=qwen3:8b   # native API root: no /v1
     OLLAMA_NUM_CTX=2048   OLLAMA_NUM_PREDICT=192   OLLAMA_KEEP_ALIVE=30m
     MODEL_TIMEOUT_SECONDS=8          # cloud layers (Claude, Groq), the whole step
-    LOCAL_MODEL_TIMEOUT_SECONDS=45   # Ollama; also the turn's deadline when it is in the chain
+    LOCAL_MODEL_TIMEOUT_SECONDS=45   # any Ollama step; also the turn's deadline when it is in the chain
+    MODEL_FALLBACK=true      # model-assisted routing when the code cannot classify
     DAILY_TOKEN_BUDGET=
     DERJA_LEXICON_PATH=data/derja_lexicon.json
     TUNISIAN_LEXICON_PATH=data/tunisian_lexicon.json

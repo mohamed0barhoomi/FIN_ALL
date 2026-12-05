@@ -148,6 +148,26 @@ T: dict[str, dict[Style, str]] = {
               "arabizi": "Sou2al hedha kharej ekhtisasi. Najjem nfasser el kridi, et-tawfir, et-ta2min wala el khlas bel telifoun, w nwajjhek l 3ardh."},
     # The last resort when even the routing model says "unclear" without a usable question (MODEL_FALLBACK on):
     # what we CAN do, with two concrete examples, never a bare apology. Buttons attached by the caller.
+    # Relevance floor (user): a family word alone does not answer a notion question. Say which subject is missing,
+    # name the family we do cover, offer the choices.
+    "notion_absente": {"fr": "Je n'ai pas encore de fiche qui explique « {sujet} ». Sur {famille}, je peux vous expliquer : {liste}. Ou nous cherchons ensemble une offre.",
+                       "en": "I do not have a fiche yet that explains \"{sujet}\". About {famille}, I can explain: {liste}. Or we can look for an offer together.",
+                       "ar": "ما عنديش للتوّة فيشة تفسّر «{sujet}». على {famille}، نجم نفسّرلك: {liste}. ولا نلوّجو مع بعضنا على عرض.",
+                       "arabizi": "Ma 3andich fiche tfasser «{sujet}» tawa. 3la {famille}, najjem nfasserlek: {liste}. Wala nlawjou m3a ba3dhna 3la 3ardh."},
+    "notion_absente_vide": {"fr": "Je n'ai pas encore de fiche qui explique « {sujet} », ni d'autre fiche d'explication sur {famille}. Nous pouvons en revanche chercher une offre ensemble.",
+                            "en": "I do not have a fiche yet that explains \"{sujet}\", nor any other explanation about {famille}. We can look for an offer together, though.",
+                            "ar": "ما عنديش للتوّة فيشة تفسّر «{sujet}»، ولا فيشة أخرى تفسّر {famille}. أما نجمو نلوّجو مع بعضنا على عرض.",
+                            "arabizi": "Ma 3andich fiche tfasser «{sujet}» tawa, w la fiche okhra tfasser {famille}. Ama najmou nlawjou m3a ba3dhna 3la 3ardh."},
+    # Never the same answer twice in a row (user): say it, ask what is unclear, offer what is adjacent.
+    "deja_dit": {"fr": "Je viens de vous répondre là-dessus. Dites-moi ce qui n'est pas clair, ou choisissez un sujet proche.",
+                 "en": "I just answered that. Tell me what is not clear, or pick a related topic.",
+                 "ar": "توّا جاوبتك على هاذي. قلّي شنوّة اللي موش واضح، ولا اختار موضوع قريب.",
+                 "arabizi": "Taw jawebtek 3la hedhi. 9olli chnowa elli mouch wadh7, wala ikhtar mawdhou3 9rib."},
+    # The routing model picked a family but not a fiche: the TEMPLATE asks, from that family (the model writes nothing).
+    "clarifier_famille": {"fr": "Si je comprends bien, vous parlez de {famille}. Je vous l'explique, ou nous cherchons une offre ?",
+                          "en": "If I understand well, you are asking about {famille}. Shall I explain it, or look for an offer?",
+                          "ar": "كان فهمتك مليح، تحكي على {famille}. نفسّرهولك، ولا نلوّجو على عرض؟",
+                          "arabizi": "Ken fhemtek mli7, t7ki 3la {famille}. Nfasserhoulek, wala nlawjou 3la 3ardh?"},
     "dernier_recours": {"fr": "Je peux par exemple vous expliquer ce qu'est un crédit, ou vous trouver une assurance que vous payez en espèces. Choisissez ci-dessous, ou dites-le avec vos mots.",
                         "en": "For example, I can explain what a loan is, or find you an insurance you can pay in cash. Pick below, or say it in your own words.",
                         "ar": "مثلا نجم نفسّرلك شنوّة الكريدي، ولا نلوّجلك على تأمين تخلّصو بالكاش. اختار من تحت، ولا قولها بكلامك.",
@@ -520,6 +540,45 @@ def no_match(need: Need, blocking: list[str], alternatives: list[Offre], style: 
         lines.append(next_step(shown[0], style))
     return Reply(reply_text="\n\n".join(lines), offer_ids=[o.id for o in shown], fictif_ids=_fictif_ids(shown),
                  choices=[] if shown else type_choices(style))
+
+
+# Family names inside a sentence, and two buttons that parse back: "Chnowa el kridi?" -> the notion path (explain-verb
+# + family), "N7eb el kridi" -> the need path (need verb + family).
+FAMILY_NAMES: dict[Style, dict[str, str]] = {
+    "fr": {"credit": "un crédit", "epargne": "l'épargne", "assurance": "une assurance", "paiement": "un wallet"},
+    "en": {"credit": "a loan", "epargne": "savings", "assurance": "insurance", "paiement": "a wallet"},
+    "ar": {"credit": "الكريدي", "epargne": "التوفير", "assurance": "التأمين", "paiement": "المحفظة الإلكترونية"},
+    "arabizi": {"credit": "el kridi", "epargne": "el tawfir", "assurance": "el ta2min", "paiement": "el wallet"},
+}
+EXPLAIN_BUTTON = {"fr": "C'est quoi, {famille} ?", "en": "What is {famille}?", "ar": "شنوّة {famille}؟",
+                  "arabizi": "Chnowa {famille}?"}
+FIND_BUTTON = {"fr": "Je cherche {famille}", "en": "I am looking for {famille}", "ar": "نحب {famille}",
+               "arabizi": "N7eb {famille}"}
+
+
+def notion_button(n: Notion) -> str:
+    return f"{n.titre} ?"  # a question mark: it reads back as the definition question for that fiche
+
+
+def notion_absente(sujet: str, categorie: str, notions: list[Notion], style: Style) -> Reply:
+    famille = FAMILY_NAMES[style][categorie]
+    find = FIND_BUTTON[style].format(famille=famille)
+    if notions:
+        liste = ", ".join(n.titre for n in notions)
+        text = t("notion_absente", style, sujet=sujet or famille, famille=famille, liste=liste)
+        return Reply(reply_text=text, choices=[notion_button(n) for n in notions][:3] + [find])
+    return Reply(reply_text=t("notion_absente_vide", style, sujet=sujet or famille, famille=famille), choices=[find])
+
+
+def deja_dit(adjacent: list[Notion], style: Style) -> Reply:
+    return Reply(reply_text=t("deja_dit", style),
+                 choices=[notion_button(n) for n in adjacent][:3] or type_choices(style))
+
+
+def clarifier_famille(categorie: str, style: Style) -> Reply:
+    famille = FAMILY_NAMES[style][categorie]
+    return Reply(reply_text=t("clarifier_famille", style, famille=famille),
+                 choices=[EXPLAIN_BUTTON[style].format(famille=famille), FIND_BUTTON[style].format(famille=famille)])
 
 
 def simple(key: str, style: Style, with_type_choices: bool = False) -> Reply:

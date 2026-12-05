@@ -8,7 +8,12 @@ purpose: model discovery, tool-calling preferences, reasoning_effort, the Ollama
   journal, /health and repr() carry its 1-based index only.
 - 429: classified (nature_limite). Per minute -> the key is reusable after the delay; per day -> set aside until
   the reset. Either way the next key is tried at once.
-- Connection error, timeout or 5xx -> the key is set aside 5 s; 401 / 403 -> an hour. Next key.
+- No network (DNS failure, connection refused, connect timeout) is NOT a key problem: every key goes through the
+  same cable. The whole pool is marked unreachable for NETWORK_ASIDE_S and the call fails at once, no rotation; while
+  marked, calls fail in 0 ms. The DNS lookup is bounded (DNS_TIMEOUT_S, the HTTP timeout does not cover it) and the
+  connect is capped at CONNECT_TIMEOUT_S. Target (user): under 3 s from cable-out to a template reply.
+- A read timeout spent the budget: the key is set aside 5 s and the call fails, no rotation. 5xx -> the key is set
+  aside 5 s, next key. 401 / 403 -> an hour, next key.
 - Another 4xx (bad model, file too big) is not a key problem: rotating would not help -> http_error.
 - Every key busy, but one frees up within GROQ_WAIT_MAX_S and inside the request budget -> wait for it. Otherwise
   KeysUnavailable("all_keys_exhausted"): the caller moves on (chat: next provider, then the template; STT: local).
@@ -27,12 +32,34 @@ import time
 from collections import deque
 from typing import Any, Callable, Optional
 
+import httpx2
 import openai
 
 log = logging.getLogger("finall.keypool")
 
 ATTEMPTS_PER_KEY = 3
 TRANSIENT_ASIDE_S = 5.0
+NETWORK_ASIDE_S = 15.0  # no network: the pool is skipped this long, then tried again (a reconnected cable is seen)
+CONNECT_TIMEOUT_S = 1.5
+DNS_TIMEOUT_S = 1.0
+DNS_OK_CACHE_S = 60.0
+
+
+def _host_resolves(host: str, timeout: float) -> bool:
+    """getaddrinfo in a worker thread, bounded: with no network it can block for seconds, and the HTTP client's
+    timeout does not cover it. Tests replace this function (no test resolves a name)."""
+    import socket
+    from concurrent.futures import ThreadPoolExecutor, TimeoutError as _Timeout
+
+    ex = ThreadPoolExecutor(max_workers=1)
+    fut = ex.submit(socket.getaddrinfo, host, 443)
+    try:
+        fut.result(timeout=max(0.05, timeout))
+        return True
+    except (_Timeout, OSError):
+        return False
+    finally:
+        ex.shutdown(wait=False)
 AUTH_ASIDE_S = 3600.0
 
 
@@ -109,6 +136,8 @@ class KeyPool:
         self._clients: dict[int, Any] = {}
         self._lock = threading.Lock()
         self.journal: deque = deque(maxlen=500)  # {"key": index, "provider", "tokens" | "error"} — never a value
+        self.unreachable_until = 0.0  # no network: every call fails at once until then
+        self._dns_ok_until = 0.0
 
     def __repr__(self) -> str:
         return f"KeyPool(keys={len(self.keys)}, reserved={self.reserved}, mode={self.mode})"
@@ -155,6 +184,11 @@ class KeyPool:
         """op(client, remaining_seconds) must return a `with_raw_response` object. -> (parsed result, key index).
         Raises KeysUnavailable, never an HTTP error."""
         end = self._now() + max(0.0, timeout)
+        if self._now() < self.unreachable_until:
+            raise KeysUnavailable("unreachable", "network down: skipped without a call")  # 0 ms, cable out
+        if not self._host_reachable(min(DNS_TIMEOUT_S, max(0.0, timeout))):
+            self._mark_unreachable(label, "DNS lookup failed")
+            raise KeysUnavailable("unreachable", "DNS lookup failed")
         for _ in range(len(self.keys) * ATTEMPTS_PER_KEY + 2):
             remaining = end - self._now()
             if remaining <= 0:
@@ -171,7 +205,21 @@ class KeyPool:
                 self._note(None, label, error="all_keys_exhausted")
                 raise KeysUnavailable("all_keys_exhausted")
             try:
-                raw = op(self._client(key), remaining)
+                # The read gets what remains of the budget; the CONNECT gets at most CONNECT_TIMEOUT_S, so a dead
+                # network costs seconds, not the whole budget.
+                raw = op(self._client(key), httpx2.Timeout(remaining, connect=min(CONNECT_TIMEOUT_S, remaining)))
+            except openai.APITimeoutError as e:  # subclass of APIConnectionError: test it first
+                if isinstance(e.__cause__, httpx2.ConnectTimeout):
+                    self._mark_unreachable(label, "connect timeout")
+                    raise KeysUnavailable("unreachable", "connect timeout") from None
+                with self._lock:  # a slow answer: this key is set aside, the budget is spent, no rotation
+                    key.available_at = self._now() + TRANSIENT_ASIDE_S
+                self._note(key, label, error="read timeout")
+                raise KeysUnavailable("timeout", "read timeout") from None
+            except openai.APIConnectionError:
+                # No network is not a key problem: every key goes through the same cable. Never rotate.
+                self._mark_unreachable(label, "connection error")
+                raise KeysUnavailable("unreachable", "connection error") from None
             except openai.RateLimitError as e:
                 what, delay = nature_limite(e.response.headers, str(e))
                 with self._lock:
@@ -179,7 +227,7 @@ class KeyPool:
                     key.available_at = self._now() + delay
                 self._note(key, label, error=f"429 {what}", delay_s=round(delay, 1))
                 continue
-            except (openai.APIConnectionError, openai.APITimeoutError, openai.InternalServerError) as e:
+            except openai.InternalServerError as e:  # the server's bad moment: next key
                 with self._lock:
                     key.available_at = self._now() + TRANSIENT_ASIDE_S
                 self._note(key, label, error=type(e).__name__)
@@ -205,6 +253,22 @@ class KeyPool:
             return result, key.index
         self._note(None, label, error="all_keys_exhausted")
         raise KeysUnavailable("all_keys_exhausted", "too many attempts")
+
+    def _host_reachable(self, timeout: float) -> bool:
+        if self._now() < self._dns_ok_until:
+            return True
+        from urllib.parse import urlsplit
+        host = urlsplit(self.base_url).hostname or ""
+        ok = _host_resolves(host, timeout)
+        if ok:
+            self._dns_ok_until = self._now() + DNS_OK_CACHE_S
+        return ok
+
+    def _mark_unreachable(self, label: str, why: str) -> None:
+        with self._lock:
+            self.unreachable_until = self._now() + NETWORK_ASIDE_S
+            self._dns_ok_until = 0.0  # look the name up again next time
+        self._note(None, label, error=f"unreachable ({why}), skipped {NETWORK_ASIDE_S:.0f} s")
 
     def _note(self, key: Optional[Cle], label: str, **kw) -> None:
         entry = {"key": key.index if key else None, "provider": label, **kw}
@@ -233,6 +297,7 @@ class KeyPool:
                              "available_in_s": max(0, round(c.available_at - now)), "tokens_minute": c.tokens_minute(),
                              "limit_tpm": c.limite_tpm, "ok_calls": c.ok_calls})
             return {"count": len(self.keys), "mode": self.mode, "reserved": self.reserved,
+                    "unreachable_for_s": max(0, round(self.unreachable_until - now)),
                     "reserved_invalid": self.reserved_requested is not None and self.reserved is None,
                     "order": [c.index for c in self.order()], "keys": keys}
 

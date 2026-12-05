@@ -21,6 +21,7 @@ def _isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "groq_demo_key_index", "")
     monkeypatch.setattr(settings, "groq_wait_max_s", 0.0)
     monkeypatch.setattr(keypool, "_make_client", _no_network_client)
+    monkeypatch.setattr(keypool, "_host_resolves", lambda host, timeout: True)  # no test resolves a name
     # No local model, no Claude, test mode, and no /health probe leaves the machine.
     monkeypatch.setattr(settings, "ollama_model", "")
     monkeypatch.setattr(settings, "anthropic_api_key", "")

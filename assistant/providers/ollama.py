@@ -127,6 +127,34 @@ class OllamaProvider:
                           completion_tokens=int(data.get("eval_count") or 0))
 
 
+    def warm(self, timeout: float = 120.0) -> bool:
+        """Load the model now (an empty generate with keep_alive), so its ~10 s cold start never lands on a visitor."""
+        try:
+            r = self._client.post(self.base + "/api/generate", json={"model": self.model, "keep_alive": self.keep_alive},
+                                  timeout=timeout)
+            return r.status_code == 200
+        except httpx2.HTTPError:
+            return False
+
+
+def warm_in_background() -> None:
+    """At startup when SECURE_MODE=on (api lifespan), like STT_WARMUP: secure turns go to the local model first."""
+    import logging
+    import threading
+    import time as _time
+
+    p = ollama_provider()
+    if p is None:
+        return
+    log = logging.getLogger("finall.ollama")
+
+    def run():
+        t0 = _time.monotonic()
+        ok = p.inner.warm()
+        log.info("ollama warm-up (%s): %s in %.1f s", p.model, "ok" if ok else "FAILED", _time.monotonic() - t0)
+    threading.Thread(target=run, name="ollama-warmup", daemon=True).start()
+
+
 @lru_cache(maxsize=4)
 def _ollama(base_url: str, model: str, num_ctx: int, num_predict: int, keep_alive: str) -> OllamaProvider:
     return OllamaProvider(base_url, model, num_ctx=num_ctx, num_predict=num_predict, keep_alive=keep_alive)

@@ -21,7 +21,7 @@ from assistant import pipeline, voice
 from assistant.knowledge.store import fiches_report
 from assistant.metrics import METRICS
 from assistant.pipeline import ChatRequest, ChatResponse
-from assistant.providers import keypool, status, template
+from assistant.providers import keypool, ollama, status, template
 from assistant.settings import settings
 
 log = logging.getLogger("finall.api")
@@ -32,6 +32,8 @@ log = logging.getLogger("finall.api")
 async def _lifespan(_app: FastAPI):
     if settings.stt_warmup:
         voice.warm_in_background()
+    if settings.secure_mode:
+        ollama.warm_in_background()  # the local model's cold start never lands on a visitor
     yield
 
 

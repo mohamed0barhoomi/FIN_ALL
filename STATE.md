@@ -7,10 +7,17 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
+**Six live-run fixes — DONE, 547 passed.** Rollback before them: 40819be (check_providers.py committed separately in 75b6e21). SPEC.md updated with the approved text (previous round + this one). No switch for fixes 1, 2 and 4 (user).
+1. Relevance floor: a notion is served only when one of its OWN keywords is in the message; a family-only match gets `notion_absente` (names the missing subject, the family we cover, buttons). "ahkili 3ala les micro assurances" and "chnya lfar9 mabinet micro assurance w assurance 3adiya" no longer return NOT-002.
+2. The routing model writes no text: schema = intent, notion_id, categorie (enums). "unclear" + family -> template `clarifier_famille`, in the visitor's style.
+3. Any local step (reply or routing) uses LOCAL_MODEL_TIMEOUT_SECONDS; SECURE_MODE=on warms the local model at startup (background thread).
+4. One budget across the Groq rotation; DNS failure / connect error / connect timeout marks the network unreachable for 15 s, no other key tried. **Cable-out measured** (real settings, real pool, unreachable host, through the API): DNS failure (cable out) 158 ms to a template reply; connect blackhole (wifi up, no internet) 1.59 s; following turns 10-25 ms (Groq skipped without a call). Ollama not live on :11434 during the measure (404 fast); with Ollama live, the local layer answers instead.
+5. Never the same ids twice in a row (same need): `deja_dit` + adjacent notions. The demo's re-recommendation after a changed need is unaffected.
+6. Size / quality adjectives (sghira, kbira, rkhisa, ghalia, mlih, petite, small, cheap...) are never the protected thing nor a criterion: "assurance sghira" -> the micro-insurance offer.
+
 **Explain-verbs, keyword normalisation, model-assisted routing fallback — DONE, 535 passed.** Rollback before it: a01b740. Switch: MODEL_FALLBACK=false in .env (one line) restores the previous behaviour exactly.
 - Live check against Groq (openai/gpt-oss-20b, strict json_schema with enums): accepted, 0.2-0.5 s per routing; "kifech nab3ath flous l ommi fi sfax" -> besoin/paiement; unreadable sentences -> "unclear" with a question that passed the checks.
-- Seen during that check, NOT fixed (existing behaviour): on network connection errors the Groq key pool tried several keys and returned after 11 s, above MODEL_TIMEOUT_SECONDS=8. A network blip can make one turn slow; the template still answers.
-- SPEC.md not updated for this round (needs the user's approval): explain-verb rule, normalisation, fallback step, `dernier_recours`, MODEL_FALLBACK.
+- Seen during that check: on network connection errors the Groq key pool tried several keys and returned after 11 s. Fixed by the live-run fix 4 above.
 
 **Providers wired: Ollama (native API), Claude (prod), chain per mode, /health layers — DONE, 497 passed.** Rollback before it: 6f94cdd.
 

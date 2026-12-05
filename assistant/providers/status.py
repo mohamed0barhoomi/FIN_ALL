@@ -64,7 +64,8 @@ def layers() -> dict:
 
     keys = keypool.health()
     # A minute-limited key still serves after a wait; only a key spent for the day is out.
-    groq_key_ok = any(k.get("state") != "day_exhausted" for k in keys.get("keys", [])) if not secure else False
+    groq_key_ok = (any(k.get("state") != "day_exhausted" for k in keys.get("keys", []))
+                   and not keys.get("unreachable_for_s")) if not secure else False
     ollama_model_ok = ollama_conf and "ollama" in probed and _ollama_has_model(probed["ollama"][1], settings.ollama_model)
 
     return {

@@ -230,7 +230,8 @@ def test_groq_unreachable_falls_back_to_local_whisper(groq_on, groq_mock, local_
         raise httpx2.ConnectError("no route", request=req)
     groq_mock["respond"] = down
     r = voice.transcribe(AUDIO, "ar")
-    assert r["stt_path"] == "faster_whisper" and r["fallback_reason"] == "all_keys_exhausted"
+    assert r["stt_path"] == "faster_whisper" and r["fallback_reason"] == "unreachable"
+    assert len(groq_mock["requests"]) == 1  # no network: never tried key after key
 
 
 @pytest.mark.parametrize("setup", ["secure_request", "secure_setting", "provider_local", "no_key"])

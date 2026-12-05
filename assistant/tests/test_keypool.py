@@ -22,6 +22,8 @@ from assistant.providers.keypool import KeyPool, KeysUnavailable, nature_limite
 from assistant.providers.openai_compat import GroqPoolProvider, groq_provider
 from assistant.settings import Settings, settings
 
+REAL_HOST_RESOLVES = keypool._host_resolves  # captured at import, before conftest replaces it
+
 KEYS = [f"gsk_FAKE_SECRET_{i}_do_not_print" for i in range(1, 6)]
 AUDIO = b"\x1aE\xdf\xa3fake-webm"
 
@@ -139,17 +141,10 @@ def test_auth_error_on_one_key_does_not_fail_the_request(status):
     assert chat(pool).key_index == 2 and groq.calls.count(1) == 1
 
 
-@pytest.mark.parametrize("failure", ["500", "503", "connect", "timeout"])
+@pytest.mark.parametrize("failure", ["500", "503"])
 def test_transient_failure_sets_the_key_aside_five_seconds(failure):
     pool, groq, clock = make_pool(2)
-
-    def bad(req):
-        if failure == "connect":
-            raise httpx2.ConnectError("down", request=req)
-        if failure == "timeout":
-            raise httpx2.ReadTimeout("slow", request=req)
-        return httpx2.Response(int(failure), json={"error": {"message": "x"}})
-    groq.behaviour[1] = bad
+    groq.behaviour[1] = lambda req: httpx2.Response(int(failure), json={"error": {"message": "x"}})
     assert chat(pool).key_index == 2
     assert pool.status()["keys"][0]["available_in_s"] == 5
 
@@ -207,12 +202,12 @@ def test_each_call_gets_the_remaining_budget_as_timeout():
     pool, groq, clock = make_pool(2)
 
     def op(client, remaining):
-        seen.append(remaining)
-        clock.t += 3  # this attempt took 3 s, then failed
-        raise _api_timeout()
+        seen.append((remaining.read, remaining.connect))
+        clock.t += 3  # this attempt took 3 s, then a 5xx
+        raise _server_error()
     with pytest.raises(KeysUnavailable) as e:
         pool.run(op, timeout=8.0)
-    assert seen == [8.0, 5.0] and e.value.reason == "all_keys_exhausted"
+    assert seen == [(8.0, 1.5), (5.0, 1.5)] and e.value.reason == "all_keys_exhausted"  # connect capped at 1.5 s
     with pytest.raises(KeysUnavailable) as e:
         pool.run(lambda c, r: None, timeout=0)
     assert e.value.reason == "timeout"
@@ -221,6 +216,72 @@ def test_each_call_gets_the_remaining_budget_as_timeout():
 def _api_timeout():
     import openai
     return openai.APITimeoutError(request=httpx2.Request("POST", "https://groq.invalid"))
+
+
+def _server_error():
+    import openai
+    req = httpx2.Request("POST", "https://groq.invalid")
+    return openai.InternalServerError("x", response=httpx2.Response(503, request=req), body=None)
+
+
+# ------------------------------------------------------------------ no network (user: cable out < 3 s)
+
+@pytest.mark.parametrize("failure", ["connect_error", "connect_timeout"])
+def test_no_network_fails_at_once_without_rotating_and_skips_the_next_calls(failure):
+    pool, groq, clock = make_pool(3)
+
+    def down(req):
+        if failure == "connect_error":
+            raise httpx2.ConnectError("no route", request=req)
+        raise httpx2.ConnectTimeout("connect", request=req)
+    for i in (1, 2, 3):
+        groq.behaviour[i] = down
+    with pytest.raises(ProviderError) as e:
+        chat(pool)
+    assert e.value.reason == "unreachable" and groq.calls == [1]  # one call, never key after key
+    with pytest.raises(ProviderError):
+        chat(pool)
+    assert groq.calls == [1]  # skipped in 0 ms while the network is marked down
+    assert pool.status()["unreachable_for_s"] == 15
+    clock.t += 16
+    for i in (1, 2, 3):
+        groq.behaviour[i] = lambda req: _chat_ok()
+    assert chat(pool).key_index == 1  # cable back: seen on the next call
+
+
+def test_read_timeout_spends_the_budget_without_rotating():
+    pool, groq, clock = make_pool(2)
+    groq.behaviour[1] = lambda req: (_ for _ in ()).throw(httpx2.ReadTimeout("slow", request=req))
+    with pytest.raises(ProviderError) as e:
+        chat(pool)
+    assert e.value.reason == "timeout" and groq.calls == [1] and not pool.status()["unreachable_for_s"]
+
+
+def test_dns_failure_is_unreachable_without_any_call(monkeypatch):
+    monkeypatch.setattr(keypool, "_host_resolves", lambda host, timeout: False)
+    pool, groq, clock = make_pool(2)
+    with pytest.raises(ProviderError) as e:
+        chat(pool)
+    assert e.value.reason == "unreachable" and groq.calls == []
+
+
+def test_dns_lookup_is_bounded():
+    """The real resolver (captured before conftest replaces it): a lookup that hangs is cut at the timeout."""
+    import socket
+    import time as _t
+    from unittest import mock
+
+    def hangs(*a, **k):
+        _t.sleep(2)
+        return []
+    with mock.patch.object(socket, "getaddrinfo", hangs):
+        t0 = _t.monotonic()
+        assert REAL_HOST_RESOLVES("api.groq.com", 0.3) is False
+        assert _t.monotonic() - t0 < 1.0
+    with mock.patch.object(socket, "getaddrinfo", lambda *a, **k: []):
+        assert REAL_HOST_RESOLVES("api.groq.com", 0.3) is True
+    with mock.patch.object(socket, "getaddrinfo", mock.Mock(side_effect=socket.gaierror("no network"))):
+        assert REAL_HOST_RESOLVES("api.groq.com", 0.3) is False
 
 
 # ------------------------------------------------------------------ the reserved pitch key

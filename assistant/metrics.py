@@ -25,9 +25,9 @@ log = logging.getLogger("finall.metrics")
 # that are not a timeout or a 429; "not_configured" never reaches a counter (no provider means no call).
 REASONS = ("invalid_json", "bad_id", "unknown_number", "wrong_script", "commitment_wording",
            "timeout", "rate_limit", "transport", "http_error", "all_keys_exhausted",
-           "pressure_wording", "reasoning_only")
+           "pressure_wording", "reasoning_only", "unreachable")
 # The routing fallback (fallback.py). `rejected_<reason>` keys appear as they happen.
-FALLBACK_OUTCOMES = ("fired", "resolved", "unclear_question", "unclear", "failed")
+FALLBACK_OUTCOMES = ("fired", "resolved", "unclear_family", "unclear", "failed")
 
 
 class Metrics:
@@ -81,7 +81,7 @@ class Metrics:
             self.by_style.setdefault(style, Counter())[reason] += 1
 
     def fallback_event(self, outcome: str) -> None:
-        """FALLBACK_OUTCOMES: fired, then one of resolved / unclear_question / unclear / rejected_<reason> / failed."""
+        """FALLBACK_OUTCOMES: fired, then one of resolved / unclear_family / unclear / rejected_<reason> / failed."""
         with self._lock:
             self.fallback[outcome] += 1
 

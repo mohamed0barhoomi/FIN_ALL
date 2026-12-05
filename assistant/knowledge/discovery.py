@@ -11,8 +11,8 @@ from dataclasses import dataclass, field
 from typing import Literal, Optional
 
 from assistant.knowledge.amounts import bare_amount, extract_amounts
-from assistant.knowledge.store import (Categorie, Need, Notion, _fold, query_tokens, register_vocabulary, search_notions,
-                                       substring_hit)
+from assistant.knowledge.store import (Categorie, Need, Notion, _fold, _keyword_forms, notion_matches, query_tokens,
+                                       register_vocabulary, search_notions, substring_hit)
 from assistant.lang.conversation_intents import classify as small_talk_classify
 
 # ------------------------------------------------------------------ lexicons (folded tokens)
@@ -107,7 +107,8 @@ REQUEST_RE = _phrases("famma", "fama", "fema", "فما", "فمة", "فمّا", "
 # "Explain / I want to know": with a product word, a notion question, never a need (user list, live run).
 EXPLAIN_RE = _phrases(
     "fasarli", "fasser", "fassarli", "fasserli", "na3ref", "n3ref", "n7eb na3ref", "nheb na3ref", "chnowa", "chniya",
-    "ya3ni", "3alech ma3neha", "a3tini ma3loumat",
+    "ya3ni", "3alech ma3neha", "a3tini ma3loumat", "ahkili", "a7kili", "ahkilna", "chnya", "chneya", "chnia",
+    "احكيلي", "إحكيلي",
     "فسرلي", "فسّرلي", "فسر", "نحب نعرف", "شنوة", "شنية", "يعني", "معناها",
     "explique", "explique-moi", "expliquez", "expliquez-moi", "c'est quoi", "qu'est-ce que", "qu'est-ce qu'un",
     "qu'est-ce qu'une", "je veux savoir", "parle-moi de", "parlez-moi de",
@@ -115,7 +116,8 @@ EXPLAIN_RE = _phrases(
 # The Arabizi explain-verbs are Tunisian whatever else the sentence holds: "fasarli tawa les micro_assurances" reads as
 # French to language.py (no digit, "les"); our own marker list decides (assistant/lang untouched).
 EXPLAIN_ARABIZI_RE = _phrases("fasarli", "fasser", "fassarli", "fasserli", "na3ref", "n3ref", "chnowa", "chniya",
-                              "ya3ni", "ma3neha", "a3tini ma3loumat")
+                              "chnya", "chneya", "chnia", "ya3ni", "ma3neha", "a3tini ma3loumat", "ahkili", "a7kili",
+                              "ahkilna")
 # Greetings our own layer recognises (assistant/lang is not touched): Tunisian and Arabic forms.
 GREET_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum", "alikoum",
                     "3aslema", "aslema", "salam alaykoum", "salam aleikoum", "سلام", "السلام", "سلام عليكم",
@@ -247,16 +249,26 @@ _FILLER = _lex("""nheb n7eb n7ib nhab t7eb nehmi n7mi nahmi t7mi ne7mi protect p
     bech bach ta2min assurance insurance نحب نحمي تحمي باش ال تأمين""")
 
 
+# Size and quality adjectives (user list, live run: "assurance sghira" -> "nothing covers sghira"). Never the thing
+# to protect, never a filter criterion: "assurance sghira" is a micro-insurance, not insurance for "small".
+ADJECTIVES = _lex("""sghira sghir sghar kbira kbir kbar rkhisa rkhis ghalia ghali mlih mli7 mliha mli7a behia behi
+    3adiya 3adi 3adya normale normal ordinaire
+    petite petit petites petits grande grand pas chere cher bon marche
+    small little big cheap regular ordinary
+    صغير صغيرة كبير كبيرة رخيص رخيصة غالي غالية مليح مليحة عادي عادية""")
+
+
 def free_answer(text: str) -> str:
-    """The object of a free-text answer, short, to quote back to the visitor ("" when only filler words)."""
-    words = [w for w in re.findall(r"[^\W_]+", text or "") if _fold(w) not in _FILLER]
+    """The object of a free-text answer, short, to quote back to the visitor ("" when only filler words or
+    adjectives)."""
+    words = [w for w in re.findall(r"[^\W_]+", text or "") if _fold(w) not in _FILLER | ADJECTIVES]
     return " ".join(words)[:40]
 
 
 # Words that start a clause or qualify the request after "insurance", not an object to insure.
-_NOT_AN_OBJECT = _FILLER | NEED_VERBS | QUESTION_WORDS | AFFIRM | _lex("""
+_NOT_AN_OBJECT = _FILLER | NEED_VERBS | QUESTION_WORDS | AFFIRM | ADJECTIVES | _lex("""
     que qui qu quel quelle dont avec sans pas chere cher pour payer paye bon bonne
-    i you we that which can could any some one good cheap with without please
+    i you we that which can could any some one good cheap with without please about me tell of on at in sur
     ne9dar n9der nnajem najjem nejjem nejem najem nnajjem nkhalles nkhales nkhalless n5alles ykoun famma fama
     w wala walla ou or et and ki kif bel bil b fi fil 3la 3al m3a ma3a mte3 mta3 mtaa
     نجم ننجم نقدر نخلص نخلصو اللي الي فما فيه في على مع متاع و ولا ب""")
@@ -401,5 +413,47 @@ def missing(need: Need, *, periodicite_autre: Optional[str], questions_asked: in
     return None
 
 
+# ------------------------------------------------------------------ relevance floor (user, live run)
+
+_FAMILY_VOCAB = frozenset(w for lex in TYPE_WORDS.values() for w in lex)
+_ARTICLES = frozenset("le la les l un une des d du de the a an".split())
+
+
+def _family_keyword(kw: str) -> bool:
+    """A keyword that only names a product family ("assurance", "ta2min", "kridi")."""
+    return any(form and form <= _FAMILY_VOCAB for form in _keyword_forms(kw))
+
+
+def is_family_notion(n: Notion) -> bool:
+    """A notion whose subject IS a family: the head word of its title is a family word ("Le crédit",
+    "Le portefeuille électronique"), unlike "La prime d'assurance" whose subject is the premium."""
+    words = [w for w in re.findall(r"[^\W\d_]+", _fold(n.titre)) if w not in _ARTICLES]
+    return bool(words) and words[0] in _FAMILY_VOCAB
+
+
 def find_notions(text: str, show_fictitious: Optional[bool] = None) -> list[Notion]:
-    return search_notions(text, show_fictitious=show_fictitious)
+    """Notions that answer the message. A notion matched ONLY through a family word is not an answer, unless the
+    notion is about that family itself: "ahkili 3ala les micro assurances" must not get the premium notion."""
+    return [n for n, matched in notion_matches(text, show_fictitious=show_fictitious)
+            if is_family_notion(n) or not all(_family_keyword(kw) for kw in matched)]
+
+
+def family_notions(categorie: Optional[str], show_fictitious: Optional[bool] = None) -> list[Notion]:
+    """The notions of one family, for the "here is what I can explain" buttons."""
+    from assistant.knowledge.store import load_notions
+    show = True if show_fictitious is None else show_fictitious
+    return [n for n in load_notions() if n.type == "notion" and (show or not n.fictif)
+            and notion_categorie(n) == categorie]
+
+
+_SUBJECT_DROP = (_FILLER | _BRIDGE | QUESTION_WORDS) - _FAMILY_VOCAB | _lex("""ahkili a7kili ahkilna fasarli fasser fassarli fasserli
+    na3ref n3ref chnowa chniya chnya chneya chnia ya3ni ma3neha a3tini ma3loumat hajet haja 7aja 7ajet 3ala 3la 3an
+    tawa explique expliquez moi savoir parle parlez sur about tell me explain know is are what quoi c est qu ce que
+    lfar9 far9 el far9 farq mabin mabinet binet bin difference entre between
+    الفرق فرق بين احكيلي فسرلي فسر نعرف شنوة شنية يعني معناها على عن حاجة توا""")
+
+
+def subject_of(text: str, max_words: int = 6) -> str:
+    """What the visitor asked about, in their own words, to quote back ("micro assurances")."""
+    words = [w for w in re.findall(r"[^\W_]+", text or "") if _fold(w) not in _SUBJECT_DROP]
+    return " ".join(words[:max_words])

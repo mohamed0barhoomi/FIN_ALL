@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from assistant import fallback, pipeline
 from assistant.api import app
-from assistant.knowledge import discovery
+from assistant.knowledge import discovery, store
 from assistant.metrics import METRICS
 from assistant.providers import template
 from assistant.providers.base import Completion, ProviderError
@@ -34,8 +34,8 @@ class Router:
         return Completion(text=text, prompt_tokens=50, completion_tokens=20)
 
 
-def answer(intent, notion_id=None, categorie=None, question=None):
-    return {"intent": intent, "notion_id": notion_id, "categorie": categorie, "question": question}
+def answer(intent, notion_id=None, categorie=None):
+    return {"intent": intent, "notion_id": notion_id, "categorie": categorie}
 
 
 @pytest.fixture
@@ -64,7 +64,6 @@ def say(client, message, sid=None, **extra):
 
 @pytest.mark.parametrize("message, notion", [
     ("nheb na3ref hajet 3ala les micro credits", "NOT-001"),  # live run: was "9addeh t7eb tetsallef?"
-    ("fasarli tawa les micro_assurances", "NOT-002"),          # live run: was "Ma fhemtekch mli7"
     ("nheb na3ref 3la el kridi b 3000 dinar", "NOT-001"),     # an amount later in the sentence: still a notion
     ("explique-moi le microcrédit", "NOT-001"),
     ("je veux savoir ce qu'est une prime d'assurance", "NOT-002"),
@@ -79,7 +78,7 @@ def test_explain_verb_with_a_product_word_is_a_notion(client, message, notion):
 @pytest.mark.parametrize("message", ["fasarli tawa les micro_assurances", "chnowa les micro credits"])
 def test_arabizi_explain_verb_is_answered_in_arabizi(client, message):
     body = say(client, message)
-    assert (body["lang"], body["script"]) == ("tn", "arabizi") and body["notion_ids"]
+    assert (body["lang"], body["script"]) == ("tn", "arabizi")
 
 
 def test_a_need_without_an_explain_verb_is_still_a_need(client):
@@ -94,7 +93,8 @@ def test_a_need_without_an_explain_verb_is_still_a_need(client):
 ])
 def test_separators_and_plurals_resolve(message, family):
     assert discovery.extract(message).type == family
-    assert discovery.find_notions(message, True), message
+    assert store.search_notions(message, show_fictitious=True), message  # the keyword itself is matched
+    # (whether it is SERVED is the relevance floor's call: a family word alone does not answer a notion question)
 
 
 def test_plural_strip_only_when_the_singular_is_a_keyword():
@@ -135,29 +135,24 @@ def test_an_id_not_in_the_catalogue_is_rejected(client, router):
     assert METRICS.snapshot()["fallback"]["rejected_bad_id"] == before + 1
 
 
-def test_a_number_in_the_question_is_rejected(client, router):
-    router(answer("unclear", question="Tlawej 3la kridi b 5000 dinar?"))
+def test_unclear_with_a_family_gets_the_templates_question(client, router):
+    router(answer("unclear", categorie="assurance"))
     body = say(client, UNREADABLE)
-    assert body["reply_text"] == template.t("inconnu", "arabizi")  # today's message
+    expected = template.clarifier_famille("assurance", "arabizi")
+    assert body["reply_text"] == expected.reply_text and body["choices"] == expected.choices
+    assert body["provider"] == "template"
 
 
-@pytest.mark.parametrize("question", ["Votre crédit est garanti, c'est ça ?", "Vous devriez ouvrir un wallet ?",
-                                      "Vous parlez de NOT-001 ?"])
-def test_question_fails_the_validator_checks(client, router, question):
-    router(answer("unclear", question=question))
-    assert say(client, "je ne sais pas trop")["reply_text"] == template.t("inconnu", "fr")
+def test_the_model_writes_no_text():
+    s = fallback.schema(["NOT-001"])
+    assert "question" not in s["properties"] and "question" not in fallback.Routing.model_fields
 
 
-def test_question_in_the_wrong_script_is_rejected(client, router):
-    router(answer("unclear", question="Que cherchez-vous exactement ?"))
-    assert say(client, "عندي مشكلة")["reply_text"] == template.t("inconnu", "ar")
-
-
-def test_unclear_with_a_good_question_uses_it_with_the_buttons(client, router):
-    q = "Tlawej 3la kridi, ta2min wala tawfir?"
-    router(answer("unclear", question=q))
-    body = say(client, UNREADABLE)
-    assert body["reply_text"] == q and body["choices"] == template.type_choices("arabizi")
+def test_a_local_provider_gets_the_local_budget(client, router):
+    r = router(answer("notion", notion_id="NOT-003"), name="ollama")
+    r.local = True
+    say(client, UNREADABLE)
+    assert r.calls[0]["timeout"] == settings.local_model_timeout_seconds
 
 
 def test_unclear_without_a_question_says_what_we_can_do(client, router):
@@ -250,3 +245,63 @@ def test_last_resort_strings_carry_no_pressure_or_commitment():
     from assistant.guard.validate import _COMMITMENT_RE, _PRESSURE_RE
     for style, text in template.T["dernier_recours"].items():
         assert not _PRESSURE_RE.search(text) and not _COMMITMENT_RE.search(text), style
+
+
+# ------------------------------------------------------------------ relevance floor (live run)
+
+@pytest.mark.parametrize("message", ["ahkili 3ala les micro assurances",
+                                     "chnya lfar9 mabinet micro assurance w assurance 3adiya",
+                                     "fasarli tawa les micro_assurances"])
+def test_a_family_word_alone_does_not_serve_a_notion(client, message):
+    body = say(client, message)
+    assert "NOT-002" not in body["notion_ids"] and body["offer_ids"] == []
+    assert body["choices"] and body["reply_text"] != template.t("inconnu", "arabizi")
+    assert (body["lang"], body["script"]) == ("tn", "arabizi")
+
+
+def test_a_real_keyword_still_serves_the_notion(client):
+    assert say(client, "chnowa el prime mta3 el ta2min?")["notion_ids"] == ["NOT-002"]
+
+
+# ------------------------------------------------------------------ never the same answer twice in a row
+
+def test_the_same_notion_twice_says_we_covered_it(client):
+    t1 = say(client, "chnowa el kridi?")
+    t2 = say(client, "chnowa el kridi?", t1["session_id"])
+    assert t1["notion_ids"] == ["NOT-001"]
+    assert t2["notion_ids"] == [] and t2["reply_text"] == template.t("deja_dit", "arabizi")
+    t3 = say(client, "chnowa el kridi?", t1["session_id"])
+    assert t3["notion_ids"] == ["NOT-001"]  # not a loop: after the reminder the answer is available again
+
+
+# ------------------------------------------------------------------ an adjective is not a requirement
+
+@pytest.mark.parametrize("message", ["assurance sghira", "n7eb assurance rkhisa", "une petite assurance"])
+def test_size_and_quality_adjectives_are_not_criteria(message):
+    ex = discovery.extract(message)
+    assert ex.type == "assurance" and not ex.sous_type
+
+
+def test_assurance_sghira_never_says_nothing_covers_sghira(client):
+    body = say(client, "assurance sghira")
+    assert "sghira" not in body["reply_text"]
+
+
+def test_free_answer_adjective_is_not_the_protected_thing():
+    assert discovery.free_answer("sghira") in (None, "")
+
+
+# ------------------------------------------------------------------ secure mode warms the local model
+
+def test_secure_mode_warms_the_local_model_at_startup(monkeypatch):
+    from assistant.providers import ollama
+    calls = []
+    monkeypatch.setattr(ollama, "warm_in_background", lambda: calls.append(1))
+    monkeypatch.setattr(settings, "secure_mode", True)
+    with TestClient(app):
+        pass
+    assert calls == [1]
+    monkeypatch.setattr(settings, "secure_mode", False)
+    with TestClient(app):
+        pass
+    assert calls == [1]

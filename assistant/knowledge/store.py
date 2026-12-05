@@ -461,6 +461,13 @@ def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ..
                    show_fictitious: Optional[bool] = None, kind: str = "notion") -> list[Notion]:
     """Fiches of type `kind` (notion | avantage) whose keywords appear in the query, both normalised through the
     language layer."""
+    return [n for n, _ in notion_matches(query, notions, show_fictitious, kind)]
+
+
+def notion_matches(query: str, notions: Optional[list[Notion] | tuple[Notion, ...]] = None,
+                   show_fictitious: Optional[bool] = None, kind: str = "notion") -> list[tuple[Notion, list[str]]]:
+    """search_notions with, per fiche, the keywords that actually matched (exact / normalised, else the fused-token
+    rule): discovery's relevance floor reads them."""
     pool = load_notions() if notions is None else notions
     show = _show_fictitious(show_fictitious)
     q = query_tokens(query)
@@ -469,17 +476,17 @@ def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ..
     hits = []
     pool = [n for n in pool if not (n.fictif and not show) and n.type == kind]
     for n in pool:
-        score = sum(1 for kw in n.mots_cles if any(form <= q for form in _keyword_forms(kw)))
-        if score:
-            hits.append((score, n))
+        matched = [kw for kw in n.mots_cles if any(form <= q for form in _keyword_forms(kw))]
+        if matched:
+            hits.append((matched, n))
     if not hits:  # exact matches win; only then a keyword glued inside a longer token
         for n in pool:
-            score = sum(1 for kw in n.mots_cles for form in _keyword_forms(kw)
-                        if len(form) == 1 and substring_hit(next(iter(form)), q))
-            if score:
-                hits.append((score, n))
-    hits.sort(key=lambda sn: (-sn[0], sn[1].id))
-    return [n for _, n in hits[:MAX_NOTIONS]]
+            matched = [kw for kw in n.mots_cles for form in _keyword_forms(kw)
+                       if len(form) == 1 and substring_hit(next(iter(form)), q)]
+            if matched:
+                hits.append((matched, n))
+    hits.sort(key=lambda mn: (-len(mn[0]), mn[1].id))
+    return [(n, m) for m, n in hits[:MAX_NOTIONS]]
 
 
 # --------------------------------------------------------------------------- facts pack
