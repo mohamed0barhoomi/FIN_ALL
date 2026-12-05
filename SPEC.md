@@ -15,6 +15,9 @@ Change log:
 - 2026-12-05: Phase 3 (scope agreed with user): API out gains session_id, script, fictif_ids;
   /health gains llm_mode, secure_mode, show_fictitious, providers; SHOW_FICTITIOUS setting;
   per-family discriminators, two-question cap, tie rule; guard/pii.py moved from Phase 5 to Phase 3.
+- 2026-12-05: post-Phase-3 review (requested by user): a bare amount answers the pending amount
+  question; one thing per question; amount buttons; unsupported languages answered in English with
+  no recommendation; amounts <= 0 ignored.
 
 ## Objective
 
@@ -128,7 +131,8 @@ they carry the quality of the whole system.
 
 ## One turn
 
-1. Detect language and script, normalise the Derja.
+1. Detect language and script, normalise the Derja. A language outside tn/ar/fr/en gets one English
+   line naming the four supported languages; nothing is extracted from it, nothing recommended.
 2. Classify the intent in code: notion, besoin, or hors_sujet.
 3. Update the session need: type, montant_total_dt, montant_mensuel_dt, duree_mois, profile,
    region. A total (a loan of 10 000 DT) and a monthly amount (a 12 DT/month premium, a
@@ -140,6 +144,10 @@ they carry the quality of the whole system.
    recommendation (the type excepted: nothing can be recommended without it). When 3+ offers tie
    at the top, show two "sans ordre de préférence" and name what would separate them; never present
    the id-first fiche as "the" recommendation.
+   Each question asks one thing. A message that is only an amount ("3000", "3 mille", "٣٠٠٠") is the
+   answer to the pending amount question, which decides total or monthly; with no pending question it
+   is not an amount. Amount questions offer up to 3 buttons that some visible offer accepts. An amount
+   <= 0 is ignored as not stated.
    Intent: a stated need (an amount, or a product word with a need verb) beats a notion keyword.
    Reply style: fr; en (English framing + resume_fr); ar and Derja in Arabic script (resume_derja_ar);
    arabizi (resume_arabizi).

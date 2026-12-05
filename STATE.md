@@ -3,11 +3,13 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, end of Phase 3 (awaiting user review).
+Last updated: 2026-12-05, post-Phase-3 review fixes (Phase 3 accepted).
 
 ## Current phase
 
-**Phase 0–2 — DONE (accepted). Phase 3 — DONE, awaiting user review.** Next: **Phase 4** (Groq provider) — do not start before the user's review and go; agree its scope first.
+**Phase 0–3 — DONE (accepted). Post-Phase-3 review fixes — DONE.** Next: **Phase 4** (Groq provider) — agree its scope with the user first.
+
+**Rollback point (last green commit, no model at all):** ROLLBACK_HASH_PLACEHOLDER. If anything after it breaks the demo: `git checkout ROLLBACK_HASH_PLACEHOLDER -- assistant/` and rerun `pytest -q`.
 
 The demo works end to end with no model: `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_demo_script.py` is the guard — **keep it green until the demo.** When the real fiches replace the samples, change `EXPECTED_OFFER` / `EXPECTED_NOTION` in it to the real microcredit fiche ids.
 
@@ -21,6 +23,11 @@ Before the real demo (user): fill the real fiches, run the pre-flight check, the
 - PII: `anonymize_text` is the verbatim Dalila port. It misses a name after "je m appelle" written without an apostrophe; its name regex can swallow up to 5 following words (over-scrubbing, safe direction).
 - Sessions are in memory: a server restart forgets every conversation.
 - `contexte` is used only when the message is otherwise not understood ("chnowa hedha" + the fiche on screen → that fiche).
+- **Phase 8 frontend must cap the input at 2000 characters** and show a friendly message: a longer message gets a raw HTTP 422 from the server (correct server-side, ugly on screen).
+- "n7eb assurance voiture" offers the only protection the catalogue has ("sa77a"). Should say "nothing in the catalogue protects that" instead; needs a vocabulary of things we do NOT cover (review MINOR, open).
+- "ey" / "oui" in answer to "Chnowa t7eb t7mi?" still falls through to "I didn't understand" (review MINOR; the question is now single, but a yes is not an answer to it).
+- Unsupported-language detection is marker-based outside the languages language.py already names (de, es, it...): Turkish is caught by its verb suffix -iyor/-uyor and a few words, Portuguese by a few words. A Turkish sentence with none of them still falls to French.
+- A negative amount ("-500") answering the amount question gets "I didn't understand", not the question again.
 
 ## Phase 4 — what it consumes from Phase 3 (pinned)
 
@@ -82,13 +89,21 @@ Phase 3 — working chatbot with no model (`assistant\lang\` untouched):
 - `store.py`: `Need.sous_type`, `show_fictitious` param on filter/search/build_facts (None = settings), `FactsPack.ex_aequo`, `count_ex_aequo`, public `query_tokens`. `settings.py`: `show_fictitious`, `unanswered_log_path`, `cors_origins`. `.gitignore`: `logs/`. `.env.example`: `SHOW_FICTITIOUS=true`. FICHE_TEMPLATE.md: values the bot recognises (public_cible, insurance `type` tokens, regions).
 - Verified: `pytest -q` → 99 passed. `test_demo_script.py` (4 languages × 3 turns: notion NOT-001 → amount question → OFF-002 with source, institution, fictitious marker, expected lang/script each turn). `test_api.py`: forced exception → 200 + apology in fr/arabizi/arabic, empty message, contract keys, `secure` accepted, /health fields, /catalogue flag, request-beats-definition, buttons drive the flow, unknown → working buttons, 2-question cap, off-topic, contexte, 4-way tie → 2 shown + narrowing hint, unique best alone, English framing + French detail, MSA → derja summary, fictitious marker, flag off → no fiche, unanswered log scrubbed (no phone, no name, session id kept) for both unknown and no-match. Tests never write to the real `logs/` (`assistant\tests\conftest.py`). Manual: real uvicorn on port 8765 → /health and a chat turn OK, startup `[fiches]` line printed.
 
+Post-Phase-3 review (user adversarial pass; Phase 3 accepted):
+- BLOCKER bare number: `discovery.consume_answer` (Dalila pattern: interpret a short answer ONLY against the pending question) + `amounts.bare_amount` (Dalila `_BARE`, plus k / mille / alef / ألف / آلاف, Arabic-Indic digits, optional unit and period). The pending question decides total (montant_credit) vs monthly (montant_epargne, assurance_quoi, par_mois); an explicit "fel chhar" wins. `amounts.normalize_amount_text` also makes "3 alef dinar", "ألف دينار", "٣٠٠٠ دينار" parse in full sentences. A digits-only message keeps the session's reply style.
+- Amount questions now carry buttons (`template.amount_choices`): up to 3 amounts that at least one visible offer accepts (samples: 500 / 3000 / 5000 DT), labelled per style, read back by `consume_answer`. No matching offer → no button.
+- One thing per question: "9addeh t7eb tetsallef?" and "Chnowa t7eb t7mi?" (the "wala 9addeh ... fel chhar?" halves removed), so a bare answer has one meaning.
+- MAJOR unsupported language: `pipeline.foreign_language` — language.py's verdict trusted for a named list (de tr es it pt nl ru ...; never so/tl/id/cy, which short Arabizi gets), plus word cues when language.py falls back to fr with no French cue. Reply in English naming Derja (Arabic script or Arabizi), Arabic, French, English; no slot extracted, nothing recommended; logged (scrubbed) as `langue_non_supportee`. langdetect rejected as a second opinion: "oui merci" → pt 0.86.
+- MAJOR negative amounts: an amount ≤ 0, or preceded by a minus sign (not a range dash), is ignored as not stated.
+- Verified: `pytest -q` → 164 passed. `test_demo_script.py` now 4 languages × 3 ways to play turn 3 (with unit / bare number — "3000", "٣٠٠٠", "3 mille" / the amount button's own label). New tests: 9 bare answers, the question decides total vs monthly, a bare number with no pending question is not an amount, every amount button leads to an offer, one question mark per discovery question, 5 unsupported sentences → English + no offer + logged, 8 supported short messages not taken for foreign, -500 ignored, bare_amount accept/reject tables, thousands words and signs in full sentences, a range dash is not a minus.
+
 ## Commands
 
     Set-Location 'D:\Hackathon\Hackathon 3 FinAll'
     .\.venv\Scripts\python.exe -m pytest -q
     # has the user filled the Groq key? (prints a boolean, never the value; never read .env itself)
     .\.venv\Scripts\python.exe -c "from assistant.settings import settings; print(bool(settings.groq_api_key))"
-    # app (from Phase 3 on; D:\Hackathon\Hackathon 3 FinAll\assistant\api.py does not exist yet):
+    # app:
     .\.venv\Scripts\python.exe -m uvicorn assistant.api:app --reload --port 8000
 
 ## Files touched so far (all under D:\Hackathon\Hackathon 3 FinAll)
@@ -102,6 +117,7 @@ Phase 3 — working chatbot with no model (`assistant\lang\` untouched):
 - `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_scaffold.py`
 - Phase 1: `D:\Hackathon\Hackathon 3 FinAll\assistant\settings.py`, `...\assistant\lang\advice.py`, `...\assistant\tests\test_lang.py` (new); `...\assistant\lang\{derja,language,tunisian_lexicon,conversation_intents}.py` (imports/paths only)
 - Phase 2: `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\{amounts.py,store.py,offres.json,notions.json,FICHE_TEMPLATE.md}`, `...\assistant\tests\test_knowledge.py` (new); `...\assistant\settings.py` (test-mode key blanking)
+- Post-Phase-3: `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\{amounts.py,discovery.py}`, `...\assistant\{pipeline.py,providers\template.py}`, `...\assistant\tests\{test_api.py,test_demo_script.py,test_knowledge.py}`, SPEC.md, DECISIONS.md, STATE.md
 - Phase 3: `D:\Hackathon\Hackathon 3 FinAll\assistant\{api.py,pipeline.py}`, `...\assistant\guard\pii.py`, `...\assistant\knowledge\discovery.py`, `...\assistant\providers\template.py`, `...\assistant\tests\{conftest.py,test_api.py,test_demo_script.py}` (new); `...\assistant\knowledge\store.py`, `...\assistant\settings.py`, `...\assistant\tests\test_knowledge.py`, `...\.gitignore`, `...\.env.example`, `...\assistant\knowledge\FICHE_TEMPLATE.md` (changed)
 
 ## Open questions for the user

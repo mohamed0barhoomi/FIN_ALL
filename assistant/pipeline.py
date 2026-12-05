@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 import time
 import uuid
@@ -107,6 +108,8 @@ def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, s
             return ("ar", "tn", "arabic") if script == "arabic" else ("arabizi", "tn", "arabizi")
         return {"fr": ("fr", "fr", "latin"), "en": ("en", "en", "latin"), "ar": ("ar", "ar", "arabic")}[forced]  # type: ignore[return-value]
     short = len(message.split()) <= 2
+    if session.style and not any(ch.isalpha() for ch in message):
+        return session.style, session.lang or "fr", session.script or "latin"  # "٣٠٠٠", "3000": no language in it
     if script == "arabic":
         if session.style == "ar" and session.lang == "tn" and short:
             return "ar", "tn", "arabic"  # "3000 دينار" inside a Derja conversation stays Derja
@@ -118,6 +121,39 @@ def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, s
     if lang == "en":
         return "en", "en", "latin"
     return "fr", "fr", "latin"
+
+
+# ------------------------------------------------------------------ unsupported languages
+
+# Languages language.py can name that we have no framing for. A verdict outside tn/ar/fr/en is trusted only
+# for these: short Arabizi often comes back from langdetect as so/tl/id/cy, and must not be refused.
+FOREIGN_LANGS = frozenset("de tr es it pt nl ru uk pl ro el zh-cn zh-tw ja ko hi fa ur he".split())
+# language.py falls back to "fr" when it finds no cue at all ("3000 dinar kredi istiyorum" -> fr 0.75).
+# langdetect is no second opinion here ("oui merci" -> pt 0.86), so a few unambiguous words decide.
+_FOREIGN_CUES = {
+    # Not re.I as a whole: under IGNORECASE the dotless ı matches every Latin i ("dinar", "merci").
+    "tr": re.compile(r"(?i:\b\w+(?:iyor|uyor|üyor)(?:um|sun|uz|sunuz|lar)?\b|\b(?:lütfen|sigorta|teşekkür\w*|merhaba)\b)"
+                     r"|\w*ıyor\w*|[ğşĞŞ]"),
+    "es": re.compile(r"\b(?:quiero|necesito|préstamo|prestamo|gracias|ahorro|seguro de)\b", re.I),
+    "it": re.compile(r"\b(?:voglio|vorrei|prestito|grazie|bisogno|risparmio|assicurazione)\b", re.I),
+    "pt": re.compile(r"\b(?:quero|preciso|empréstimo|emprestimo|obrigad[oa]|poupança)\b", re.I),
+    "de": re.compile(r"\b(?:brauche|möchte|versicherung|danke)\b", re.I),
+}
+
+
+def foreign_language(message: str, forced: str) -> Optional[str]:
+    """The code of a language we cannot answer in, or None. Never fires on a forced lang or on Arabic script."""
+    if forced != "auto" or not message.strip():
+        return None
+    det = detect_language_and_script(message)
+    lang, conf = det.get("lang", "fr"), float(det.get("confidence", 0.0))
+    if lang in FOREIGN_LANGS:
+        return lang
+    if lang == "fr" and conf <= 0.85:  # no French word found, at most an accent
+        for code, cue in _FOREIGN_CUES.items():
+            if cue.search(message):
+                return code
+    return None
 
 
 # ------------------------------------------------------------------ unanswered log (scrubbed, always)
@@ -144,11 +180,20 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
     session_id = req.session_id or uuid.uuid4().hex
     session = SESSIONS.get(session_id)
     message = (req.message or "").strip()
+
+    foreign = foreign_language(message, req.lang)
+    if foreign:
+        # A sentence we cannot read back is never turned into slots, let alone a recommendation.
+        log_unanswered(message, session_id, "langue_non_supportee", foreign)
+        reply = template.simple("langue_non_supportee", "en")
+        return ChatResponse(session_id=session_id, lang="en", script="latin", **reply.model_dump())
+
     style, lang, script = resolve_style(message, req.lang, session)
     session.style, session.lang, session.script = style, lang, script
     show = settings.show_fictitious
 
     ex = discovery.extract(message)
+    discovery.consume_answer(message, ex, session.pending)
     notions = discovery.find_notions(message, show)
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
 

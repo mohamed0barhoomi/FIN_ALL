@@ -6,7 +6,7 @@ import pytest
 from pydantic import ValidationError
 
 from assistant.knowledge import store
-from assistant.knowledge.amounts import extract_amounts
+from assistant.knowledge.amounts import bare_amount, extract_amounts
 from functools import partial
 
 from assistant.knowledge.store import (
@@ -287,3 +287,33 @@ def test_show_fictitious_keeps_real_fiches():
 def test_sous_type_filters_on_offer_type():
     assert [o.id for o in filter_offres(Need(type="assurance", sous_type="sante"))] == ["OFF-001"]
     assert filter_offres(Need(type="assurance", sous_type="agricole")) == []
+
+
+# ------------------------------------------------------------------ post-Phase-3 review: bare answers, thousands, signs
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("3000", (3000.0, None)), ("3 000", (3000.0, None)), ("3.000", (3000.0, None)), ("3 mille", (3000.0, None)),
+    ("3k", (3000.0, None)), ("1.5k", (1500.0, None)), ("3 alef", (3000.0, None)), ("٣٠٠٠", (3000.0, None)),
+    ("٣ آلاف", (3000.0, None)), ("3000 dinar", (3000.0, None)), ("3000dt", (3000.0, None)), ("3000 DT !", (3000.0, None)),
+    ("50 fel chhar", (50.0, "mois")), ("50 dinar par mois", (50.0, "mois")), ("1000 fel 3am", (1000.0, "annee")),
+])
+def test_bare_amount_reads_a_whole_message_amount(text, expected):
+    assert bare_amount(text) == expected
+
+
+@pytest.mark.parametrize("text", ["-500", "0", "0 dinar", "n7eb 3000", "3000 w 5000", "kridi", "", "3000 voiture"])
+def test_bare_amount_rejects_everything_else(text):
+    assert bare_amount(text) is None
+
+
+@pytest.mark.parametrize("text, total", [
+    ("n7eb kridi 3 alef dinar", 3000.0), ("نحب قرض ألف دينار", 1000.0), ("٣٠٠٠ دينار", 3000.0),
+    ("n7eb credit -500 dinar", None), ("crédit de -500 DT", None), ("crédit de 0 DT", None),
+])
+def test_thousands_words_and_signs_in_full_sentences(text, total):
+    assert extract_amounts(text).montant_total_dt == total
+
+
+def test_a_range_dash_is_not_a_minus_sign():
+    assert extract_amounts("un crédit de 500-1000 dinars").montant_total_dt is not None

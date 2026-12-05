@@ -10,7 +10,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Literal, Optional
 
-from assistant.knowledge.amounts import extract_amounts
+from assistant.knowledge.amounts import bare_amount, extract_amounts
 from assistant.knowledge.store import Categorie, Need, Notion, _fold, query_tokens, search_notions
 from assistant.lang.conversation_intents import classify as small_talk_classify
 
@@ -141,6 +141,35 @@ def extract(text: str) -> Extraction:
     ex.question_word = bool(ex.tokens & QUESTION_WORDS) or "?" in text or "؟" in text or bool(_QUESTION_RE.search(folded))
     ex.affirm = bool(ex.tokens & AFFIRM)
     return ex
+
+
+# What a bare amount means, decided by the question that is waiting for an answer.
+_BARE_MEANS = {"montant_credit": "montant_total_dt", "montant_epargne": "montant_mensuel_dt",
+               "assurance_quoi": "montant_mensuel_dt", "par_mois": "montant_mensuel_dt"}
+
+
+def consume_answer(text: str, ex: Extraction, pending: Optional[str]) -> bool:
+    """Interpret a short answer ONLY against the question actually asked (Dalila discovery.consume_answer).
+
+    When an amount question is pending and the whole message is an amount ("3000", "3 mille", "3 alef",
+    "3000 dinar", "50 fel chhar"), that amount IS the answer: the question decides whether it is the total
+    or the monthly figure, and an explicit "par mois" wins. Mutates `ex`; True when it consumed the message.
+    """
+    slot = _BARE_MEANS.get(pending or "")
+    if slot is None:
+        return False
+    bare = bare_amount(text)
+    if bare is None:
+        return False
+    value, period = bare
+    ex.montant_total_dt = ex.montant_mensuel_dt = ex.periodicite_autre = None
+    if period is None:
+        setattr(ex, slot, value)
+    elif period == "mois":
+        ex.montant_mensuel_dt = value
+    else:
+        ex.periodicite_autre = period
+    return True
 
 
 def notion_categorie(notion: Notion) -> Optional[Categorie]:

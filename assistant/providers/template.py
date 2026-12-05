@@ -15,7 +15,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from assistant.knowledge.store import Categorie, FactsPack, Need, Notion, Offre, load_offres
+from assistant.knowledge.store import Categorie, FactsPack, Need, Notion, Offre, filter_offres, load_offres
 
 Style = Literal["fr", "en", "ar", "arabizi"]
 NAME = "template"
@@ -97,14 +97,15 @@ T: dict[str, dict[Style, str]] = {
                "en": "To point you in the right direction: what kind of product do you need?",
                "ar": "باش نوجّهك: شنوة نوع الخدمة اللي تحتاجها؟",
                "arabizi": "Bech nwajjhek: chnowa naw3 el khedma elli te7tajha?"},
-    "q_montant_credit": {"fr": "Quel montant souhaitez-vous emprunter, ou combien pouvez-vous rembourser par mois ?",
-                         "en": "How much would you like to borrow, or how much can you repay per month?",
-                         "ar": "قدّاش تحب تتسلّف، ولا قدّاش تنجم تخلّص في الشهر؟",
-                         "arabizi": "9addeh t7eb tetsallef, wala 9addeh tnajjem tkhalles fel chhar?"},
-    "q_assurance_quoi": {"fr": "Que voulez-vous protéger, ou combien pouvez-vous payer par mois ?",
-                         "en": "What do you want to protect, or how much can you pay per month?",
-                         "ar": "شنوة تحب تحمي، ولا قدّاش تنجم تخلّص في الشهر؟",
-                         "arabizi": "Chnowa t7eb t7mi, wala 9addeh tnajjem tkhalles fel chhar?"},
+    # One thing per question: a bare answer ("3000") must have a single meaning (discovery.consume_answer).
+    "q_montant_credit": {"fr": "Quel montant souhaitez-vous emprunter ?",
+                         "en": "How much would you like to borrow?",
+                         "ar": "قدّاش تحب تتسلّف؟",
+                         "arabizi": "9addeh t7eb tetsallef?"},
+    "q_assurance_quoi": {"fr": "Que voulez-vous protéger ?",
+                         "en": "What do you want to protect?",
+                         "ar": "شنوة تحب تحمي؟",
+                         "arabizi": "Chnowa t7eb t7mi?"},
     "q_montant_epargne": {"fr": "Combien pourriez-vous mettre de côté chaque mois ?",
                           "en": "How much could you put aside each month?",
                           "ar": "قدّاش تنجم تحط على جنب كل شهر؟",
@@ -145,6 +146,8 @@ T: dict[str, dict[Style, str]] = {
                     "arabizi": "Ma 3andich fiche tetmacha m3a echourout hedhi fel catalogue. Tnajjem tbaddel chart (el mablagh, naw3 el khedma), wala nfasserlek mafhoum."},
     "context_intro": {"fr": "Voici le détail de cette offre :", "en": "Here are the details of this offer:",
                       "ar": "هاذي تفاصيل العرض هذا:", "arabizi": "Hedhi tafasil el 3ardh hedha:"},
+    # Only English: the visitor's language is one we cannot write (pipeline.foreign_language).
+    "langue_non_supportee": {"en": "Sorry, I can only answer in Tunisian Derja (Arabic script or Arabizi), Arabic, French or English. Please write your question in one of these languages."},
     "apology": {"fr": "Désolé, un problème technique m'a empêché de répondre. Pouvez-vous reformuler votre question ?",
                 "en": "Sorry, a technical problem stopped me from answering. Could you rephrase your question?",
                 "ar": "سامحني، صارت مشكلة تقنية ومنعتني نجاوب. تنجم تعاود تكتب سؤالك؟",
@@ -254,7 +257,24 @@ def question(key: str, style: Style, *, periodicite: Optional[str] = None,
                    for k in SOUS_TYPE_LABELS["fr"] if k in o.type}
         return Reply(reply_text=t("q_assurance_quoi", style),
                      choices=[v for k, v in SOUS_TYPE_LABELS[style].items() if k in present])
+    if key in ("montant_credit", "montant_epargne"):
+        return Reply(reply_text=t("q_" + key, style), choices=amount_choices(key, style, show_fictitious))
     return Reply(reply_text=t("q_" + key, style))
+
+
+_AMOUNT_STEPS = {"montant_credit": (500, 1000, 3000, 5000, 10000, 20000, 50000),
+                 "montant_epargne": (10, 20, 50, 100, 200, 500)}
+_CURRENCY: dict[Style, str] = {"fr": "DT", "en": "DT", "ar": "دينار", "arabizi": "dinar"}
+
+
+def amount_choices(key: str, style: Style, show_fictitious: bool = True) -> list[str]:
+    """Up to three amount buttons, each one matching at least one visible offer (same filter as a typed answer).
+    The label is sent back as the next message and read by discovery.consume_answer against this question."""
+    categorie, slot = ("credit", "montant_total_dt") if key == "montant_credit" else ("epargne", "montant_mensuel_dt")
+    fits = [v for v in _AMOUNT_STEPS[key]
+            if filter_offres(Need(type=categorie, **{slot: float(v)}), show_fictitious=show_fictitious)]
+    picks = fits if len(fits) <= 3 else [fits[0], fits[len(fits) // 2], fits[-1]]
+    return [f"{v} {_CURRENCY[style]}" for v in picks]
 
 
 def simple(key: str, style: Style, with_type_choices: bool = False) -> Reply:

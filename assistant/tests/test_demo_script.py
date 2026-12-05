@@ -5,6 +5,9 @@ amount question, and gets a recommendation with its source.
 
 It runs on the sample fiches (SHOW_FICTITIOUS forced on here). When the real fiches replace the samples,
 update EXPECTED_OFFER below to the real microcredit fiche id — and keep this test green until the demo.
+
+Turn 3 is played three ways, because nobody answers "how much?" with the unit: the amount with its unit,
+the bare number (as a visitor types it), and the choice button's own label (as a visitor taps it).
 """
 
 import pytest
@@ -39,6 +42,8 @@ DEMOS = {
         "3000 dinars",
     ]),
 }
+# Turn 3 as typed with no unit: plain digits, Arabic-Indic digits, "mille".
+BARE_AMOUNT = {"arabizi": "3000", "derja_arabic": "٣٠٠٠", "francais": "3 mille", "english": "3000"}
 FICTIF_MARK = {"arabizi": "[mithel wahmi]", "derja_arabic": "[مثال وهمي]", "francais": "[exemple fictif]",
                "english": "[fictitious example]"}
 
@@ -58,8 +63,9 @@ def _say(client, message, session_id):
     return body
 
 
+@pytest.mark.parametrize("turn3", ["with_unit", "bare_number", "button"])
 @pytest.mark.parametrize("demo", list(DEMOS))
-def test_demo_conversation(client, demo):
+def test_demo_conversation(client, demo, turn3):
     lang, script, (ask_notion, want_one, amount) = DEMOS[demo]
 
     # Turn 1 — what is a microcredit? -> the credit notion, with its source, and a follow-up offer
@@ -73,8 +79,15 @@ def test_demo_conversation(client, demo):
     t2 = _say(client, want_one, sid)
     assert (t2["lang"], t2["script"]) == (lang, script)
     assert t2["offer_ids"] == [] and t2["notion_ids"] == []
+    assert t2["choices"], "the amount question must offer buttons"
 
     # Turn 3 — the amount -> one recommendation, with its source and the fictitious marker
+    if turn3 == "bare_number":
+        amount = BARE_AMOUNT[demo]
+    elif turn3 == "button":
+        # The middle button, exactly as the UI sends it (samples: 500 / 3000 / 5000). The buttons are drawn from the
+        # catalogue, so with the real fiches check which offer the middle one leads to when updating EXPECTED_OFFER.
+        amount = t2["choices"][len(t2["choices"]) // 2]
     t3 = _say(client, amount, sid)
     assert (t3["lang"], t3["script"]) == (lang, script)
     assert t3["offer_ids"] == [EXPECTED_OFFER] and t3["notion_ids"] == []

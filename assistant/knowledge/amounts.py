@@ -59,6 +59,71 @@ _TRAILING_CONNECTOR_RE = re.compile(r"(?:\bpar\s*|/\s*)$", re.I)
 _PERIODIC_DURATION_RE = re.compile(r"(?:tous\s+les|toutes\s+les|chaque|kol|koll|every|each|كل)\s*$", re.I)
 
 
+# Arabic-Indic digits and the Derja/Arabic word for "thousand" are rewritten before parsing: the parser
+# reads "3 mille dinar" and "3k dt" but not "3 alef dinar", "ألف دينار" or "٣٠٠٠ دينار".
+_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+_THOUSAND_WORD = r"(?:alef|alf|alaf|ellef|ألف|الف|آلاف|الاف|ألاف|الآف)"
+_N_THOUSAND_RE = re.compile(r"(?<![\w.,])(\d+(?:[.,]\d+)?)\s*" + _THOUSAND_WORD + r"(?!\w)", re.I)
+_ONE_THOUSAND_RE = re.compile(r"(?<![\w\d])" + _THOUSAND_WORD + r"(?=\s+(?:dinars?|dt|tnd|دينار|دنانير|د\.?\s?ت)(?!\w))", re.I)
+_NEGATIVE_RE = re.compile(r"(?:^|[^\d\s])\s*[-−–]\s*$")  # "-500", "credit -500"; not the dash of "500-1000"
+
+# A bare answer to an amount question (Dalila discovery._BARE, plus thousands words and an optional unit
+# and period): "3000", "3 000", "3 mille", "3k", "3 alef", "٣٠٠٠", "3000 dinar", "50 fel chhar".
+_BARE_RE = re.compile(
+    r"^\s*(\d(?:[\d,.]|\s(?=\d))*)\s*(k|mille|milles|thousand)?\s*(?:dinars?|dinares|dinari|dt|tnd|دينار|دنانير|د\.?\s?ت)?"
+    r"\s*(.*?)\s*[.!?؟]*\s*$",
+    re.I,
+)
+
+
+def normalize_amount_text(text: str) -> str:
+    text = (text or "").translate(_DIGITS)
+    text = _N_THOUSAND_RE.sub(lambda m: _fmt(float(m.group(1).replace(",", ".")) * 1000), text)
+    return _ONE_THOUSAND_RE.sub("1000", text)
+
+
+def _fmt(v: float) -> str:
+    return str(int(v)) if v == int(v) else str(v)
+
+
+def _number(raw: str) -> Optional[float]:
+    s = raw.strip().replace(" ", "")
+    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", s):
+        s = re.sub(r"[.,]", "", s)  # 3.000 / 3,000 = three thousand
+    try:
+        return float(s.replace(",", "."))
+    except ValueError:
+        return None
+
+
+def bare_amount(text: str) -> Optional[tuple[float, Optional[str]]]:
+    """(value, period) when the WHOLE message is an amount (with optional unit and period), else None.
+
+    period is None (no period said), "mois", or another periodicity label. Only an answer to an amount
+    question is read this way: the question asked decides whether it is a total or a monthly figure.
+    A zero or negative amount is not an answer.
+    """
+    m = _BARE_RE.match(normalize_amount_text(text))
+    if not m:
+        return None
+    value = _number(m.group(1))
+    if value is None or value <= 0:
+        return None
+    if m.group(2):
+        value *= 1000
+    rest = m.group(3)
+    if not rest:
+        return value, None
+    for label in _ORDER:
+        p = _AFTER[label].match(rest)
+        if p and not rest[p.end():].strip():
+            if label == "n_mois":
+                n = int(re.search(r"\d+", p.group(0)).group(0))
+                return value, ("mois" if n == 1 else "trimestre" if n == 3 else f"{n} mois")
+            return value, label
+    return None
+
+
 class Amounts(BaseModel):
     montant_total_dt: Optional[float] = None
     montant_mensuel_dt: Optional[float] = None
@@ -84,13 +149,16 @@ def _periodicity(text: str, raw_text: str, start: int, end: int) -> Optional[str
 def extract_amounts(text: str) -> Amounts:
     """Total amount, monthly amount, duration in months and any non-monthly periodicity in `text`.
 
-    The first amount of each kind wins.
+    The first amount of each kind wins. A zero or negative amount ("-500 dinar") is ignored, as if not
+    stated: the parser drops the minus sign, and 500 would otherwise land inside a real band.
     """
-    text = text or ""
+    text = normalize_amount_text(text)
     parsed = parse_quantities(text)
     out = Amounts()
     for item in sorted(parsed.items, key=lambda it: it.start):
         if item.kind not in _MONEY_KINDS:
+            continue
+        if item.value <= 0 or _NEGATIVE_RE.search(text[max(0, item.start - 3):item.start]):
             continue
         period = _periodicity(text, item.raw_text, item.start, item.end)
         if period == "mois":

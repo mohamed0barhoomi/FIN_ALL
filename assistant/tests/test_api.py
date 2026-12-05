@@ -189,3 +189,69 @@ def test_no_match_is_logged_scrubbed(client):
     rows = unanswered_rows()
     assert rows and rows[-1]["kind"] == "besoin_sans_fiche"
     assert "22 123 456" not in rows[-1]["message"]
+
+
+# ------------------------------------------------------------------ post-Phase-3 review: bare answers, languages, signs
+
+@pytest.mark.parametrize("answer", ["3000", "3 000", "3 mille", "3k", "3 alef", "٣٠٠٠", "3000 dinar", "3000dt", "3000 DT"])
+def test_bare_number_answers_the_amount_question(client, answer):
+    t1 = say(client, "n7eb kridi")
+    t2 = say(client, answer, t1["session_id"])
+    assert t2["offer_ids"] == ["OFF-002"] and (t2["lang"], t2["script"]) == ("tn", "arabizi")
+
+
+def test_the_question_decides_total_or_monthly(client, monkeypatch):
+    seen = []
+    real = pipeline.build_facts
+    monkeypatch.setattr(pipeline, "build_facts", lambda intent, need, **kw: seen.append(need) or real(intent, need, **kw))
+    sid = say(client, "n7eb tawfir")["session_id"]  # "how much each month?"
+    say(client, "50", sid)
+    assert seen[-1].montant_mensuel_dt == 50 and seen[-1].montant_total_dt is None
+    sid = say(client, "n7eb kridi")["session_id"]  # "how much to borrow?"
+    say(client, "3000", sid)
+    assert seen[-1].montant_total_dt == 3000 and seen[-1].montant_mensuel_dt is None
+
+
+def test_bare_number_without_a_pending_question_is_not_an_amount(client):
+    assert say(client, "3000")["offer_ids"] == []
+
+
+def test_amount_buttons_parse_back_and_match_an_offer(client):
+    t1 = say(client, "Je voudrais un crédit")
+    assert t1["choices"] == ["500 DT", "3000 DT", "5000 DT"]  # only amounts some visible offer accepts
+    for label in t1["choices"]:
+        t1 = say(client, "Je voudrais un crédit")
+        assert say(client, label, t1["session_id"])["offer_ids"] == ["OFF-002"]
+
+
+def test_one_thing_per_question(client):
+    for msg in ("n7eb kridi", "n7eb ta2min", "Je voudrais un crédit", "I want insurance"):
+        text = say(client, msg)["reply_text"]
+        assert text.count("?") == 1 and " wala " not in text and " ou " not in text and " or " not in text, text
+
+
+@pytest.mark.parametrize("message", [
+    "3000 dinar kredi istiyorum",
+    "Ich brauche einen Kredit von 3000 Dinar",
+    "Voglio un microcredito di 3000 dinari",
+    "Quiero un microcrédito de 3000 dinares",
+    "Quero um empréstimo",
+])
+def test_unsupported_language_is_told_in_english_and_never_recommended(client, message):
+    body = say(client, message)
+    assert body["lang"] == "en" and body["offer_ids"] == [] and body["notion_ids"] == []
+    assert all(w in body["reply_text"] for w in ("Derja", "Arabizi", "Arabic", "French", "English"))
+    assert unanswered_rows()[-1]["kind"] == "langue_non_supportee"
+
+
+@pytest.mark.parametrize("message", ["oui merci", "ana artisane", "sa77a", "3000 dinar", "merci beaucoup",
+                                     "ana mra", "dinar", "mille"])
+def test_supported_short_messages_are_not_taken_for_a_foreign_language(client, message):
+    assert pipeline.foreign_language(message, "auto") is None
+
+
+def test_negative_amount_is_ignored_not_flipped(client):
+    body = say(client, "n7eb credit -500 dinar")
+    assert body["offer_ids"] == [] and "9addeh" in body["reply_text"]  # amount not stated -> the question
+    t2 = say(client, "-500", body["session_id"])
+    assert t2["offer_ids"] == []
