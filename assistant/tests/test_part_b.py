@@ -267,8 +267,16 @@ def test_nothing_named_still_skips_the_single_button(client):
 
 # ------------------------------------------------------------------ keyword glued inside a longer token (STT fusion)
 
-def test_keyword_inside_a_fused_token_resolves():
-    assert discovery.extract("نفكريدي").type == "credit"  # نحب كريدي fused by speech-to-text
+@pytest.mark.parametrize("message", [
+    "نفكريدي",   # the real case: نحب كريدي fused by speech-to-text, prefix "نف"
+    "بالكريدي",  # prefix "بال": 3 characters, all clitics
+    "nkridi",    # typed Arabizi fusion, prefix "n"
+])
+def test_keyword_at_the_end_of_a_fused_token_resolves(message):
+    assert discovery.extract(message).type == "credit"
+
+
+def test_fused_token_finds_the_notion_too():
     assert [n.id for n in store.search_notions("نفكريدي", show_fictitious=True)] == ["NOT-001"]
 
 
@@ -276,8 +284,13 @@ def test_exact_match_wins_over_a_substring_match():
     assert discovery.extract("ta2min nfkridi").type == "assurance"  # exact "ta2min" beats "kridi" inside "nfkridi"
 
 
-@pytest.mark.parametrize("message", ["interpretation", "akridi"])
-def test_short_keyword_or_short_token_never_matches_inside_a_word(message):
-    # "pret" (4 letters) sits inside "interpretation": too short a keyword to match inside a word.
-    # "kridi" (5) inside "akridi" (6): the token must be at least 2 letters longer.
+@pytest.mark.parametrize("message", [
+    "interpretation",  # "pret" (4 letters) is too short a keyword to match inside a word
+    "vitamines",       # contains "tamin" but does not END with it
+    "accreditation",   # contains "credit" but does not END with it
+    "تامينات",         # contains تامين but ends in something else (ات)
+    "حكريدي",          # ends with كريدي, but ح is not a clitic or verbal prefix
+    "akridi",          # ends with kridi, but "a" is not in the Latin prefix set (n t y w b l f m)
+])
+def test_keyword_inside_an_unrelated_word_never_matches(message):
     assert discovery.extract(message).type is None

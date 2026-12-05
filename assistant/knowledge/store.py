@@ -396,16 +396,25 @@ def _keyword_forms(keyword: str) -> tuple[frozenset[str], ...]:
 
 
 # A catalogue keyword glued inside a longer token still counts: speech-to-text fuses words ("نحب كريدي" -> "نفكريدي").
-# Guards: the keyword has at least SUBSTRING_MIN_KEYWORD characters, the token is at least 2 longer, and an exact
-# match always wins (the substring pass runs only when no exact match exists).
+# Fusion attaches clitics and verbal prefixes in FRONT of the word, in both scripts, so the keyword always lands at
+# the END of the token. Rule: the token ends with the keyword, and what precedes it is 1 to 3 characters, every one
+# a plausible clitic / verbal prefix. Guards: the keyword has at least SUBSTRING_MIN_KEYWORD characters, and an
+# exact match always wins (the substring pass runs only when no exact match exists).
 SUBSTRING_MIN_KEYWORD = 5
-SUBSTRING_MIN_EXTRA = 2
+SUBSTRING_MAX_PREFIX = 3
+PREFIX_CHARS_AR = frozenset("بوفلانتيسم")
+PREFIX_CHARS_LATIN = frozenset("ntywblfm")
 
 
 def substring_hit(keyword: str, tokens: set[str] | frozenset[str]) -> bool:
     if len(keyword) < SUBSTRING_MIN_KEYWORD:
         return False
-    return any(len(t) >= len(keyword) + SUBSTRING_MIN_EXTRA and keyword in t for t in tokens)
+    for t in tokens:
+        prefix = t[:-len(keyword)]
+        if t.endswith(keyword) and 0 < len(prefix) <= SUBSTRING_MAX_PREFIX and (
+                set(prefix) <= PREFIX_CHARS_AR or set(prefix) <= PREFIX_CHARS_LATIN):
+            return True
+    return False
 
 
 def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ...]] = None,

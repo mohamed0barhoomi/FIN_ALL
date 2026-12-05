@@ -7,12 +7,13 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
+**Substring rule anchored to the token end — DONE, 452 passed. CODE FROZEN (user).**
+
 **Part B approvals applied — DONE, 445 passed** (rollback before it: 5519e0d). SPEC.md updated (approved text + avantage template-only invariant + single-button guard); 13 choices approved; avantage list cut to 4 in FICHE_TEMPLATE.md; single-button guard ("n7eb assurance voiture" -> honest no-match); keyword glued inside a longer token matches (نفكريدي -> كريدي).
 
 Known limits, accepted, NOT for tonight:
 - English replies show avantage gain / cost (and summaries) in French: fiches have no en field.
 - Offer pieces ("Carte d'identité nationale"...) stay French inside Arabic / Arabizi next steps.
-- Substring keyword match, as specified, also fires on unrelated words that contain a 5+ letter keyword: "vitamines" contains "tamin" (insurance), "accreditation" contains "credit".
 
 **Part B (B1-B5) — DONE, 429 passed** (rollback before it: e7209cc).
 
