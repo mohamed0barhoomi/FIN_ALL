@@ -135,7 +135,7 @@ they carry the quality of the whole system.
 - POST /api/voice/stt (Phase 4'): multipart `audio`, `lang` (UI language; tn/ar force Arabic),
   `secure`. Groq Whisper by default (STT_PROVIDER=groq_whisper); local faster-whisper in secure mode,
   without a Groq key, or when Groq fails. Kept in memory only. Out: ok, text, raw_text,
-  detected_lang, language_forced, script, stt_path, fallback_reason.
+  detected_lang, language_forced, script, stt_path, fallback_reason (all_keys_exhausted | timeout | http_error).
 - POST /api/voice/tts (Phase 4'): in text, lang (tn|ar|fr|en), script, secure; out MP3 (edge-tts).
   Refused with 403 when SECURE_MODE is on or `secure` is true: edge-tts sends the text to Microsoft.
 - The UI draws offer cards and source chips from the returned IDs, never from the model's text, so
@@ -221,7 +221,11 @@ commitment wording (garanti, مضمون, accepté).
     LLM_MODE=test            # test | prod
     SECURE_MODE=off          # off | on  (bool)
     FORCE_PROVIDER=          # empty, groq, local, claude, template  (anything else fails at startup)
-    GROQ_API_KEY=            GROQ_MODEL=
+    GROQ_API_KEYS=           # comma-separated, any number; read first. Key values never logged: index only
+    GROQ_API_KEY=            # single-key fallback when GROQ_API_KEYS is empty
+    GROQ_DEMO_KEY_INDEX=     # 1-based key reserved for the pitch (prod: first; test: only once the others are day-exhausted)
+    GROQ_WAIT_MAX_S=20       # every key busy: wait at most this for one to free up, inside the request budget
+    GROQ_MODEL=
     ANTHROPIC_API_KEY=       CLAUDE_MODEL=claude-haiku-5-5
     OLLAMA_BASE_URL=http://127.0.0.1:11434/v1   OLLAMA_MODEL=
     DAILY_TOKEN_BUDGET=
@@ -231,7 +235,7 @@ commitment wording (garanti, مضمون, accepté).
     UNANSWERED_LOG_PATH=logs/unanswered.jsonl   # scrubbed messages only; logs/ is git-ignored
 
 The values shown are the defaults, and `.env.example` carries them (DAILY_TOKEN_BUDGET=200000).
-Only the secrets and user-chosen values are empty there: GROQ_API_KEY, ANTHROPIC_API_KEY,
+Only the secrets and user-chosen values are empty there: GROQ_API_KEYS, GROQ_API_KEY, GROQ_DEMO_KEY_INDEX, ANTHROPIC_API_KEY,
 GROQ_MODEL, OLLAMA_MODEL, FORCE_PROVIDER. The user fills `.env` (never read, printed or committed
 by an agent). `settings.py` strips and maps an empty value back to its default for LLM_MODE,
 SECURE_MODE, FORCE_PROVIDER, OLLAMA_BASE_URL, CLAUDE_MODEL, DAILY_TOKEN_BUDGET and both lexicon

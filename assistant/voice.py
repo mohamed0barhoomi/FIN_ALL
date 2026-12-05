@@ -2,7 +2,7 @@
 worker pool).
 
 STT, server-side only (the browser recognizer locks one language and uploads to Google; it is no longer the path):
-  a) groq_whisper (default, not in secure mode): whisper-large-v3 on Groq, same GROQ_API_KEY, the audio sent from
+  a) groq_whisper (default, not in secure mode): whisper-large-v3 on Groq, same key pool as the chat (keypool.py), the audio sent from
      memory. The audio LEAVES THE MACHINE (to Groq).
   b) faster_whisper: local "small", CPU int8, VAD; used in secure mode, when STT_PROVIDER=faster_whisper, when no
      Groq key is set, and when Groq fails (unreachable, 429, any error). Nothing leaves the machine.
@@ -23,7 +23,6 @@ import re
 import threading
 import time
 from collections import OrderedDict
-from functools import lru_cache
 from typing import Optional
 
 from assistant.lang.derja import clean_stt_tunisian_terms
@@ -77,7 +76,7 @@ def stt_language(lang_hint: Optional[str]) -> Optional[str]:
 
 def stt_path(secure: bool = False) -> str:
     """Which recognizer a request will try first (what the consent text must name)."""
-    if secure or settings.secure_mode or settings.stt_provider == FASTER_WHISPER or not settings.groq_api_key:
+    if secure or settings.secure_mode or settings.stt_provider == FASTER_WHISPER or not settings.groq_key_count:
         return FASTER_WHISPER
     return GROQ_WHISPER
 
@@ -134,34 +133,32 @@ class GroqSttError(Exception):
         self.reason = reason
 
 
-@lru_cache(maxsize=2)
-def _groq_client(api_key: str, base_url: str):
-    from openai import OpenAI
-    return OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
-
-
 _LANG_NAMES = {"arabic": "ar", "french": "fr", "english": "en"}
 
 
 def transcribe_groq(audio: bytes, language: Optional[str], filename: str, content_type: str) -> tuple[str, Optional[str]]:
-    """POST /audio/transcriptions on Groq (openai 3.63 SDK: audio.transcriptions.create, checked with inspect).
-    The file goes as an in-memory (name, bytes, type) tuple."""
-    import openai
+    """POST /audio/transcriptions on Groq (openai 3.63 SDK: audio.transcriptions.create, checked with inspect),
+    through the key pool shared with the chat (keypool.py): rotation, waits, STT_TIMEOUT_SECONDS as the budget.
+    The file goes as an in-memory (name, bytes, type) tuple. Raises GroqSttError, never an HTTP error."""
+    from assistant.providers.keypool import KeysUnavailable, get_pool
 
+    pool = get_pool()
+    if pool is None:
+        raise GroqSttError("all_keys_exhausted", "no key")
     kwargs = {"language": language} if language else {}
-    try:
-        r = _groq_client(settings.groq_api_key, settings.groq_base_url).audio.transcriptions.create(
+
+    def op(client, remaining):
+        return client.audio.transcriptions.with_raw_response.create(
             file=(filename or "question.webm", audio, content_type or "audio/webm"),
             model=settings.groq_stt_model, response_format="verbose_json", temperature=0.0,
-            timeout=settings.stt_timeout_seconds, **kwargs)
-    except openai.RateLimitError as e:
-        raise GroqSttError("rate_limit", str(e)[:200]) from e
-    except openai.APITimeoutError as e:
-        raise GroqSttError("timeout", str(e)[:200]) from e
-    except openai.APIConnectionError as e:
-        raise GroqSttError("transport", str(e)[:200]) from e
-    except openai.APIStatusError as e:
-        raise GroqSttError("http_error", f"HTTP {e.status_code}: {str(e)[:200]}") from e
+            timeout=remaining, **kwargs)
+
+    try:
+        r, _key = pool.run(op, timeout=settings.stt_timeout_seconds, label="groq-stt", learn_tpm=False)
+    except KeysUnavailable as e:
+        raise GroqSttError(e.reason, str(e)) from None
+    except Exception as e:  # never a raw error to the endpoint: the local model answers
+        raise GroqSttError("transport", type(e).__name__) from None
     detected = getattr(r, "language", None)
     detected = _LANG_NAMES.get(str(detected).lower(), detected) if detected else language
     return (getattr(r, "text", "") or "").strip(), detected

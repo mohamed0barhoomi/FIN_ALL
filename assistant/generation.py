@@ -127,11 +127,11 @@ def generate(provider: Provider, pack: FactsPack, style: Style, *, timeout: floa
             try:
                 out = _parse(comp.text)
             except (json.JSONDecodeError, ValidationError, TypeError, ValueError) as e:
-                _record(provider, style, t0, comp.prompt_tokens, comp.completion_tokens, "invalid_json")
+                _record(provider, style, t0, comp.prompt_tokens, comp.completion_tokens, "invalid_json", comp.key_index)
                 reason = "invalid_json"
                 log.warning("model reply is not the expected JSON (%s): %s", provider.name, str(e)[:200])
             else:
-                _record(provider, style, t0, comp.prompt_tokens, comp.completion_tokens, "ok")
+                _record(provider, style, t0, comp.prompt_tokens, comp.completion_tokens, "ok", comp.key_index)
                 try:
                     validate(out, style=style, offers=offers, notions=notions, need=pack.need, extra_numbers=extra)
                 except Rejected as r:
@@ -147,6 +147,8 @@ def generate(provider: Provider, pack: FactsPack, style: Style, *, timeout: floa
         return None
 
 
-def _record(provider: Provider, style: str, t0: float, pt: int, ct: int, outcome: str) -> None:
+def _record(provider: Provider, style: str, t0: float, pt: int, ct: int, outcome: str,
+            key: Optional[int] = None) -> None:
     METRICS.call(provider=provider.name, model=getattr(provider, "model", ""), prompt_tokens=pt,
-                 completion_tokens=ct, latency_ms=int((time.monotonic() - t0) * 1000), outcome=outcome, style=style)
+                 completion_tokens=ct, latency_ms=int((time.monotonic() - t0) * 1000), outcome=outcome, style=style,
+                 key=key)

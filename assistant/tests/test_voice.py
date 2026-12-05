@@ -12,6 +12,7 @@ from fastapi.testclient import TestClient
 from openai import OpenAI
 
 from assistant import voice
+from assistant.providers import keypool
 from assistant.api import app
 from assistant.settings import settings
 
@@ -174,7 +175,8 @@ def groq_mock(monkeypatch):
 
     client = OpenAI(api_key="gsk_test_not_real", base_url="https://groq.invalid/openai/v1", max_retries=0,
                     http_client=httpx2.Client(transport=httpx2.MockTransport(handler)))
-    monkeypatch.setattr(voice, "_groq_client", lambda *a: client)
+    monkeypatch.setattr(keypool, "_make_client", lambda api_key, base_url: client)
+    keypool.reset_pool()
     return state
 
 
@@ -210,7 +212,10 @@ def test_no_hint_means_no_forced_language(groq_on, groq_mock, local_mock):
     assert b'name="language"' not in _form(groq_mock["requests"][0])
 
 
-@pytest.mark.parametrize("status, reason", [(429, "rate_limit"), (503, "http_error"), (401, "http_error")])
+# One key and no wait (conftest): a 429, a 5xx or a 401 set the only key aside -> all_keys_exhausted.
+# A 400 is the request's fault, not the key's -> http_error.
+@pytest.mark.parametrize("status, reason", [(429, "all_keys_exhausted"), (503, "all_keys_exhausted"),
+                                            (401, "all_keys_exhausted"), (400, "http_error")])
 def test_groq_failure_falls_back_to_local_whisper(groq_on, groq_mock, local_mock, status, reason):
     groq_mock["respond"] = lambda req: httpx2.Response(status, json={"error": {"message": "x"}})
     r = voice.transcribe(AUDIO, "tn")
@@ -224,7 +229,7 @@ def test_groq_unreachable_falls_back_to_local_whisper(groq_on, groq_mock, local_
         raise httpx2.ConnectError("no route", request=req)
     groq_mock["respond"] = down
     r = voice.transcribe(AUDIO, "ar")
-    assert r["stt_path"] == "faster_whisper" and r["fallback_reason"] == "transport"
+    assert r["stt_path"] == "faster_whisper" and r["fallback_reason"] == "all_keys_exhausted"
 
 
 @pytest.mark.parametrize("setup", ["secure_request", "secure_setting", "provider_local", "no_key"])

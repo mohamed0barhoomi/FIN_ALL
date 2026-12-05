@@ -286,11 +286,16 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
 
 
 def _generate(pack, style: Style, categorie: Optional[Categorie] = None, secure: bool = False) -> tuple[Reply, str]:
-    """(reply, provider name). The first provider whose reply passes the validator wins; else the template."""
+    """(reply, provider name). The first provider whose reply passes the validator wins; else the template.
+    MODEL_TIMEOUT_SECONDS is the budget of the whole chain (key rotation and waits included), not per provider."""
     if style in settings.model_style_set:
+        deadline = time.monotonic() + settings.model_timeout_seconds
         for p in chain(secure):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
             try:
-                out = generation.generate(p, pack, style, timeout=settings.model_timeout_seconds, categorie=categorie)
+                out = generation.generate(p, pack, style, timeout=remaining, categorie=categorie)
             except Exception:
                 log.exception("model step crashed (%s); falling back", getattr(p, "name", p))
                 out = None

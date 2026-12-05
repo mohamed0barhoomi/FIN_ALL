@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Optional
 
-from pydantic import ValidationInfo, field_validator, model_validator
+from pydantic import Field, ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -24,10 +24,14 @@ class Settings(BaseSettings):
     force_provider: Literal["", "groq", "local", "claude", "template"] = ""
 
     # Providers (empty strings are legitimate: "not configured")
-    groq_api_key: str = ""
+    # Key values never appear in repr() (repr=False), in logs or in /health: only their count and 1-based indexes.
+    groq_api_keys: str = Field(default="", repr=False)  # comma-separated, any number; wins over GROQ_API_KEY
+    groq_api_key: str = Field(default="", repr=False)  # single-key fallback
+    groq_demo_key_index: str = ""  # 1-based index of the key reserved for the pitch; empty / out of range = none
+    groq_wait_max_s: float = 20.0  # every key busy: wait this long at most for one to free up, then fall back
     groq_model: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"
-    anthropic_api_key: str = ""
+    anthropic_api_key: str = Field(default="", repr=False)
     claude_model: str = "claude-haiku-5-5"
     ollama_base_url: str = "http://127.0.0.1:11434/v1"
     ollama_model: str = ""
@@ -49,7 +53,7 @@ class Settings(BaseSettings):
     # API
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    # Voice. STT: groq_whisper (default; whisper-large-v3 on Groq, needs GROQ_API_KEY) or faster_whisper (local).
+    # Voice. STT: groq_whisper (default; whisper-large-v3 on Groq, needs a Groq key) or faster_whisper (local).
     # Secure mode, a missing key, or Groq unreachable / 429 -> local faster-whisper whatever this says.
     stt_provider: Literal["groq_whisper", "faster_whisper"] = "groq_whisper"
     groq_stt_model: str = "whisper-large-v3"  # whisper-large-v3-turbo if latency hurts
@@ -63,7 +67,7 @@ class Settings(BaseSettings):
         "groq_base_url", "model_timeout_seconds", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
         "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",
-        "stt_provider", "groq_stt_model", "stt_timeout_seconds",
+        "stt_provider", "groq_stt_model", "stt_timeout_seconds", "groq_wait_max_s",
         mode="before",
     )
     @classmethod
@@ -81,6 +85,21 @@ class Settings(BaseSettings):
         if self.llm_mode == "test":
             self.anthropic_api_key = ""
         return self
+
+    @property
+    def groq_keys(self) -> list[str]:
+        """GROQ_API_KEYS first, then GROQ_API_KEY. The values: only keypool.py reads this."""
+        raw = self.groq_api_keys if self.groq_api_keys.strip() else self.groq_api_key
+        return [k.strip() for k in raw.split(",") if k.strip()]
+
+    @property
+    def groq_key_count(self) -> int:
+        return len(self.groq_keys)
+
+    @property
+    def groq_demo_index(self) -> Optional[int]:
+        v = (self.groq_demo_key_index or "").strip()
+        return int(v) if v.isdigit() else None
 
     @property
     def derja_lexicon_file(self) -> Path:

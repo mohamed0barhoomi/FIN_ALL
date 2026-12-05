@@ -15,6 +15,7 @@ import openai
 from openai import OpenAI
 
 from assistant.providers.base import Completion, ProviderError
+from assistant.providers.keypool import KeyPool, KeysUnavailable, get_pool
 from assistant.settings import settings
 
 MAX_COMPLETION_TOKENS = 400
@@ -52,13 +53,42 @@ class OpenAICompatProvider:
                           completion_tokens=getattr(usage, "completion_tokens", 0) or 0)
 
 
+class GroqPoolProvider:
+    """Groq chat through the shared key pool (keypool.py): rotation, waits and the request budget live there.
+    Every failure comes out as a ProviderError reason, never a raw HTTP error."""
+
+    name = "groq"
+
+    def __init__(self, pool: KeyPool, model: str) -> None:
+        self.pool, self.model = pool, model
+
+    def complete(self, system: str, user: str, timeout: float) -> Completion:
+        messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+        estimate = (len(system) + len(user)) // 3 + MAX_COMPLETION_TOKENS
+
+        def op(client, remaining):
+            return client.chat.completions.with_raw_response.create(
+                model=self.model, messages=messages, response_format={"type": "json_object"},
+                temperature=0.2, max_completion_tokens=MAX_COMPLETION_TOKENS, timeout=remaining)
+
+        try:
+            r, key = self.pool.run(op, timeout=timeout, estimate=estimate, label="groq")
+        except KeysUnavailable as e:
+            raise ProviderError(e.reason, str(e)) from None
+        text = (r.choices[0].message.content or "") if r.choices else ""
+        usage = r.usage
+        return Completion(text=text, prompt_tokens=getattr(usage, "prompt_tokens", 0) or 0,
+                          completion_tokens=getattr(usage, "completion_tokens", 0) or 0, key_index=key)
+
+
 @lru_cache(maxsize=4)
-def _groq(api_key: str, model: str, base_url: str) -> OpenAICompatProvider:
-    return OpenAICompatProvider("groq", base_url, api_key, model)
+def _groq(pool: KeyPool, model: str) -> GroqPoolProvider:
+    return GroqPoolProvider(pool, model)
 
 
-def groq_provider() -> Optional[OpenAICompatProvider]:
-    """The Groq provider, or None while GROQ_API_KEY / GROQ_MODEL are not both filled."""
-    if not (settings.groq_api_key and settings.groq_model):
+def groq_provider() -> Optional[GroqPoolProvider]:
+    """The Groq provider, or None while no key (GROQ_API_KEYS / GROQ_API_KEY) or no GROQ_MODEL is set."""
+    if not settings.groq_model:
         return None
-    return _groq(settings.groq_api_key, settings.groq_model, settings.groq_base_url)
+    pool = get_pool()
+    return _groq(pool, settings.groq_model) if pool else None

@@ -21,7 +21,7 @@ from assistant import pipeline, voice
 from assistant.knowledge.store import fiches_report
 from assistant.metrics import METRICS
 from assistant.pipeline import ChatRequest, ChatResponse
-from assistant.providers import template
+from assistant.providers import keypool, template
 from assistant.settings import settings
 
 log = logging.getLogger("finall.api")
@@ -141,6 +141,7 @@ def health() -> dict:
         "model_timeout_seconds": settings.model_timeout_seconds,
         "stt_provider": settings.stt_provider,
         "stt_path": voice.stt_path(),  # what a non-secure recording uses first: the consent text names it
+        "groq_keys": keypool.health(),  # count, and per 1-based index: available / minute_limited / day_exhausted
         "model": METRICS.snapshot(),  # calls, retries, accepted, rejected by reason, per style, tokens today
         "fiches": fiches_report(),
     }

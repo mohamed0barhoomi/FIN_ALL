@@ -15,6 +15,7 @@ import logging
 import threading
 from collections import Counter
 from datetime import date, datetime, timezone
+from typing import Optional
 
 from assistant.settings import settings
 
@@ -23,7 +24,7 @@ log = logging.getLogger("finall.metrics")
 # Rejection reasons, in the order the turn can meet them. "transport" and "http_error" are the network failures
 # that are not a timeout or a 429; "not_configured" never reaches a counter (no provider means no call).
 REASONS = ("invalid_json", "bad_id", "unknown_number", "wrong_script", "commitment_wording",
-           "timeout", "rate_limit", "transport", "http_error")
+           "timeout", "rate_limit", "transport", "http_error", "all_keys_exhausted")
 
 
 class Metrics:
@@ -43,7 +44,7 @@ class Metrics:
     # ------------------------------------------------------------------ recording
 
     def call(self, *, provider: str, model: str, prompt_tokens: int, completion_tokens: int,
-             latency_ms: int, outcome: str, style: str) -> None:
+             latency_ms: int, outcome: str, style: str, key: Optional[int] = None) -> None:
         with self._lock:
             self.calls += 1
             day = self._tokens.setdefault(date.today().isoformat(), [0, 0])
@@ -51,7 +52,7 @@ class Metrics:
             day[1] += completion_tokens
         row = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "provider": provider, "model": model,
                "style": style, "prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
-               "latency_ms": latency_ms, "outcome": outcome}
+               "latency_ms": latency_ms, "outcome": outcome, "key": key}  # key: the 1-based index, never a value
         try:
             path = settings.usage_log_file
             path.parent.mkdir(parents=True, exist_ok=True)

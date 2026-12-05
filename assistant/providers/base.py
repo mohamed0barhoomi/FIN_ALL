@@ -8,7 +8,7 @@ generation.py, so a new provider (Ollama in Phase 5, Claude in Phase 7) is only 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Optional, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -27,6 +27,7 @@ class Completion:
     text: str
     prompt_tokens: int = 0
     completion_tokens: int = 0
+    key_index: Optional[int] = None  # which Groq key served it (1-based), for the usage log; never the value
 
 
 class Provider(Protocol):

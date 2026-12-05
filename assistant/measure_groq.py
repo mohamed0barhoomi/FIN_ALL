@@ -41,7 +41,7 @@ def main() -> int:
 
     settings.force_provider = ""  # this run is about the model; .env may say template
     if not pipeline.chain():
-        print("Groq is not configured: fill GROQ_API_KEY and GROQ_MODEL in .env first.")
+        print("Groq is not configured: fill GROQ_API_KEYS (or GROQ_API_KEY) and GROQ_MODEL in .env first.")
         return 2
     print(f"model {settings.groq_model}, timeout {settings.model_timeout_seconds}s, styles {sorted(settings.model_style_set)}")
     by_style: dict[str, list[str]] = {s: [] for s in PROBES}

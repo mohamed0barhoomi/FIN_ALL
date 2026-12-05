@@ -2,6 +2,7 @@ import pytest
 
 from assistant import pipeline
 from assistant.metrics import METRICS
+from assistant.providers import keypool
 from assistant.settings import settings
 
 
@@ -13,9 +14,22 @@ def _isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "unanswered_log_path", str(tmp_path / "unanswered.jsonl"))
     monkeypatch.setattr(settings, "usage_log_path", str(tmp_path / "usage.jsonl"))
     monkeypatch.setattr(settings, "force_provider", "template")
+    # The real keys in .env never reach a test: no key unless a test sets a fake one, no pitch key, no real waits,
+    # and a pool client that refuses to be built unless a test plugs in a stubbed HTTP layer.
+    monkeypatch.setattr(settings, "groq_api_keys", "")
+    monkeypatch.setattr(settings, "groq_api_key", "")
+    monkeypatch.setattr(settings, "groq_demo_key_index", "")
+    monkeypatch.setattr(settings, "groq_wait_max_s", 0.0)
+    monkeypatch.setattr(keypool, "_make_client", _no_network_client)
+    keypool.reset_pool()
     pipeline.SESSIONS.clear()
     yield
     pipeline.SESSIONS.clear()
+    keypool.reset_pool()
+
+
+def _no_network_client(api_key, base_url):
+    raise AssertionError("a test tried to build a real Groq client")
 
 
 def pytest_terminal_summary(terminalreporter):

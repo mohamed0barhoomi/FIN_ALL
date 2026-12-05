@@ -5,7 +5,9 @@ Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` �
 
 Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken numbers + amount confirmation) done, 279 passed. **Waiting for the user's real-microphone test before Part B** (B1 conversation bugs, B2 avantage fiche type, B3 tone, B4 content lists, B5 demo test rewrite).
 
-**Rollback point before Part A:** bc25963 (246 passed).
+**Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
+
+**Groq key pool (assistant/providers/keypool.py) — DONE offline, 312 passed.** GROQ_API_KEYS (comma-separated), GROQ_DEMO_KEY_INDEX (pitch key: kept back in LLM_MODE=test, first in prod), GROQ_WAIT_MAX_S. /health -> groq_keys shows the count and each index's state. The user pastes the keys into .env; the agent never reads it. **Before the pitch: set LLM_MODE=prod** so the reserved key goes first.
 
 ## Current phase
 
@@ -28,7 +30,7 @@ Run the demo screen (two shells, both starting with `Set-Location 'D:\Hackathon\
 
 ## Known limits (accepted, not tonight)
 
-- **Groq Whisper is tested offline only** (SDK through a MockTransport): no GROQ_API_KEY yet. With the key, record a real Derja question and compare with the local path.
+- **Groq (chat, Whisper and the key pool) is tested offline only** (SDK through a MockTransport): no key yet. With the key, record a real Derja question and compare with the local path.
 - Spoken number words are amounts now (Part A3). Not covered: "nkhalles miya fel chhar" (no unit) is not read as monthly unless a question is pending — same as digits.
 - **Local STT on short synthetic Arabizi audio is poor** (edge-tts, whisper small, forced ar): "nheb kridi" -> "نفكر إيديي"; the longer "نحب كريدي باش نبدا مشروع" -> "نحبك ريدي..." (now fixed to نحب كريدي); "خمسة مية دينار" -> "5 مئة دينارن" -> 500. Real voices and Groq still to measure.
 - **Voice, measured (before the fixes below):** faster-whisper small transcribes a synthetic Derja sentence "نحب كريدي ب ثلاثة آلاف دينار" as "نحن كريد بثلاثة ألف دينارن", which the pipeline does not understand (French: exact). Chrome's recognizer (ar-TN) is used outside secure mode; in secure mode whisper small is the only path. Options, not done: finance STT corrections in our own module (كريد -> كريدي…), or whisper "medium" (slower on CPU). Measure with real voices on the demo laptop.
@@ -165,7 +167,7 @@ Post-Phase-4' fix 1 — speech to text, server first (user's instruction reverse
 
 ## Open questions for the user
 
-- User fills `D:\Hackathon\Hackathon 3 FinAll\.env` themselves (agent never reads it): `GROQ_API_KEY`, `GROQ_MODEL`, `OLLAMA_MODEL` (Phase 5); `ANTHROPIC_API_KEY` only in Phase 7.
+- User fills `D:\Hackathon\Hackathon 3 FinAll\.env` themselves (agent never reads it): `GROQ_API_KEYS` (or `GROQ_API_KEY`), `GROQ_DEMO_KEY_INDEX`, `GROQ_MODEL`, `OLLAMA_MODEL` (Phase 5); `ANTHROPIC_API_KEY` only in Phase 7.
 
 ## Known issues / traps (read before touching code)
 
