@@ -1,4 +1,4 @@
-import { Lock, MapPin, Mic, MicOff, SendHorizontal, Volume2, VolumeX } from 'lucide-react'
+import { AudioLines, Lock, MapPin, Mic, MicOff, SendHorizontal, Square, Volume2, VolumeX, X } from 'lucide-react'
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
@@ -11,8 +11,8 @@ import RobotAvatar from '../avatar/RobotAvatar'
 import { createAvatarController } from '../avatar/avatarController'
 import { askAssistant, assistantHealth } from './assistantClient'
 import { emotionFromText } from './emotion'
-import { createListener, isEcho, playAudio, speak, speechSupport, warmUpVoices } from './speech'
-import { canRecord, recordUtterance, synthesize, transcribe, watchBargeIn } from './voiceServer'
+import { createListener, isEcho, playAudio, speak, speechSupport, spokenVersion, warmUpVoices } from './speech'
+import { DICTATION_SILENCE_MS, canRecord, recordUtterance, synthesize, transcribe, watchBargeIn } from './voiceServer'
 
 // La carte (Leaflet) n'est chargée qu'au premier clic sur « Voir les agences sur la carte ».
 const AgencyFinder = lazy(() => import('../AgencyFinder'))
@@ -66,6 +66,9 @@ export default function ChatPanel() {
   const support = useMemo(() => ({ ...speechSupport(), record: canRecord() }), [])
   const [messages, setMessages] = useState(() => [{ id: nextId++, role: 'assistant', text: t('Salem ! Je suis Salima, votre assistante. Posez-moi une question sur une assurance, à l\'écrit ou à voix haute.') }])
   const [mapCompany, setMapCompany] = useState(null)
+  // Dictée (bouton micro) : null, ou { stage: waiting | speaking | silence | transcribing | sending, left, level }
+  const [dictation, setDictation] = useState(null)
+  const dictRef = useRef(null)
   const [input, setInput] = useState('')
   const [phase, setPhase] = useState('idle') // idle | thinking | speaking | listening | transcribing
   const [voiceMode, setVoiceMode] = useState(false)
@@ -121,7 +124,8 @@ export default function ChatPanel() {
       },
       onEnd: () => { v.current.stopBarge?.(); v.current.stopBarge = null; v.current.speech = null; v.current.speakingText = ''; afterTurn() },
     }
-    v.current.speakingText = reply.text
+    const spoken = spokenVersion(reply.text, reply.lang || (lang === 'tn' ? 'tn' : 'fr'), reply.script)
+    v.current.speakingText = spoken
     if (reply.audio) { v.current.speech = playAudio(reply.audio, handlers); return }
     const replyLang = reply.lang || (lang === 'tn' ? 'tn' : 'fr')
     const browserLang = replyLang === 'tn' || replyLang === 'ar' ? 'tn' : 'fr'
@@ -130,14 +134,14 @@ export default function ChatPanel() {
       const canSpeak = support.speak && (!localOnly || speechSupport().speak)
       if (note) addNote(msgId, note)
       if (!canSpeak) { afterTurn(); return }
-      v.current.speech = speak(reply.text, browserLang, { ...handlers, localOnly })
+      v.current.speech = speak(spoken, browserLang, { ...handlers, localOnly })
     }
     if (v.current.secure) {
       speakInBrowser(t('Voix du serveur coupée en mode sécurisé : le texte devrait sortir de la machine. La réponse a été produite localement.'))
       return
     }
     try {
-      const url = await synthesize({ text: reply.text, lang: replyLang, script: reply.script, secure: false })
+      const url = await synthesize({ text: spoken, lang: replyLang, script: reply.script, secure: false })
       v.current.speech = playAudio(url, { ...handlers, onEnd: () => { URL.revokeObjectURL(url); handlers.onEnd() } })
     } catch (e) {
       if (e.code === 'TTS_REFUSED_SECURE_MODE') {
@@ -240,6 +244,77 @@ export default function ChatPanel() {
   }, [lang, send, show, stopSpeaking, support.listen, support.record, t])
   useEffect(() => { listenRef.current = listenOnce }, [listenOnce])
 
+  // Dictée : un enregistrement, envoyé tout seul après 3 s de silence (parler relance le compte), puis transcrit et
+  // envoyé comme un message écrit. La réponse n'est lue à voix haute que si « lire les réponses » est activé.
+  const startDictation = useCallback(async () => {
+    if (v.current.busy || v.current.mode || dictRef.current) return
+    stopSpeaking()
+    setNotice('')
+    const state = { cancelled: false }
+    const handle = recordUtterance({
+      silenceMs: DICTATION_SILENCE_MS,
+      onSpeech: () => show('listening'),
+      onTick: ({ spoke, silentMs, level }) => setDictation({
+        stage: !spoke ? 'waiting' : silentMs >= 300 ? 'silence' : 'speaking',
+        left: spoke ? Math.max(0, DICTATION_SILENCE_MS - silentMs) : null,
+        level,
+      }),
+    })
+    dictRef.current = { ...handle, state }
+    setDictation({ stage: 'waiting', left: null, level: 0 })
+    setPhase('listening')
+    show('listening')
+    let result = null
+    try {
+      result = await handle.promise
+    } catch {
+      dictRef.current = null
+      setDictation(null)
+      setPhase('idle')
+      setNotice(t('Autorisez le micro dans votre navigateur pour parler avec Salima.'))
+      show('idle', 'sad')
+      return
+    }
+    dictRef.current = null
+    if (state.cancelled || !result) {
+      setDictation(null)
+      setPhase('idle')
+      show('idle')
+      if (!state.cancelled) setNotice(t('Je n\'ai rien entendu. Appuyez sur le micro et parlez.'))
+      return
+    }
+    setDictation({ stage: 'transcribing', left: null, level: 0 })
+    setPhase('transcribing')
+    show('thinking')
+    let r
+    try {
+      r = await transcribe(result.blob, lang, v.current.secure)
+    } catch (e) {
+      setDictation(null)
+      setPhase('idle')
+      show('idle', 'sad')
+      setNotice(e.code === 'STT_BUSY' ? t('La reconnaissance vocale est occupée, réessayez.') : t('Je n\'ai pas pu transcrire votre voix. Réessayez ou écrivez votre question.'))
+      return
+    }
+    if (state.cancelled) { setDictation(null); setPhase('idle'); show('idle'); return }
+    if (!r.text) {
+      setDictation(null)
+      setPhase('idle')
+      show('idle')
+      setNotice(t('Je n\'ai rien entendu. Appuyez sur le micro et parlez.'))
+      return
+    }
+    setDictation({ stage: 'sending', left: null, level: 0 })
+    send(r.text, { mode: 'voice', stt: { path: r.stt_path === 'groq_whisper' ? 'groq_whisper' : 'faster_whisper', lang_sent: r.language_forced || null, raw: (r.raw_text || '').slice(0, 2000), ms: r.latency_ms ?? null } })
+      .finally(() => setDictation(null))
+  }, [lang, send, show, stopSpeaking, t])
+
+  const cancelDictation = useCallback(() => {
+    const d = dictRef.current
+    if (d) { d.state.cancelled = true; d.abort() }
+  }, [])
+  const finishDictation = useCallback(() => { dictRef.current?.finish() }, [])
+
   const startVoice = useCallback(() => {
     v.current.mode = true
     setVoiceMode(true)
@@ -262,6 +337,7 @@ export default function ChatPanel() {
   useEffect(() => { stopVoiceRef.current = stopVoice }, [stopVoice])
 
   useEffect(() => () => {
+    if (dictRef.current) { dictRef.current.state.cancelled = true; dictRef.current.abort() }
     v.current.mode = false
     v.current.recording?.abort()
     v.current.listener?.stop()
@@ -288,7 +364,7 @@ export default function ChatPanel() {
     thinking: t('Salima réfléchit…'),
     transcribing: t('Salima écoute ce que vous avez dit…'),
     speaking: voiceMode ? t('Salima parle… parlez pour l\'interrompre') : t('Salima parle…'),
-    listening: voiceMode ? t('Salima vous écoute…') : '',
+    listening: voiceMode || dictation ? t('Salima vous écoute…') : '',
     idle: '',
   }[phase]
   const last = messages[messages.length - 1]
@@ -332,17 +408,55 @@ export default function ChatPanel() {
 
       {notice && <p role="alert" className="mx-4 mb-2 rounded-lg bg-saffron-50 px-3 py-2 text-xs text-ink">{notice}</p>}
 
+      {dictation && (
+        <div className="mx-3 mb-1 flex items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 text-xs text-indigo-900" role="status" aria-live="polite" data-dictation={dictation.stage}>
+          {['waiting', 'speaking', 'silence'].includes(dictation.stage) ? (
+            <>
+              <span className="h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-brick-600" aria-hidden />
+              <span className="font-semibold">
+                {dictation.stage === 'waiting' ? t('Parlez, je vous écoute…') : dictation.stage === 'speaking' ? t('Enregistrement…') : t('Envoi dans {n} s… parlez pour continuer', { n: Math.ceil((dictation.left || 0) / 1000) })}
+              </span>
+              <span className="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-white" aria-hidden>
+                <span className="block h-full rounded-full bg-indigo-700 transition-[width] duration-100" style={{ width: `${Math.min(100, Math.round((dictation.level || 0) * 900))}%` }} />
+              </span>
+              <button type="button" onClick={finishDictation} disabled={dictation.stage === 'waiting'} className="inline-flex items-center gap-1 font-semibold text-indigo-800 hover:underline disabled:opacity-40">
+                <Square className="h-3 w-3" aria-hidden />{t('Envoyer')}
+              </button>
+              <button type="button" onClick={cancelDictation} className="font-semibold text-brick-600 hover:underline">{t('Annuler')}</button>
+            </>
+          ) : (
+            <>
+              <span className="typing-dots flex gap-1" aria-hidden><i /><i /><i /></span>
+              <span className="font-semibold">{dictation.stage === 'transcribing' ? t('Transcription de votre voix…') : t('Envoi à Salima…')}</span>
+            </>
+          )}
+        </div>
+      )}
+
       <form className="flex shrink-0 items-center gap-2 border-t border-line p-3" onSubmit={(e) => { e.preventDefault(); send(input) }}>
-        <button type="button" onClick={voiceMode ? stopVoice : startVoice} disabled={!voiceAvailable}
-          aria-pressed={voiceMode} aria-label={voiceMode ? t('Arrêter la conversation vocale') : t('Parler à voix haute')}
-          title={voiceAvailable ? undefined : t('La voix n\'est pas disponible dans ce navigateur. Essayez Chrome ou Edge.')}
-          className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${voiceMode ? 'mic-live bg-brick-600 text-white' : 'bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}`}>
-          {voiceMode ? <MicOff className="h-5 w-5" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
-        </button>
+        {dictation && ['waiting', 'speaking', 'silence'].includes(dictation.stage) ? (
+          <button type="button" onClick={cancelDictation} aria-label={t('Annuler l\'enregistrement')}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brick-50 text-brick-600 hover:bg-brick-100">
+            <X className="h-5 w-5" aria-hidden />
+          </button>
+        ) : (
+          <button type="button" onClick={startDictation} disabled={!support.record || voiceMode || Boolean(dictation) || phase === 'thinking'}
+            aria-label={t('Dicter un message (envoi après 3 s de silence)')}
+            title={support.record ? t('Dicter un message (envoi après 3 s de silence)') : t('La voix n\'est pas disponible dans ce navigateur. Essayez Chrome ou Edge.')}
+            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-indigo-800 hover:bg-indigo-100 disabled:cursor-not-allowed disabled:opacity-40">
+            <Mic className="h-5 w-5" aria-hidden />
+          </button>
+        )}
         <label htmlFor="assistant-input" className="sr-only">{t('Votre message')}</label>
         <input id="assistant-input" value={input} onChange={(e) => onType(e.target.value)} dir="auto" autoComplete="off" maxLength={2000}
           placeholder={voiceMode ? t('Parlez, ou écrivez ici') : t('Écrivez votre question')}
           className="h-10 min-w-0 flex-1 rounded-full border border-line bg-white px-4 text-sm focus:border-indigo-600 focus:outline-none focus:ring-3 focus:ring-indigo-100" />
+        <button type="button" onClick={voiceMode ? stopVoice : startVoice} disabled={!voiceAvailable || Boolean(dictation)}
+          aria-pressed={voiceMode} aria-label={voiceMode ? t('Arrêter la conversation vocale') : t('Conversation vocale avec Salima')}
+          title={voiceAvailable ? (voiceMode ? t('Arrêter la conversation vocale') : t('Conversation vocale avec Salima')) : t('La voix n\'est pas disponible dans ce navigateur. Essayez Chrome ou Edge.')}
+          className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${voiceMode ? 'mic-live bg-brick-600 text-white' : 'bg-saffron-50 text-saffron-600 hover:bg-saffron-100'}`}>
+          {voiceMode ? <MicOff className="h-5 w-5" aria-hidden /> : <AudioLines className="h-5 w-5" aria-hidden />}
+        </button>
         <button type="button" onClick={toggleRead} aria-pressed={readAloud}
           aria-label={readAloud ? t('Ne plus lire les réponses') : t('Lire les réponses à voix haute')}
           className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-canvas hover:text-ink">

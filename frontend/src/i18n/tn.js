@@ -699,6 +699,15 @@ const TN = {
   "{n} agence sur la carte": "{n} وكالة على الخريطة",
   "les plus proches du chef-lieu de {gov}": "الأقرب لمركز ولاية {gov}",
   "Agences les plus proches": "أقرب الوكالات",
+  "Annuler l'enregistrement": "بطّل التسجيل",
+  "Dicter un message (envoi après 3 s de silence)": "قول رسالتك بالصوت (تتبعث بعد 3 ثواني سكات)",
+  "Conversation vocale avec Salima": "احكي مع سليمة بالصوت",
+  "Parlez, je vous écoute…": "احكي، راني نسمع فيك…",
+  "Enregistrement…": "قاعد نسجّل…",
+  "Envoi dans {n} s… parlez pour continuer": "تتبعث بعد {n} ثواني… احكي باش تكمّل",
+  "Transcription de votre voix…": "قاعد نكتب في كلامك…",
+  "Envoi à Salima…": "قاعد نبعث لسليمة…",
+  "Je n'ai rien entendu. Appuyez sur le micro et parlez.": "ما سمعت شي. انزل على الميكرو واحكي.",
 }
 
 export default TN

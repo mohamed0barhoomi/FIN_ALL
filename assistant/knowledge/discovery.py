@@ -14,6 +14,7 @@ from assistant.finall import vocab
 from assistant.knowledge.amounts import extract_amounts
 from assistant.knowledge.store import (Categorie, Need, Notion, _fold, _keyword_forms, notion_matches, query_tokens,
                                        register_vocabulary, search_notions, substring_hit)
+from assistant.lang.advice import advice_requested
 from assistant.lang.conversation_intents import classify as small_talk_classify
 
 # ------------------------------------------------------------------ lexicons (folded tokens)
@@ -30,11 +31,11 @@ def _lex(words: str) -> frozenset[str]:
 TYPE_WORDS: dict[str, frozenset[str]] = {
     "credit": _lex("""credit credits microcredit microcredits pret prets loan loans microloan emprunt emprunter
         financement financer kridi krid kredi kridit 9ardh 9ard qard selfa tsallef nsallef netsallef
-        قرض قروض كريدي سلفة سلفه تمويل"""),
+        قرض قروض كريدي كاريدي سلفة سلفه تمويل"""),
     "epargne": _lex("""epargne epargner economies economiser savings saving tawfir twaffer nwaffer twfir
         ادخار توفير نوفر نلم"""),
     "assurance": _lex("""assurance assurances assurer insurance insure ta2min t2amin taamin tamin
-        تأمين تامين التأمين"""),
+        تأمين تامين التأمين اسورانس أسورانس سورانس"""),
     "paiement": _lex("""paiement paiements payment payments wallet ewallet portefeuille virement transfert transfer
         ma7fadha ma7fdha mahfadha محفظة محفظه تحويل"""),
 }
@@ -84,7 +85,27 @@ REQUEST_RE = _phrases("famma", "fama", "fema", "فما", "فمة", "فمّا", "
                       # "which insurance exists for me": a request, not a definition (FinAll stage 2, demo turn 1)
                       "quelle assurance", "quelles assurances", "existe", "existent", "which insurance",
                       "what insurance", "ena ta2min", "ama ta2min", "anahou ta2min", "chnowa famma", "شنوة فما",
-                      "أما تأمين", "انا تأمين")
+                      "أما تأمين", "انا تأمين",
+                      # Standard Arabic and the other languages: "what are the available offers?"
+                      "ما هي العروض", "العروض المتوفرة", "العروض المتاحة", "what offers", "what are the offers",
+                      "quelles offres", "quelles sont les offres")
+# A limited budget, said in the visitor's words (Tunisian test list, 5 December 2026: "ma3andich barcha flous",
+# "nheb haja 3la 9ad budget mte3i"). Never a price: the platform publishes none. It is an insurance discovery whose
+# first answer says that micro-insurance exists for small incomes.
+BUDGET_RE = _phrases(
+    "ma3andich flous", "ma3andich barcha flous", "ma 3andich flous", "ma 3andich barcha flous", "m3andich flous",
+    "flousi 9lal", "flous 9lal", "fla flous", "3la 9ad", "3ala 9ad", "3la qad", "3la 9add", "budget mte3i",
+    "budget mta3i", "el budget", "budget sghir", "budget m7doud", "dakhli d3if", "dakhli sghir", "ma nejjemch nkhalles",
+    "ma najjemch nkhalles", "ma nnajjemch nkhalles", "ma 3andech flous", "ma3andech flous",
+    "ما عنديش فلوس", "ما عنديش برشا فلوس", "معنديش فلوس", "ما عندش فلوس", "ما عندش برشا فلوس", "معندكش فلوس", "على قد", "علی قد", "البودجي", "بودجي", "ميزانية",
+    "ميزانيتي", "دخلي ضعيف", "دخلي صغير", "ما نجمش نخلص", "فلوسي قلال",
+    "petit budget", "budget limite", "budget serre", "pas beaucoup d'argent", "peu d'argent", "peu de moyens",
+    "moyens limites", "mon budget", "faibles revenus", "petits revenus", "pas les moyens",
+    "low budget", "tight budget", "limited budget", "small budget", "not much money", "little money", "low income",
+    "can't afford", "cannot afford", "my budget")
+# "What is there?" / "what do you advise?" with no family named: on this platform, insurance (credit is out of scope).
+_OFFERS_RE = _phrases("offres", "offre", "3roudh", "3roud", "عروض", "العروض", "offers", "options", "propositions",
+                      "produits", "products", "المتوفرة", "متوفرة", "المتاحة", "available", "disponibles")
 # "Explain / I want to know": with a product word, a notion question, never a need (user list, live run).
 EXPLAIN_RE = _phrases(
     "fasarli", "fasser", "fassarli", "fasserli", "na3ref", "n3ref", "n7eb na3ref", "nheb na3ref", "chnowa", "chniya",
@@ -100,10 +121,13 @@ EXPLAIN_ARABIZI_RE = _phrases("fasarli", "fasser", "fassarli", "fasserli", "na3r
                               "chnya", "chneya", "chnia", "ya3ni", "ma3neha", "a3tini ma3loumat", "ahkili", "a7kili",
                               "ahkilna")
 # Greetings our own layer recognises (assistant/lang is not touched): Tunisian and Arabic forms.
-GREET_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum", "alikoum",
+_GREET_EXTRA = ("aslamu", "assalamu", "salamu", "asalamu", "salamo", "aleykum", "alaykum", "alaikum", "aleikum",
+                "alikom", "3alikom", "alaykom", "aleykoum", "assalamu alaikum", "assalamu alaykum", "aslamu aleykum",
+                "salamu alaykum", "salam alikom", "salam 3alikom", "asslema", "3asslema")
+GREET_RE = _phrases(*_GREET_EXTRA, "salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum", "alikoum",
                     "3aslema", "aslema", "salam alaykoum", "salam aleikoum", "سلام", "السلام", "سلام عليكم",
                     "السلام عليكم", "عسلامة")
-GREET_LATIN_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum",
+GREET_LATIN_RE = _phrases(*_GREET_EXTRA, "salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum",
                           "alikoum", "3aslema", "aslema")
 
 
@@ -238,6 +262,8 @@ class Extraction:
     avantage: bool = False  # "why should I / what do I gain / cash or wallet"
     explain: bool = False  # "fasarli", "na3ref", "explique-moi", "what is", "tell me about"...
     greeting: bool = False
+    budget: bool = False  # "ma3andich barcha flous", "3la 9ad budget mte3i": a limited budget (never a price)
+    advice: bool = False  # "chnowa tans7ni?", "tanse7ni", "what do you recommend": asks Salima to orient
 
     @property
     def has_amount(self) -> bool:
@@ -307,6 +333,15 @@ def extract(text: str, *, pending: Optional[str] = None) -> Extraction:
     ex.explain = bool(EXPLAIN_RE.search(folded))
     ex.greeting = bool(GREET_RE.search(folded))
     ex.question_word = bool(ex.tokens & QUESTION_WORDS) or "?" in text or "؟" in text or bool(_QUESTION_RE.search(folded))
+    if _OFFERS_RE.search(folded) and ex.question_word:
+        ex.request = True  # "chnowa ... 3roudh?" with the verb misheard (noise: "شنوة تماما عروض"): what is there?
+    ex.budget = bool(BUDGET_RE.search(folded))
+    ex.advice = advice_requested(text)
+    if ex.type is None and (ex.budget or ex.advice or (ex.request and _OFFERS_RE.search(folded))):
+        # "chnowa fama men offres?", "chnowa tans7ni?", "ma3andich barcha flous": the visitor wants an orientation and
+        # names no family. The platform lists insurances only, so it is an insurance discovery (asks what to protect).
+        ex.type = PRODUCT_FAMILY  # type: ignore[assignment]
+        ex.need_verb = True
     ex.affirm = bool(ex.tokens & AFFIRM)
     return ex
 
@@ -391,6 +426,8 @@ def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: O
     need (an amount, or a type with a need verb): "chnowa el kridi eli yalzemni?" is a request, not a definition."""
     if ex.avantage:
         return "avantage"
+    if ex.advice and ex.type and not notions:
+        return "besoin"  # "chnowa tans7ni?": asks to be oriented, not a definition of "tans7ni"
     if ex.explain and (ex.type or notions) and not (ex.request or ex.has_profile):
         return "notion"  # "nheb na3ref hajet 3ala les micro credits": to KNOW about it, even with an amount after
     if ex.type and (ex.need_verb or ex.has_amount):

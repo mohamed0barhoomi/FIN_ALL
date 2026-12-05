@@ -100,6 +100,7 @@ class Session:
     # visitor asked what exists for them, or nothing matched), and at most once per session.
     exists_asked: bool = False
     scarcity_shown: bool = False
+    budget_said: bool = False  # the limited-budget line is said once per session
     history: deque = field(default_factory=lambda: deque(maxlen=2 * HISTORY_TURNS))
     touched: float = field(default_factory=time.time)
 
@@ -163,6 +164,10 @@ def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, s
     if script == "arabic":
         if session.style == "ar" and session.lang == "tn" and short:
             return "ar", "tn", "arabic"  # "3000 دينار" inside a Derja conversation stays Derja
+        if session.lang == "tn" and lang == "ar" and not _STANDARD_ARABIC.search(message):
+            # "أنا فلاحة في القيروان ودخلي بالموسم" in a Derja conversation has no Derja marker, and no Standard Arabic
+            # one either: it stays Derja (measured 5 December 2026: it switched the voice to Saudi Arabic mid-talk).
+            return "ar", "tn", "arabic"
         return "ar", lang if lang in ("tn", "ar") else "ar", "arabic"
     if session.style and (conf <= 0.8 or short):
         return session.style, session.lang or "fr", session.script or "latin"
@@ -171,6 +176,12 @@ def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, s
     if lang == "en":
         return "en", "en", "latin"
     return "fr", "fr", "latin"
+
+
+# Standard Arabic cues that do change a Derja conversation's language (language.py's list).
+from assistant.lang.language import STANDARD_ARABIC_MARKERS as _MSA  # noqa: E402
+
+_STANDARD_ARABIC = re.compile("|".join(re.escape(m) for m in sorted(_MSA, key=len, reverse=True)))
 
 
 # ------------------------------------------------------------------ unsupported languages
@@ -417,6 +428,10 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             log_unanswered(message, session_id, "inconnu", lang)
             reply = template.simple("inconnu", style, with_type_choices=True)
 
+    if kind == "besoin" and ex.budget and not shown_products and not session.budget_said:
+        # "ma3andich barcha flous": understood and said back once, before the question (never a price).
+        session.budget_said = True
+        reply = reply.model_copy(update={"reply_text": template.t("budget_ack", style) + "\n\n" + reply.reply_text})
     ids = (tuple(reply.offer_ids), tuple(reply.notion_ids))
     if any(ids) and ids == session.last_ids and session.need == prev_need:
         # Never the same answer twice in a row (a re-recommendation after NEW information is not a repeat).

@@ -41,9 +41,12 @@ WELLBEING_WORDS = _lex("cv", "cava", "sava", "labes", "labess", "lebes", "a7wel"
 WELLBEING_PAIRS = (("ca", "va"), ("how", "going"), ("how", "doing"), ("how", "you"), ("comment", "vas"),
                    ("comment", "allez"), ("كيف", "حالك"), ("شنية", "احوالك"), ("chniya", "a7wel"), ("chniya", "a7walek"))
 THANKS_WORDS = _lex("merci", "mersi", "mrc", "thanks", "thank", "thx", "ty", "y3aychek", "3aychek", "yaychek", "مرسي",
-                    "شكرا", "يعيشك", "choukran", "chokran", "shukran", "barakallahoufik")
+                    "شكرا", "يعيشك", "choukran", "chokran", "shukran", "barakallahoufik",
+                    "يعيش", "ya3ich", "y3ich")  # "يعيشك برشا" split by Whisper: "يعيش كبيرشا" (fixed in voice.py too)
 GREET_WORDS = _lex("ahla", "ahlan", "marhba", "mar7ba", "marhbe", "salem", "salam", "slm", "salut", "bonjour", "bjr", "bonsoir",
-                   "hello", "hi", "hey", "aslema", "3aslema", "asslema", "عسلامه", "اهلا", "مرحبا", "السلام", "سلام", "dalila", "دليله", "bik", "بيك")
+                   "hello", "hi", "hey", "aslema", "3aslema", "asslema", "عسلامه", "اهلا", "مرحبا", "السلام", "سلام", "dalila", "دليله", "bik", "بيك",
+                   # The assistant's own name in a greeting ("Bonjour Salima", "عسلامة سليمة"), Whisper's spellings
+                   "salima", "slima", "سليمه", "سليمة", "اسلامه", "عليكم", "aleykum", "alaykum", "aslamu", "assalamu")
 QUESTION_WORDS = _lex("comment", "what", "quel", "quoi", "koi", "wach", "chnoua", "chnowa", "chniya", "chnia", "شنوه", "شنيه",
                       "واش", "ايش", "شنو", "should", "how", "c", "est", "is", "s")
 

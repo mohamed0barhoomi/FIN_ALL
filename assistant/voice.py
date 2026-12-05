@@ -60,6 +60,20 @@ FINANCE_STT_FIXES: list[tuple[re.Pattern, str]] = [
     (re.compile(rf"{_B}(ال)?(?:كريد|كريج)[يى]?{_E}"), lambda m: (m.group(1) or "") + "كريدي"),  # كريد, كريجي
     (re.compile(rf"{_B}دينار[نهاة]{_E}"), "دينار"),          # دينارن, ديناره, دينارا
     (re.compile(rf"{_B}صحيحي{_E}"), "صحي"),                  # تأمين صحيحي
+    # Measured 5 December 2026 on the user's PC (Groq whisper-large-v3, edge-tts Tunisian, Maghreb and noisy speech):
+    (re.compile(rf"{_B}(ال)?كاريدي{_E}"), lambda m: (m.group(1) or "") + "كريدي"),   # قداش النجم ناخو كاريدي
+    (re.compile(rf"{_B}حنوت{_E}"), "حانوت"),                  # عندي حنوت صغير
+    (re.compile(rf"{_B}(تأمين|تامين)\s+(?:صحاه|سحة|سحه|صحا){_E}"), r"\1 صحة"),  # تأمين صحاه / سحة (Moroccan voice, pause)
+    (re.compile(rf"{_B}يعيش\s+كب[ي]?رشا[ن]?{_E}"), "يعيشك برشا"),  # يعيشك برشا split as يعيش كبيرشا
+    (re.compile(rf"{_B}(ال)?(?:عروضا|عرود){_E}"), lambda m: (m.group(1) or "") + "عروض"),
+    (re.compile(rf"^\s*[أا]سلامة{_E}"), "عسلامة"),            # عسلامة heard أسلامة (Tunisian female voice)
+    (re.compile(rf"{_B}عن\s*دي\s*ش\s*ب?يرشا{_E}"), "عنديش برشا"),  # ما عن دي شبيرشا (Tunisian female voice)
+    (re.compile(rf"{_B}عن\s+ديش{_E}"), "عنديش"),              # ما عن ديش برشا فلوس (café noise)
+    (re.compile(rf"{_B}فلوسا{_E}"), "فلوس"),
+    # Place names and Salima's name in French / English transcripts (automatic language, no prompt)
+    (re.compile(r"\b(?:K[ée]rouan|T[ée]rouan|Kairwan|Kairouane)\b", re.I), "Kairouan"),
+    (re.compile(r"\bSoos\b"), "Sousse"),
+    (re.compile(r"\bSully\s*Ma\b", re.I), "Salima"),
     (re.compile(rf"{_B}في\s+الشهري{_E}"), "في الشهر"),       # في الشهري
 ]
 
@@ -292,9 +306,16 @@ _LANG_NAMES = {"arabic": "ar", "french": "fr", "english": "en"}
 # T1.1 (Groq and local): with the language, a short prompt in the visitor's words biases Whisper toward the finance vocabulary it
 # otherwise mishears (كريدي heard كريد / كريجي, دينار heard دينارن). Vocabulary only, no sentence to echo back.
 STT_PROMPTS = {
-    "ar": "كريدي، قرض، سلفة، توفير، تأمين صحي، محفظة، دينار، مية، ألف، مليون، في الشهر",
-    "fr": "crédit, microcrédit, prêt, épargne, assurance santé, portefeuille, dinars, par mois",
-    "en": "credit, microcredit, loan, savings, health insurance, wallet, dinars, per month",
+    # FinAll is an INSURANCE platform: its words first (measured misses on 5 December 2026: صحة, حانوت, assurance
+    # santé said inside Derja), then the finance words Hadded measured. No place names: with "Kairouan" in the prompt,
+    # Whisper wrote "Kairouan" for the English words "I want" (measured), and fix_stt corrects place spellings anyway.
+    "ar": "عسلامة، تأمين صحة، الكرهبة، الدار، حانوت، برشا فلوس، البودجي، عروض، كريدي، توفير، دينار، في الشهر",
+    "fr": "assurance santé, voiture, maison, micro-assurance, devis, agence, budget, crédit, épargne, dinars",
+    "en": "health insurance, car, home, micro-insurance, quote, agency, budget, credit, savings, dinars",
+    # Automatic language (the site in French or English): Tunisians mix Derja with French. Measured on the PC: this
+    # prompt turned "نحب إشور السمت" into "نحب assurance santé" and "Hello, Silly Ma" into "Hello Salima", and changed
+    # nothing on the pure Derja, French and English sentences tried.
+    None: "عسلامة، نحب assurance santé، voiture، tous risques، الكرهبة، الدار، حانوت، تأمين صحة، برشا",
 }
 
 
@@ -309,7 +330,7 @@ def transcribe_groq(audio: bytes, language: Optional[str], filename: str, conten
         raise GroqSttError("all_keys_exhausted", "no key")
     kwargs = {"language": language} if language else {}
     if settings.groq_stt_prompt and language in STT_PROMPTS:
-        kwargs["prompt"] = STT_PROMPTS[language]
+        kwargs["prompt"] = STT_PROMPTS[language]  # None (automatic language) has its own mixed prompt
 
     def op(client, remaining):
         return client.audio.transcriptions.with_raw_response.create(
@@ -337,10 +358,17 @@ def transcribe(audio: bytes, lang_hint: Optional[str] = None, secure: bool = Fal
     path = stt_path(secure)
     fallback_reason = None
     probability = None
+    retry_from = None
     t0 = time.monotonic()
     if path == GROQ_WHISPER:
         try:
             raw, detected = transcribe_groq(audio, language, filename, content_type)
+            if language is None and detected not in ("ar", "fr", "en"):
+                # Automatic detection picked a language we do not serve (measured: Derja in café noise came back as
+                # German). On this platform the speaker is most likely Tunisian: decode again, Arabic forced.
+                log.info("Groq Whisper detected %r: re-decoded with Arabic forced", detected)
+                retry_from = detected
+                raw, detected = transcribe_groq(audio, "ar", filename, content_type)
         except GroqSttError as e:
             log.warning("Groq Whisper failed (%s); falling back to local faster-whisper", e)
             fallback_reason, path = e.reason, FASTER_WHISPER
@@ -350,7 +378,7 @@ def transcribe(audio: bytes, lang_hint: Optional[str] = None, secure: bool = Fal
     return {"ok": bool(text), "text": text, "raw_text": raw, "detected_lang": detected,
             "language_probability": probability, "language_forced": language,
             "script": "arabic" if _ARABIC.search(text) else "latin",
-            "stt_path": path, "fallback_reason": fallback_reason,
+            "stt_path": path, "fallback_reason": fallback_reason, "language_retry_from": retry_from,
             "latency_ms": int((time.monotonic() - t0) * 1000)}
 
 

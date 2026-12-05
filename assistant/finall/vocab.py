@@ -27,7 +27,8 @@ GOVERNORATES: dict[str, tuple[str, ...]] = {
     "Gabès": ("gabes", "gabis", "9abes", "قابس"),
     "Gafsa": ("gafsa", "9afsa", "قفصة"),
     "Jendouba": ("jendouba", "jandouba", "جندوبة"),
-    "Kairouan": ("kairouan", "kairouen", "9ayrawen", "9airawen", "l9ayrawen", "qairawan", "القيروان", "قيروان"),
+    # "Kérouan": Whisper's French spelling (measured)
+    "Kairouan": ("kairouan", "kairouen", "kerouan", "kairwan", "9ayrawen", "9airawen", "l9ayrawen", "qairawan", "القيروان", "قيروان"),
     "Kasserine": ("kasserine", "9asrine", "kasrine", "القصرين", "قصرين"),
     "Kébili": ("kebili", "9bili", "قبلي"),
     "Le Kef": ("le kef", "el kef", "kef", "lkef", "الكاف", "كاف"),
@@ -39,7 +40,7 @@ GOVERNORATES: dict[str, tuple[str, ...]] = {
     "Sfax": ("sfax", "sfa9es", "صفاقس"),
     "Sidi Bouzid": ("sidi bouzid", "sidi bouzaiene", "سيدي بوزيد"),
     "Siliana": ("siliana", "سليانة"),
-    "Sousse": ("sousse", "sousa", "soussa", "سوسة"),
+    "Sousse": ("sousse", "sousa", "soussa", "soos", "سوسة", "سوسه"),  # "Soos": Whisper's English spelling (measured)
     "Tataouine": ("tataouine", "tatawin", "تطاوين"),
     "Tozeur": ("tozeur", "touzer", "توزر"),
     "Tunis": ("tunis", "tounes", "تونس العاصمة", "تونس"),
@@ -49,11 +50,13 @@ GOVERNORATES: dict[str, tuple[str, ...]] = {
 CATEGORY_WORDS: dict[str, tuple[str, ...]] = {
     "health": ("sante", "health", "maladie", "malade", "medical", "medicale", "medecin", "soins", "hospitalisation",
                "hopital", "clinique", "sa77a", "sa7a", "sahha", "tbib", "mardh", "spitar", "sbitar", "mridh", "dwe",
-               "صحة", "صحه", "مرض", "طبيب", "سبيطار", "مستشفى", "علاج", "دوا"),
+               "صحة", "صحه", "مرض", "طبيب", "سبيطار", "مستشفى", "علاج", "دوا",
+               "صحي", "صحيا", "صحية", "صحيه"),  # MSA "تأمينا صحيا" (measured, Standard Arabic voice)
     "vehicle": ("voiture", "auto", "automobile", "vehicule", "vehicules", "moto", "camion", "taxi", "louage", "karhba",
-                "karahba", "kar7ba", "car insurance", "my car", "vehicle", "vehicles", "truck", "motorbike", "scooter", "كرهبة", "كرهبه", "سيارة", "موتور", "لواج"),
+                "karahba", "kar7ba", "car insurance", "my car", "vehicle", "vehicles", "truck", "motorbike", "scooter", "كرهبة", "كرهبه", "سيارة", "موتور", "لواج",
+                "فوتور", "فواتور", "كرهبتي"),  # "voiture" said inside Derja, as Whisper writes it (measured)
     "property": ("maison", "habitation", "logement", "appartement", "incendie", "magasin", "boutique", "dar", "7anout",
-                 "home", "house", "fire", "shop", "منزل", "دار", "حانوت", "حريق", "مسكن"),
+                 "home", "house", "fire", "shop", "منزل", "دار", "داري", "حانوت", "حريق", "الحريق", "مسكن"),
     "life": ("vie", "deces", "prevoyance", "retraite", "obseques", "life", "death", "funeral", "7ayet", "mout",
              "حياة", "وفاة", "موت", "تقاعد"),
     "accident": ("accident", "accidents", "blessure", "ksida", "injury", "حادث", "حوادث"),
@@ -129,6 +132,8 @@ def _rx(words) -> re.Pattern:
 
 def _strip_article(folded: str) -> str:
     """"الصحة" -> "صحة", "l9ayrawen" stays: only the Arabic article, on words of 4+ letters."""
+    # Also the article glued to a preposition or "and": "للكرهبة" (for the car), "بالكرهبة", "والدار", "فالصحة".
+    folded = re.sub(r"(?<!\w)(?:لل|بال|وال|فال|كال)(?=\w{3})", "", folded)
     return re.sub(r"(?<!\w)ال(?=\w{3})", "", folded)
 
 

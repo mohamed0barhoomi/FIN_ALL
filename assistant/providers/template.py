@@ -155,6 +155,11 @@ T: dict[str, dict[Style, str]] = {
                      "en": "No insurance category on the platform matches \"{objet}\". Here are the ones that exist:",
                      "ar": "حتى نوع تأمين في المنصة ما يتماشى مع «{objet}». هاذم الأنواع الموجودة:",
                      "arabizi": "7atta naw3 ta2min fel plateforme ma yetmacha m3a \"{objet}\". Hedhom el anwa3 el mawjouda:"},
+    # A limited budget (never a price: no insurer publishes one). Said once, before the discovery question.
+    "budget_ack": {"fr": "Compris, votre budget est limité. La plateforme a des micro-assurances, pensées pour les revenus modestes ou irréguliers. Le tarif n'est pas publié : l'agence vous fait un devis.",
+                   "en": "Understood, your budget is limited. The platform has micro-insurances, designed for modest or irregular incomes. No price is published: the agency gives you a quote.",
+                   "ar": "فهمتك، البودجي متاعك محدود. المنصة فيها ميكرو تأمينات معمولة للدخل الصغير ولا اللي موش ثابت. السوم موش منشور: الوكالة تعطيك ديفي.",
+                   "arabizi": "Fhemtek, el budget mte3ek m7doud. El plateforme fiha micro-assurances ma3moulin lel dakhl el sghir wala elli mouch thabet. El soum mouch manchour: el agence ta3tik devis."},
     "q_categorie": {"fr": "Que voulez-vous protéger ?",
                          "en": "What do you want to protect?",
                          "ar": "شنوة تحب تحمي؟",

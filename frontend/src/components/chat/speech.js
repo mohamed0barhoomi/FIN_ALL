@@ -25,6 +25,36 @@ export function cleanForSpeech(text) {
     .trim()
 }
 
+// Une réponse longue (liste de produits, raisons, sources) n'est pas lue en entier : 80 s de voix pour une liste,
+// mesuré le 5 décembre 2026. Salima lit le début (jusqu'à ~150 caractères, en fin de phrase ou de ligne) puis
+// renvoie à l'écran, où tout reste affiché.
+const SPOKEN_MAX = 200
+const MORE = {
+  fr: 'Je vous ai mis les détails à l\'écran.',
+  en: 'The details are on your screen.',
+  ar: 'التفاصيل الكل قدّامك على الشاشة.',
+  arabizi: 'El tafasil lkol 9oddemek 3al écran.',
+}
+export function spokenVersion(text, lang, script) {
+  const full = cleanForSpeech(text)
+  if (full.length <= SPOKEN_MAX) return text
+  const lines = (text || '').split('\n').filter((l) => !/^\s*(Source\s*:|El masdar\s*:|المصدر\s*:)/.test(l) && l.trim())
+  let out = ''
+  for (const line of lines) {
+    const next = out ? `${out}\n${line}` : line
+    if (cleanForSpeech(next).length > 150 && out) break
+    out = next
+    if (cleanForSpeech(out).length > 150) break
+  }
+  let cut = cleanForSpeech(out)
+  if (cut.length > 170) {
+    const end = Math.max(cut.lastIndexOf('. ', 150), cut.lastIndexOf('? ', 150), cut.lastIndexOf('؟ ', 150), cut.lastIndexOf(': ', 150))
+    cut = end > 50 ? cut.slice(0, end + 1) : `${cut.slice(0, 150)}…`
+  }
+  const key = lang === 'en' ? 'en' : lang === 'fr' ? 'fr' : script === 'arabizi' ? 'arabizi' : (lang === 'tn' || lang === 'ar') ? 'ar' : 'fr'
+  return `${cut} ${MORE[key]}`
+}
+
 export function pickVoice(lang, localOnly = false) {
   if (!speechSupport().speak) return null
   // localOnly (mode sécurisé) : seulement les voix calculées sur cette machine (les voix « Google » sont distantes).

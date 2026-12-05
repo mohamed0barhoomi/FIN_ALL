@@ -5,7 +5,8 @@
  * - parole : POST /api/voice/tts (voix neuronales edge-tts). Refusée en mode sécurisé (403),
  *   car le texte partirait chez Microsoft : le navigateur parle alors avec ses voix locales.
  */
-export const SILENCE_MS = 1800 // fin de phrase : ce silence après avoir parlé
+export const SILENCE_MS = 1800 // conversation vocale : fin de phrase après ce silence
+export const DICTATION_SILENCE_MS = 3000 // dictée (bouton micro) : envoi après 3 s de silence ; parler relance le compte
 const START_GRACE_MS = 8000 // avant le premier mot
 const MAX_RECORD_MS = 30000
 const SPEECH_LEVEL = 0.02 // niveau micro (RMS) compté comme parole
@@ -20,11 +21,14 @@ const rms = (analyser, buf) => {
 }
 
 /**
- * Enregistre une phrase. Se termine après SILENCE_MS de silence (ou START_GRACE_MS sans parole : null).
- * `handle.abort()` annule. Renvoie { blob, ms } ou null.
+ * Enregistre une phrase. Se termine après `silenceMs` de silence une fois que la personne a parlé (chaque son
+ * relance le compte), ou après START_GRACE_MS sans parole (renvoie null), ou au bout de 30 s.
+ * `onTick({ spoke, silentMs, level, elapsedMs })` toutes les 100 ms (indicateurs).
+ * `handle.abort()` annule (renvoie null) ; `handle.finish()` envoie tout de suite. Renvoie { blob, ms } ou null.
  */
-export function recordUtterance({ onSpeech, onLevel } = {}) {
+export function recordUtterance({ onSpeech, onLevel, onTick, silenceMs = SILENCE_MS } = {}) {
   let abort = () => {}
+  let finish = () => {}
   const promise = (async () => {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
     const AC = window.AudioContext || window.webkitAudioContext
@@ -51,10 +55,12 @@ export function recordUtterance({ onSpeech, onLevel } = {}) {
         spoke = true
         lastSound = now
       }
-      if ((spoke ? now - lastSound >= SILENCE_MS : now - started >= START_GRACE_MS) || now - started >= MAX_RECORD_MS) stop()
+      onTick?.({ spoke, silentMs: spoke ? now - lastSound : 0, level, elapsedMs: now - started })
+      if ((spoke ? now - lastSound >= silenceMs : now - started >= START_GRACE_MS) || now - started >= MAX_RECORD_MS) stop()
     }, 100)
     abort = () => { aborted = true; stop() }
-    rec.start()
+    finish = () => { spoke = spoke || chunks.length > 0 || Date.now() - started > 300; stop() }
+    rec.start(250) // morceaux de 250 ms : rien n'est perdu si l'arrêt tombe en plein mot
     await done
     clearInterval(timer)
     stream.getTracks().forEach((tr) => tr.stop())
@@ -62,7 +68,7 @@ export function recordUtterance({ onSpeech, onLevel } = {}) {
     if (aborted || !spoke || !chunks.length) return null
     return { blob: new Blob(chunks, { type: rec.mimeType || 'audio/webm' }), ms: Date.now() - started }
   })()
-  return { promise, abort: () => abort() }
+  return { promise, abort: () => abort(), finish: () => finish() }
 }
 
 /** Langue imposée à la reconnaissance : arabe pour la derja, détection automatique sinon (règle de Hadded). */

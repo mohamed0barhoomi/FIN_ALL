@@ -95,6 +95,12 @@ ENGLISH_MARKERS = {
 }
 
 FRENCH_MARKERS = {
+    # FinAll (5 December 2026): everyday French words, so "Qu'est-ce que vous me conseillez ?" is not English because
+    # of "me". A word that is also English ("me") then ties, and a tie stays French.
+    "vous", "tu", "toi", "moi", "me", "que", "qu'est", "c'est", "j'ai", "est", "ce", "conseillez", "conseille",
+    "conseiller", "assurance", "assurances", "sante", "santé", "voiture", "maison", "oui", "non", "pas", "avez",
+    "pouvez", "peux", "puis", "suis", "sais", "mais", "et", "du", "nous", "quoi", "qui", "où",
+    "aide", "aidez", "cherchez", "proposez", "offres", "agence", "assurer", "protéger", "proteger", "famille",
     "je", "veux", "voudrais", "cherche", "besoin", "terrain", "lot", "zone", "industrielle",
     "pres", "près", "port", "aeroport", "aéroport", "autoroute", "prix", "subvention",
     "banque", "pret", "prêt", "hypotheque", "hypothèque", "attestation", "papier", "contrat",

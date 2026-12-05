@@ -401,7 +401,10 @@ def test_groq_gets_the_language_and_the_finance_prompt(groq_on, groq_mock, local
     assert b'name="prompt"' not in _form(groq_mock["requests"][1])
     monkeypatch.setattr(settings, "groq_stt_prompt", True)
     voice.transcribe(AUDIO, None)
-    assert b'name="prompt"' not in _form(groq_mock["requests"][2])  # no language, no prompt to bias with
+    # Changed 5 December 2026 (measured on the PC, voice_tests/prompt_experiment2.json): with no language, the mixed
+    # Derja + French prompt goes too; it fixed code-switched speech and changed no pure-language sentence tried.
+    body = _form(groq_mock["requests"][2])
+    assert voice.STT_PROMPTS[None].encode() in body and b'name="language"' not in body
 
 
 class ScriptedWhisper:

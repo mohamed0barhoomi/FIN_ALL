@@ -1,4 +1,5 @@
-"""advice_requested + its three regexes, copied unmodified from Dalila backend/services/discovery.py."""
+"""advice_requested + its three regexes, copied from Dalila backend/services/discovery.py. One change (FinAll,
+5 December 2026): the advise stem also takes a leading t ("chnowa tans7ni?", the Tunisian test list)."""
 
 from __future__ import annotations
 
@@ -10,7 +11,7 @@ import re
 _ADVICE_TOKEN_RE = re.compile(
     r"^(?:"
     r"[aeiyt]?n?[aeiy]?9t[aeiy]?r?[aeiy]?[7h]\w{0,4}"                   # suggest   (اقترح): i9tarih, n9tare7li, t9ta7li
-    r"|[aeiy]?n[aeiy]?s[aeiy]?[7h]\w{0,4}"                                # advise    (انصح):  ansahni, nas7ni, nasi7a
+    r"|t?[aeiy]?n[aeiy]?s[aeiy]?[7h]\w{0,4}"                              # advise    (انصح):  ansahni, nas7ni, tans7ni
     r"|[aeiy]?(?:5|kh)t[aeiy]?r(?:li|lna|ni|lek|lha)?"                   # choose    (اختار): ikhtarli, 5tarli
     r"|ra?ch[ae]?7(?:li|lna|ni)?"                                         # nominate  (رشح):   rache7li
     r"|propos\w*|conseill?\w*|recommand\w*|sugg[eè]r\w*|choisi[rstz]?\w*|orient\w*"
