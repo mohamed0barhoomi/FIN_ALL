@@ -399,4 +399,11 @@ def test_a_reply_as_long_as_its_reasons_passes_the_length_check():
 def test_the_cap_and_the_prompt_ask_for_short_replies():
     from assistant.providers.openai_compat import MAX_COMPLETION_TOKENS
     assert MAX_COMPLETION_TOKENS <= 160
+
+
+def test_gpt_oss_gets_room_to_reason_before_its_answer():
+    # Measured on Groq, 5 December 2026: 160 tokens in all -> reasoning used them, empty JSON, 400 json_validate_failed.
+    from assistant.providers.openai_compat import MAX_COMPLETION_TOKENS, completion_tokens
+    assert completion_tokens("openai/gpt-oss-20b") > MAX_COMPLETION_TOKENS * 3
+    assert completion_tokens("qwen3:8b") == MAX_COMPLETION_TOKENS
     assert "At most three short sentences" in generation.system_prompt()

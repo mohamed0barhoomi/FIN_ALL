@@ -40,7 +40,9 @@ def try_provider(layer, provider, timeout):
     from assistant.providers.base import ProviderError
     t0 = time.perf_counter()
     try:
-        c = provider.complete("Answer with one word only.", "Say: ok", timeout)
+        # The app asks for JSON (response_format json_object): Groq answers 400 when the prompt does not mention JSON
+        # or the reply is not JSON, so the probe asks for a JSON object too.
+        c = provider.complete('Reply with this JSON object only: {"reply_text": "ok"}', "Say: ok", timeout)
     except ProviderError as e:
         row(layer, BAD, f"{provider.model}: {e.reason} — {str(e)[:90]}")
         return

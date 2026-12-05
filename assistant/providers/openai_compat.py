@@ -28,6 +28,16 @@ def response_format(schema: Optional[dict]) -> dict:
     return {"type": "json_schema", "json_schema": {"name": "routage", "schema": schema, "strict": True}}
 
 
+# gpt-oss spends part of max_completion_tokens on its reasoning BEFORE the answer: with 160 in all, a real prompt
+# (~3,300 characters) used it all on reasoning, the JSON came out empty and Groq answered 400 json_validate_failed.
+# The ANSWER stays capped at MAX_COMPLETION_TOKENS (prompt + length check); reasoning gets its own room on top.
+REASONING_ALLOWANCE = 640
+
+
+def completion_tokens(model: str) -> int:
+    return MAX_COMPLETION_TOKENS + (REASONING_ALLOWANCE if "gpt-oss" in (model or "").lower() else 0)
+
+
 def reasoning_kwargs(model: str) -> dict:
     """gpt-oss models reason: keep it short (GROQ_REASONING_EFFORT). Sent ONLY to a gpt-oss id: other models refuse
     it (Ollama answers 400 "does not support thinking")."""
@@ -47,7 +57,7 @@ class OpenAICompatProvider:
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
                 response_format=response_format(schema),
                 temperature=0.2,
-                max_completion_tokens=MAX_COMPLETION_TOKENS,
+                max_completion_tokens=completion_tokens(self.model),
                 timeout=timeout,
                 **reasoning_kwargs(self.model),
             )
@@ -78,12 +88,12 @@ class GroqPoolProvider:
 
     def complete(self, system: str, user: str, timeout: float, schema: Optional[dict] = None) -> Completion:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-        estimate = (len(system) + len(user)) // 3 + MAX_COMPLETION_TOKENS
+        estimate = (len(system) + len(user)) // 3 + completion_tokens(self.model)
 
         def op(client, remaining):
             return client.chat.completions.with_raw_response.create(
                 model=self.model, messages=messages, response_format=response_format(schema),
-                temperature=0.2, max_completion_tokens=MAX_COMPLETION_TOKENS, timeout=remaining,
+                temperature=0.2, max_completion_tokens=completion_tokens(self.model), timeout=remaining,
                 **reasoning_kwargs(self.model))
 
         try:
