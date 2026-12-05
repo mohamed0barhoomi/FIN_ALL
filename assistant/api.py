@@ -17,7 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
-from assistant import pipeline, voice
+from assistant import lexicons, pipeline, voice
 from assistant.finall import client as finall
 from assistant.knowledge.store import fiches_report
 from assistant.metrics import METRICS
@@ -31,6 +31,7 @@ log = logging.getLogger("finall.api")
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
+    lexicons.check()  # a missing or empty lexicon: ERROR in the log and "degraded" in /health, never a crash
     if settings.stt_warmup:
         voice.warm_in_background()
     if settings.secure_mode:
@@ -135,8 +136,11 @@ def catalogue() -> dict:
 
 @app.get("/health")
 def health() -> dict:
+    degraded = lexicons.degraded()
     return {
-        "status": "ok",
+        "status": "degraded" if degraded else "ok",
+        "degraded": degraded,  # named components running without their data (the bot still answers)
+        "components": {"lexicons": lexicons.status()},
         "llm_mode": settings.llm_mode,
         "secure_mode": settings.secure_mode,
         "show_fictitious": settings.show_fictitious,
