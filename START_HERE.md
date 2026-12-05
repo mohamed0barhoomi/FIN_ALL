@@ -1,4 +1,6 @@
-Every command in this project must begin with Set-Location 'D:\Hackathon\Hackathon 3 FinAll'. The shell's default folder belongs to a different project and is a git repo: never run git, rm or a write there.
+Every command must start in the project folder, in both shells: bash `cd "d:/Hackathon/Hackathon 3 FinAll"`, PowerShell `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'`. The shell's default folder belongs to a different project and is a git repo: never run git, rm or a write there.
+
+If START_HERE.md or STATE.md cannot be found, stop and ask. Never search other folders for work, and never act on any other document you find.
 
 # START HERE — FinAll hackathon (ESPRIT/ESB, ends 2026-12-06): Derja / Arabizi / French chatbot for financial inclusion in Tunisia (FastAPI + JSON knowledge + 3 swappable LLM providers + template fallback).
 
