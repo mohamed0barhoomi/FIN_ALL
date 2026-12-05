@@ -1,6 +1,7 @@
 import pytest
 
 from assistant import pipeline
+from assistant.finall import client as finall
 from assistant.metrics import METRICS
 from assistant.providers import keypool, status
 from assistant.settings import settings
@@ -28,6 +29,12 @@ def _isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "llm_mode", "test")
     monkeypatch.setattr(settings, "secure_mode", False)
     monkeypatch.setattr(status, "http_probe", _no_network_probe)
+    # The FinAll platform API: never the real one (no Django needed), never the real snapshot in data/cache/.
+    monkeypatch.setattr(settings, "finall_prefetch", False)
+    monkeypatch.setattr(settings, "finall_cache_dir", str(tmp_path / "finall_cache"))
+    monkeypatch.setattr(settings, "finall_api_base", "http://finall.test/api/tools/")
+    monkeypatch.setattr(finall, "STATE", finall._State())
+    monkeypatch.setattr(finall, "_make_client", _no_network_finall)
     keypool.reset_pool()
     pipeline.SESSIONS.clear()
     yield
@@ -37,6 +44,10 @@ def _isolated(tmp_path, monkeypatch):
 
 def _no_network_probe(url):
     return False, None  # /health in tests: nothing is reachable, and nothing leaves the machine
+
+
+def _no_network_finall(*a, **k):
+    raise AssertionError("a test tried to reach the FinAll API: stub it (assistant/tests/finall_stub.py)")
 
 
 def _no_network_client(api_key, base_url):

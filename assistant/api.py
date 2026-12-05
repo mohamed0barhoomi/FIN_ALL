@@ -18,6 +18,7 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from assistant import pipeline, voice
+from assistant.finall import client as finall
 from assistant.knowledge.store import fiches_report
 from assistant.metrics import METRICS
 from assistant.pipeline import ChatRequest, ChatResponse
@@ -34,6 +35,8 @@ async def _lifespan(_app: FastAPI):
         voice.warm_in_background()
     if settings.secure_mode:
         ollama.warm_in_background()  # the local model's cold start never lands on a visitor
+    if settings.finall_prefetch:
+        finall.prefetch_in_background()  # the product snapshot on disk: cable out still has products
     yield
 
 
@@ -149,6 +152,7 @@ def health() -> dict:
         "groq_keys": keypool.health(),  # count, and per 1-based index: available / minute_limited / day_exhausted
         "model": METRICS.snapshot(),  # calls, retries, accepted, rejected by reason, per style, tokens today
         "fiches": fiches_report(),
+        "finall_api": finall.health(),  # whether the platform API answered, and the age of the on-disk snapshot
     }
 
 

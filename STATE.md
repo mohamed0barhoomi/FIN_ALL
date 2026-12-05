@@ -7,6 +7,8 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
+**FinAll API integration — stage 1 of 5 DONE (client + snapshot, pure addition), 609 passed + 1 live test skipped.** Rollback before it: f5a3e9c. assistant/finall/client.py (7 read tools), snapshot in data/cache/, /health finall_api. Nothing in the pipeline uses it yet. Live smoke test by hand, once Django runs: `$env:FINALL_LIVE_TESTS='1'; .\.venv\Scripts\python.exe -m pytest -q assistant/tests/test_finall_client.py -k live`. Until stage 5 moves us to :8001, our backend on :8000 collides with their Django: the default FINALL_API_BASE then reaches OUR server, which answers 404 -> "unavailable" (no crash). Next: stage 2 (swap the product source).
+
 **Courtesy phrases set the first-turn style — DONE, 583 passed.** "ahla bik", "marhba", "labes", "sbe7 el khir", "ey", "y3aychek" -> Arabizi on a fresh session; "أهلا بيك" -> Arabic script; "bonjour" -> fr; "hello" -> en; an established style is kept ("ok" in a French session stays French). SPEC wording pending approval.
 
 **Reply length cap — DONE, 550 passed.** MAX_COMPLETION_TOKENS=160, at most three sentences in system.md, validator too_long (2 x the summaries + 40). Live Groq, demo stories: prompt ~660, completion ~110 tokens per call (was 670 + 397). Open: at 160, 4 / 20 gpt-oss calls are cut (400 json_validate_failed -> template); 220 measured 19 / 20. SPEC "Model output and validator" does not yet list too_long (needs approval).
