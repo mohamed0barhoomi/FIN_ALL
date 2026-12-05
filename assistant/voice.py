@@ -4,7 +4,8 @@ worker pool).
 STT, server-side only (the browser recognizer locks one language and uploads to Google; it is no longer the path):
   a) groq_whisper (default, not in secure mode): whisper-large-v3 on Groq, same key pool as the chat (keypool.py), the audio sent from
      memory. The audio LEAVES THE MACHINE (to Groq).
-  b) faster_whisper: local "small", CPU int8, VAD; used in secure mode, when STT_PROVIDER=faster_whisper, when no
+  b) faster_whisper: local WHISPER_MODEL (small, CPU int8, beam 5, VAD; all WHISPER_* settings), optional
+     WHISPER_MODEL_TN when the language is locked to "ar" (Dalila's two-model switch); used in secure mode, when STT_PROVIDER=faster_whisper, when no
      Groq key is set, and when Groq fails (unreachable, 429, any error). Nothing leaves the machine.
   Language: forced to "ar" when the UI language is tn or ar (a short Derja utterance gives auto-detection too
   little signal and it guesses French); fr / en forced likewise; auto only with no hint.
@@ -19,6 +20,7 @@ from __future__ import annotations
 import hashlib
 import io
 import logging
+import os
 import re
 import threading
 import time
@@ -83,21 +85,53 @@ def stt_path(secure: bool = False) -> str:
 
 # ------------------------------------------------------------------ local faster-whisper
 
+# Two slots, as in Dalila's get_whisper_model: None = not loaded yet, False = the Tunisian model failed to load
+# (never retried: a missing Derja model must never break speech, the general model answers).
 _model = None
+_model_tn = None
 _model_lock = threading.Lock()
 _stt_slot = threading.Semaphore(1)
 
+_PROBE_LANGS = ("fr", "ar", "en")
+LOW_LOGPROB = -0.75
+HIGH_NO_SPEECH = 0.65
+_RUNNER_UP = {"fr": "ar", "ar": "fr", "en": "ar"}
 
-def whisper():
-    """The WhisperModel singleton, loaded on first use (first load downloads ~0.5 GB, then it is cached)."""
-    global _model
+
+def beam_size() -> int:
+    return max(1, min(5, int(settings.whisper_beam_size)))  # Dalila's clamp
+
+
+def whisper(lang_hint: Optional[str] = None):
+    """(WhisperModel, name). Ported from Dalila's get_whisper_model (voice.py 562-599): WHISPER_MODEL_TN when
+    lang_hint == "tn" and it is set, else WHISPER_MODEL (cpu_threads=min(8, cpu_count)). Loaded on first use."""
+    global _model, _model_tn
+    tn_name = (settings.whisper_model_tn or "").strip()
+    if (lang_hint or "").lower().strip() == "tn" and tn_name:
+        if _model_tn is None:
+            with _model_lock:
+                if _model_tn is None:
+                    try:
+                        from faster_whisper import WhisperModel
+                        _model_tn = WhisperModel(tn_name, device=settings.whisper_device,
+                                                 compute_type=settings.whisper_compute_type)
+                        log.info("faster-whisper Tunisian model %s loaded", tn_name)
+                    except Exception:
+                        log.warning("Failed to load WHISPER_MODEL_TN='%s'; falling back to '%s'", tn_name,
+                                    settings.whisper_model)
+                        _model_tn = False
+        if _model_tn not in (None, False):
+            return _model_tn, tn_name
     if _model is None:
         with _model_lock:
             if _model is None:
                 from faster_whisper import WhisperModel  # heavy import: only when voice is used
-                _model = WhisperModel("small", device="cpu", compute_type="int8")
-                log.info("faster-whisper small (cpu, int8) loaded")
-    return _model
+                _model = WhisperModel(settings.whisper_model, device=settings.whisper_device,
+                                      compute_type=settings.whisper_compute_type,
+                                      cpu_threads=min(8, os.cpu_count() or 4))
+                log.info("faster-whisper %s (%s, %s) loaded", settings.whisper_model, settings.whisper_device,
+                         settings.whisper_compute_type)
+    return _model, settings.whisper_model
 
 
 def warm_in_background() -> None:
@@ -114,15 +148,67 @@ class SttBusy(Exception):
     pass
 
 
+def _probe_language(model, audio_np) -> tuple[str, float]:
+    """Stage 1 (Dalila): lock the language to fr / ar / en on the first 6 s, no prompt."""
+    try:
+        _lang, _p, all_probs = model.detect_language(audio_np[: 16000 * 6])
+        probs = {code: p for code, p in all_probs if code in _PROBE_LANGS}
+        if probs:
+            best = max(probs, key=probs.get)
+            return best, float(probs[best])
+    except Exception:
+        log.debug("language probe failed; defaulting to fr", exc_info=True)
+    return "fr", 0.0
+
+
+def _decode(model, audio_np, language: str):
+    segments, info = model.transcribe(audio_np, language=language, beam_size=beam_size(), best_of=1,
+                                      word_timestamps=settings.whisper_word_timestamps, vad_filter=True,
+                                      condition_on_previous_text=False)
+    segs = list(segments)  # lazy: decoding happens here
+    text = " ".join(s.text.strip() for s in segs if s.text.strip()).strip()
+    lps = [float(s.avg_logprob) for s in segs if getattr(s, "avg_logprob", None) is not None]
+    nsp = [float(s.no_speech_prob) for s in segs if getattr(s, "no_speech_prob", None) is not None]
+    return text, (sum(lps) / len(lps) if lps else -9.9), (max(nsp) if nsp else 0.0)
+
+
 def transcribe_local(audio: bytes, language: Optional[str]) -> tuple[str, Optional[str], Optional[float]]:
+    """-> (raw text, language decoded, probe probability or None when the language was forced).
+
+    language forced (tn/ar -> "ar", fr, en): one decode. None: stage-1 probe locks fr/ar/en; if pass 1 is poor
+    (mean logprob < -0.75 or no-speech > 0.65), WHISPER_SECOND_PASS re-decodes once in the runner-up language
+    inside WHISPER_RETRY_BUDGET_SECONDS and keeps the more confident one. Locked "ar" + WHISPER_MODEL_TN set
+    -> the Tunisian model (or the general one if it failed to load)."""
     if not _stt_slot.acquire(timeout=STT_WAIT_SECONDS):
         raise SttBusy()
     try:
-        segments, info = whisper().transcribe(io.BytesIO(audio), language=language, vad_filter=True, beam_size=1)
-        raw = " ".join(s.text.strip() for s in segments).strip()  # segments is lazy: decoding happens here
+        from faster_whisper import decode_audio
+        t0 = time.perf_counter()
+        audio_np = decode_audio(io.BytesIO(audio), sampling_rate=16000)
+        model, name = whisper()
+        prob = None
+        locked = language
+        if locked is None:
+            locked, prob = _probe_language(model, audio_np)
+        if locked == "ar" and (settings.whisper_model_tn or "").strip():
+            model, name = whisper(lang_hint="tn")
+        t1 = time.perf_counter()
+        text, lp, nsp = _decode(model, audio_np, locked)
+        first = time.perf_counter() - t1
+        if (language is None and settings.whisper_second_pass and (lp < LOW_LOGPROB or nsp > HIGH_NO_SPEECH)
+                and settings.whisper_retry_budget_seconds - (time.perf_counter() - t0) > first * 1.15 + 0.1):
+            alt_lang = _RUNNER_UP[locked]
+            try:
+                alt_text, alt_lp, _ = _decode(model, audio_np, alt_lang)
+                if alt_text and alt_lp > lp:
+                    text, locked = alt_text, alt_lang
+            except Exception:
+                log.debug("second pass (%s) failed; keeping pass 1", alt_lang, exc_info=True)
+        log.info("local STT %s, lang %s, beam %d: %d ms", name, locked, beam_size(),
+                 int((time.perf_counter() - t0) * 1000))
     finally:
         _stt_slot.release()
-    return raw, info.language, round(float(info.language_probability), 3)
+    return text, locked, (round(prob, 3) if prob is not None else None)
 
 
 # ------------------------------------------------------------------ Groq Whisper
@@ -135,6 +221,14 @@ class GroqSttError(Exception):
 
 _LANG_NAMES = {"arabic": "ar", "french": "fr", "english": "en"}
 
+# T1.1: with the language, a short prompt in the visitor's words biases Whisper toward the finance vocabulary it
+# otherwise mishears (كريدي heard كريد / كريجي, دينار heard دينارن). Vocabulary only, no sentence to echo back.
+STT_PROMPTS = {
+    "ar": "كريدي، قرض، سلفة، توفير، تأمين صحي، محفظة، دينار، مية، ألف، مليون، في الشهر",
+    "fr": "crédit, microcrédit, prêt, épargne, assurance santé, portefeuille, dinars, par mois",
+    "en": "credit, microcredit, loan, savings, health insurance, wallet, dinars, per month",
+}
+
 
 def transcribe_groq(audio: bytes, language: Optional[str], filename: str, content_type: str) -> tuple[str, Optional[str]]:
     """POST /audio/transcriptions on Groq (openai 3.63 SDK: audio.transcriptions.create, checked with inspect),
@@ -146,6 +240,8 @@ def transcribe_groq(audio: bytes, language: Optional[str], filename: str, conten
     if pool is None:
         raise GroqSttError("all_keys_exhausted", "no key")
     kwargs = {"language": language} if language else {}
+    if settings.groq_stt_prompt and language in STT_PROMPTS:
+        kwargs["prompt"] = STT_PROMPTS[language]
 
     def op(client, remaining):
         return client.audio.transcriptions.with_raw_response.create(

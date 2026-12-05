@@ -127,6 +127,13 @@ def _number_token(tok: str) -> Optional[tuple[str, float]]:
     low = tok.lower()
     if low.startswith("و") and len(low) > 2 and _number_token(low[1:]):  # "وخمسة": and-five
         return _number_token(low[1:])
+    # The preposition bi- glued to a number word, as Whisper writes it: "بثلاثة ألاف" = "with three thousand".
+    for prefix in ("بـ", "ب"):
+        rest = low[len(prefix):]
+        if low.startswith(prefix) and len(rest) > 2 and not rest[0].isdigit():
+            word = _number_token(rest)
+            if word is not None:
+                return word
     if _DIGIT_TOKEN_RE.fullmatch(low):
         return "digit", float(low.replace(",", "."))
     for kind, table in (("unit", _UNIT_WORDS), ("hundred", _HUNDRED_WORDS), ("thousand", _THOUSAND_WORDS),

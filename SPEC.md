@@ -226,6 +226,11 @@ commitment wording (garanti, مضمون, accepté).
     GROQ_DEMO_KEY_INDEX=     # 1-based key reserved for the pitch (prod: first; test: only once the others are day-exhausted)
     GROQ_WAIT_MAX_S=20       # every key busy: wait at most this for one to free up, inside the request budget
     GROQ_MODEL=
+    GROQ_STT_MODEL=whisper-large-v3   GROQ_STT_PROMPT=true   # language + finance vocabulary prompt sent to Groq
+    WHISPER_MODEL=small      WHISPER_MODEL_TN=      # TN: optional Derja CTranslate2 model, used when the language is "ar"
+    WHISPER_DEVICE=cpu       WHISPER_COMPUTE_TYPE=int8
+    WHISPER_BEAM_SIZE=5      # clamped 1..5; 5 because local whisper is the fallback (Dalila: 1, primary path)
+    WHISPER_WORD_TIMESTAMPS=true   WHISPER_SECOND_PASS=true   WHISPER_RETRY_BUDGET_SECONDS=5
     ANTHROPIC_API_KEY=       CLAUDE_MODEL=claude-haiku-5-5
     OLLAMA_BASE_URL=http://127.0.0.1:11434/v1   OLLAMA_MODEL=
     DAILY_TOKEN_BUDGET=

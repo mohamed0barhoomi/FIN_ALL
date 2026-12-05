@@ -4,6 +4,7 @@ Privacy is the point: the audio never touches the disk, and in secure mode the t
 """
 
 import hashlib
+import logging
 
 import httpx2
 import pytest
@@ -275,3 +276,118 @@ def test_health_names_the_active_stt_path(client, groq_on, monkeypatch):
 ])
 def test_finance_stt_fixes(raw, fixed):
     assert voice.fix_stt(raw) == fixed
+
+
+# ------------------------------------------------------------------ whisper settings, two-model switch, Groq prompt
+
+import faster_whisper
+import numpy as np
+from types import SimpleNamespace
+
+from assistant.settings import Settings
+
+
+def test_whisper_settings_defaults_and_empty_means_default():
+    s = Settings(_env_file=None, whisper_beam_size="", whisper_model="", whisper_model_tn="", whisper_device="",
+                 whisper_compute_type="", whisper_word_timestamps="", whisper_second_pass="",
+                 whisper_retry_budget_seconds="", groq_stt_model="")
+    assert (s.whisper_model, s.whisper_model_tn, s.whisper_device, s.whisper_compute_type) == ("small", "", "cpu", "int8")
+    assert s.whisper_beam_size == 5  # ours is the fallback: accuracy over speed (Dalila ships 1)
+    assert s.whisper_word_timestamps and s.whisper_second_pass and s.whisper_retry_budget_seconds == 5.0
+    assert s.groq_stt_model == "whisper-large-v3"
+    assert Settings(_env_file=None, whisper_beam_size="2", whisper_model="medium").whisper_beam_size == 2
+
+
+@pytest.mark.parametrize("value, used", [(0, 1), (-3, 1), (1, 1), (5, 5), (9, 5)])
+def test_beam_size_is_clamped_like_dalila(monkeypatch, value, used):
+    monkeypatch.setattr(settings, "whisper_beam_size", value)
+    assert voice.beam_size() == used
+
+
+class FakeWhisper:
+    loads = []
+
+    def __init__(self, name, device="auto", compute_type="default", **kw):
+        if name == "broken-tn":
+            raise OSError("model not found")
+        self.name, self.kw, self.calls = name, kw, []
+        FakeWhisper.loads.append((name, kw))
+
+    def detect_language(self, audio):
+        return "ar", 0.6, [("ar", 0.6), ("fa", 0.3), ("fr", 0.1)]
+
+    def transcribe(self, audio, language=None, **kw):
+        self.calls.append((language, kw))
+        quality = self.quality.get(language, -0.2) if hasattr(self, "quality") else -0.2
+        return iter([SimpleNamespace(text=f"{self.name}:{language}", avg_logprob=quality, no_speech_prob=0.1)]), None
+
+
+@pytest.fixture
+def fake_whisper(monkeypatch):
+    FakeWhisper.loads = []
+    monkeypatch.setattr(faster_whisper, "WhisperModel", FakeWhisper)
+    monkeypatch.setattr(faster_whisper, "decode_audio", lambda f, sampling_rate=16000: np.zeros(16000, dtype=np.float32))
+    monkeypatch.setattr(voice, "_model", None)
+    monkeypatch.setattr(voice, "_model_tn", None)
+    monkeypatch.setattr(settings, "whisper_model", "small")
+    monkeypatch.setattr(settings, "whisper_model_tn", "")
+    monkeypatch.setattr(settings, "whisper_beam_size", 5)
+    return FakeWhisper
+
+
+def test_general_model_settings_and_cpu_threads(fake_whisper):
+    import os
+    text, lang, prob = voice.transcribe_local(AUDIO, "fr")
+    assert (text, lang, prob) == ("small:fr", "fr", None)
+    name, kw = fake_whisper.loads[0]
+    assert name == "small" and kw["cpu_threads"] == min(8, os.cpu_count() or 4)
+    assert voice._model.calls[0][1]["beam_size"] == 5 and voice._model.calls[0][1]["word_timestamps"] is True
+
+
+def test_tunisian_model_when_language_is_locked_to_ar(fake_whisper, monkeypatch):
+    monkeypatch.setattr(settings, "whisper_model_tn", "derja-ct2")
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "derja-ct2:ar"
+    assert voice.transcribe_local(AUDIO, "fr")[0] == "small:fr"
+    assert voice.transcribe_local(AUDIO, None)[0] == "derja-ct2:ar"  # stage-1 probe locked "ar"
+    assert [n for n, _ in fake_whisper.loads] == ["small", "derja-ct2"]
+    assert "cpu_threads" not in fake_whisper.loads[1][1]  # as in Dalila: only the general model sets it
+
+
+def test_no_tunisian_model_configured_means_the_general_one(fake_whisper):
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"
+    assert [n for n, _ in fake_whisper.loads] == ["small"]
+
+
+def test_failed_tunisian_model_is_never_retried_and_speech_still_works(fake_whisper, monkeypatch, caplog):
+    monkeypatch.setattr(settings, "whisper_model_tn", "broken-tn")
+    caplog.set_level(logging.WARNING, logger="finall.voice")
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"
+    assert voice._model_tn is False and "Failed to load WHISPER_MODEL_TN='broken-tn'" in caplog.text
+    caplog.clear()
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"
+    assert "Failed to load" not in caplog.text  # the False sentinel: no second attempt
+
+
+def test_second_pass_only_for_auto_language_and_keeps_the_better_decode(fake_whisper, monkeypatch):
+    voice.whisper()
+    voice._model.quality = {"ar": -1.2, "fr": -0.3}  # the probe says ar, but the ar decode is poor
+    assert voice.transcribe_local(AUDIO, None)[:2] == ("small:fr", "fr")
+    voice._model.calls.clear()
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"  # forced language: one decode, no second pass
+    assert len(voice._model.calls) == 1
+    monkeypatch.setattr(settings, "whisper_second_pass", False)
+    voice._model.calls.clear()
+    assert voice.transcribe_local(AUDIO, None)[0] == "small:ar" and len(voice._model.calls) == 1
+
+
+def test_groq_gets_the_language_and_the_finance_prompt(groq_on, groq_mock, local_mock, monkeypatch):
+    voice.transcribe(AUDIO, "tn")
+    body = _form(groq_mock["requests"][0])
+    assert b'name="prompt"' in body and voice.STT_PROMPTS["ar"].encode() in body
+    assert b'name="language"' in body
+    monkeypatch.setattr(settings, "groq_stt_prompt", False)
+    voice.transcribe(AUDIO, "tn")
+    assert b'name="prompt"' not in _form(groq_mock["requests"][1])
+    monkeypatch.setattr(settings, "groq_stt_prompt", True)
+    voice.transcribe(AUDIO, None)
+    assert b'name="prompt"' not in _form(groq_mock["requests"][2])  # no language, no prompt to bias with

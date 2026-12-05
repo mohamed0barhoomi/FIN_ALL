@@ -57,7 +57,18 @@ class Settings(BaseSettings):
     # Secure mode, a missing key, or Groq unreachable / 429 -> local faster-whisper whatever this says.
     stt_provider: Literal["groq_whisper", "faster_whisper"] = "groq_whisper"
     groq_stt_model: str = "whisper-large-v3"  # whisper-large-v3-turbo if latency hurts
+    groq_stt_prompt: bool = True  # send a short finance vocabulary prompt with the language (T1.1)
     stt_timeout_seconds: float = 15.0
+    # Local faster-whisper, the FALLBACK (secure mode, no network, Groq down): it can afford to be slower and more
+    # accurate than Dalila's primary path, hence beam 5 (Dalila ships 1). Changed in .env, applied on restart.
+    whisper_model: str = "small"
+    whisper_model_tn: str = ""  # optional Derja-tuned CTranslate2 model, used when the language is locked to "ar"
+    whisper_device: str = "cpu"
+    whisper_compute_type: str = "int8"
+    whisper_beam_size: int = 5  # clamped to 1..5 where it is used
+    whisper_word_timestamps: bool = True
+    whisper_second_pass: bool = True  # auto language only: one re-decode in the runner-up language if pass 1 is poor
+    whisper_retry_budget_seconds: float = 5.0
     # Load faster-whisper in the background at startup (off = load on the first local transcription)
     stt_warmup: bool = True
 
@@ -67,7 +78,9 @@ class Settings(BaseSettings):
         "groq_base_url", "model_timeout_seconds", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
         "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",
-        "stt_provider", "groq_stt_model", "stt_timeout_seconds", "groq_wait_max_s",
+        "stt_provider", "groq_stt_model", "stt_timeout_seconds", "groq_wait_max_s", "groq_stt_prompt",
+        "whisper_model", "whisper_model_tn", "whisper_device", "whisper_compute_type", "whisper_beam_size",
+        "whisper_word_timestamps", "whisper_second_pass", "whisper_retry_budget_seconds",
         mode="before",
     )
     @classmethod

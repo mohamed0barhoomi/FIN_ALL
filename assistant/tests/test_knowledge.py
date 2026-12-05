@@ -334,6 +334,9 @@ def test_a_hyphen_after_a_letter_is_not_a_minus_sign():
     ("ألف و خمسة مية دينار", 1500, "explicit_dinar"),
     ("ألف وخمسمية دينار", 1500, "explicit_dinar"),
     ("mille cinq cents dinars", 1500, "explicit_dinar"),
+    ("نحب كريدي بثلاثة ألاف دينار", 3000, "explicit_dinar"),  # whisper beam 5, bi- glued to the number
+    ("بمية دينار", 100, "explicit_dinar"),
+    ("خمسة مئة دينار", 500, "explicit_dinar"),
     ("deux mille dinars", 2000, "explicit_dinar"),
     ("khamsa mlayen", 5000, "tunisian_millimes"),
     ("melyoun", 1000, "tunisian_millimes"),

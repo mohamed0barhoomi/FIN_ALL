@@ -7,6 +7,8 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
+**Whisper settings + two-model switch + Groq prompt — DONE, 327 passed** (rollback before it: 624a2de). WHISPER_* in .env, applied on backend restart. Local latency (this machine, synthetic clips): beam 1 1.9-2.2 s, beam 5 2.2-3.1 s (word timestamps on), 1.9-2.6 s (off). WHISPER_MODEL_TN empty: the hook exists.
+
 **Groq key pool (assistant/providers/keypool.py) — DONE offline, 312 passed.** GROQ_API_KEYS (comma-separated), GROQ_DEMO_KEY_INDEX (pitch key: kept back in LLM_MODE=test, first in prod), GROQ_WAIT_MAX_S. /health -> groq_keys shows the count and each index's state. The user pastes the keys into .env; the agent never reads it. **Before the pitch: set LLM_MODE=prod** so the reserved key goes first.
 
 ## Current phase
