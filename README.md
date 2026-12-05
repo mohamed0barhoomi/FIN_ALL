@@ -1,0 +1,79 @@
+# FinAll — assistant conversationnel
+
+Un chatbot d'inclusion financière pour la Tunisie. Il répond en derja (écriture arabe ou arabizi), en arabe, en
+français et en anglais, par texte ou par la voix. Il explique les notions financières, comme le crédit, l'épargne
+ou l'assurance, et il oriente vers les produits de la plateforme FinAll.
+
+Le principe : **le code décide, le modèle reformule.** Les produits proposés sont ceux que renvoie l'API de la
+plateforme (`recommend_products`), dans l'ordre de la plateforme. Le modèle de langage ne fait que les reformuler.
+Un validateur contrôle chacune de ses réponses. Si la réponse est rejetée, ou si aucun modèle n'est configuré,
+un gabarit répond à sa place, et le bot continue de fonctionner.
+
+Ce qu'il refuse de faire :
+- **citer un prix ou un chiffre qu'on ne lui a pas donné** : un nombre absent des données est rejeté ;
+- **proposer un produit qui ne vient pas de l'API de la plateforme** : il n'a aucun catalogue à lui. Si la
+  plateforme est injoignable et qu'il n'a pas de copie locale, il le dit et n'invente rien.
+
+## Lancer le projet
+
+Prérequis : Python 3 (testé avec 3.14), et Node.js pour l'interface.
+
+    python -m venv .venv
+    .venv\Scripts\python.exe -m pip install -r requirements.txt
+    copy .env.example .env
+
+Complète les valeurs vides de `.env`. Sans aucune clé, le bot marche quand même : il répond
+alors uniquement avec le gabarit.
+
+Le backend :
+
+    .venv\Scripts\python.exe -m uvicorn assistant.api:app --port 8000 --host 127.0.0.1
+
+**Attention au port.** Aujourd'hui, le backend écoute sur 8000, comme le Django de la plateforme. Les deux ne
+peuvent pas tourner ensemble sur ce port. Il est prévu de passer l'assistant sur 8765 (voir STATE.md). En
+attendant, lance-le sur un autre port, et mets ce même port dans le proxy de `frontend/vite.config.js`.
+
+L'interface (React/Vite) :
+
+    cd frontend
+    npm install
+    npx vite --port 5173 --host 127.0.0.1
+
+Ouvre ensuite http://127.0.0.1:5173. Les tests :
+
+    .venv\Scripts\python.exe -m pytest -q
+
+## Ton installation est-elle saine ?
+
+Une seule commande :
+
+    python check_providers.py --preflight
+
+Elle n'appelle aucun modèle et n'affiche aucun secret. Elle vérifie, et marque chaque point PASS ou FAIL :
+- `.env` ;
+- les couches de modèle configurées (leur nom seulement) ;
+- les deux lexiques ;
+- les fiches notions ;
+- l'accès à la plateforme ;
+- les copies hors ligne (produits et agences) ;
+- le port.
+
+Chaque FAIL s'affiche avec ce qu'il faut faire pour le corriger.
+
+## La capture hors ligne (à faire une fois)
+
+Sur la machine où tourne la plateforme, avec Django démarré, depuis la racine du dépôt :
+
+    python capture_seed.py
+    git add data/seed/ && git commit -m "Offline seed captured from the platform"
+
+Le script n'a besoin que de la bibliothèque standard de Python. **Sans cette capture, il n'y a aucun produit hors
+ligne** : si la plateforme est injoignable, le bot dit qu'il n'a pas de copie locale, et il ne propose que
+d'expliquer des notions.
+
+## Où trouver le reste
+
+- **INTEGRATION.md** : ce qui doit être présent (lexiques, `data/cache/`, `data/seed/`), ce qui se passe quand ça manque, et la procédure de capture.
+- **STATE.md** : où en est le travail, ce qui est fait et ce qui reste à faire.
+- **DECISIONS.md** : pourquoi les choses sont faites ainsi.
+- **SPEC.md** : l'architecture.
