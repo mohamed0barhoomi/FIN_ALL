@@ -7,7 +7,11 @@ Rules (pinned with the user before Phase 3):
   total-amount band, then fiche id. Never file order, institution, or a hardcoded priority.
 - Notion search goes through the Derja language layer, so Arabizi and Arabic-script queries match.
 
-Check the JSON files by hand:  .\\.venv\\Scripts\\python.exe -m assistant.knowledge.store
+- Loading degrades, never dies: an invalid or duplicated fiche is skipped and reported (stderr line
+  at import, fiches_report() for GET /health); valid fiches still load.
+
+Strict pre-flight check of the JSON files (exit 1 on any reject):
+    .\\.venv\\Scripts\\python.exe -m assistant.knowledge.store
 """
 
 from __future__ import annotations
@@ -15,12 +19,13 @@ from __future__ import annotations
 import json
 import math
 import re
+import sys
 import unicodedata
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from assistant.lang.derja import normalize_tunisian_query
 
@@ -74,14 +79,18 @@ class Offre(_Fiche):
     montant_max_dt: Optional[float] = None
     prime_dt_mois: Optional[float] = None  # monthly premium (insurance)
     mensualite_min_dt: Optional[float] = None  # smallest monthly payment (credit instalment, savings deposit)
+    duree_min_mois: Optional[int] = None  # duration band in months (credit term, savings lock-in...);
+    duree_max_mois: Optional[int] = None  # schema frozen now, filtering on it NOT implemented yet
     garanties: list[str] = []
     exclusions: list[str] = []
     pieces: list[str] = []
 
     @model_validator(mode="after")
-    def _band_is_ordered(self) -> "Offre":
-        if self.montant_min_dt is not None and self.montant_max_dt is not None and self.montant_min_dt > self.montant_max_dt:
-            raise ValueError(f"{self.id}: montant_min_dt > montant_max_dt")
+    def _bands_are_ordered(self) -> "Offre":
+        for lo, hi in (("montant_min_dt", "montant_max_dt"), ("duree_min_mois", "duree_max_mois")):
+            a, b = getattr(self, lo), getattr(self, hi)
+            if a is not None and b is not None and a > b:
+                raise ValueError(f"{lo} > {hi}")
         return self
 
     @property
@@ -123,39 +132,97 @@ class FactsPack(BaseModel):
 
 # --------------------------------------------------------------------------- loading
 
-class KnowledgeError(ValueError):
-    pass
+# Degrade, never die: one bad fiche costs that fiche, not the demo. Invalid fiches are skipped
+# (never recommended) and reported; only the pre-flight check (`python -m ...store`) is strict.
+
+class Reject(BaseModel):
+    id: str  # fiche id, "#<position>" if it has none, or the file name for a file-level failure
+    reason: str
 
 
-def _load(path: Path, model: type[_Fiche]) -> list:
-    raw = json.loads(path.read_text(encoding="utf-8"))
+def _reason(exc: Exception) -> str:
+    if isinstance(exc, ValidationError):
+        return "; ".join(f"{'.'.join(str(p) for p in e['loc']) or '(fiche)'}: {e['msg']}" for e in exc.errors())
+    return f"{type(exc).__name__}: {exc}"
+
+
+def _load(path: Path, model: type[_Fiche]) -> tuple[list, list[Reject]]:
+    """Return (valid fiches, rejects). Never raises for content problems."""
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:  # missing file, invalid JSON
+        return [], [Reject(id=path.name, reason=_reason(exc))]
     if not isinstance(raw, list):
-        raise KnowledgeError(f"{path.name}: top level must be a JSON list of fiches")
-    items, errors = [], []
+        return [], [Reject(id=path.name, reason="top level must be a JSON list of fiches")]
+    valid, rejects = [], []
     for pos, entry in enumerate(raw):
-        label = entry.get("id", f"#{pos}") if isinstance(entry, dict) else f"#{pos}"
+        label = str(entry.get("id") or f"#{pos}") if isinstance(entry, dict) else f"#{pos}"
         try:
-            items.append(model.model_validate(entry))
-        except Exception as exc:  # pydantic ValidationError, listed per fiche
-            errors.append(f"{path.name} {label}: {exc}")
-    seen: set[str] = set()
-    for it in items:
-        if it.id in seen:
-            errors.append(f"{path.name} {it.id}: duplicate id")
-        seen.add(it.id)
-    if errors:
-        raise KnowledgeError("\n".join(errors))
-    return items
+            valid.append(model.model_validate(entry))
+        except Exception as exc:
+            rejects.append(Reject(id=label, reason=_reason(exc)))
+    # A duplicated id is ambiguous (the UI draws cards from ids): reject every copy, keep none.
+    counts: dict[str, int] = {}
+    for it in valid:
+        counts[it.id] = counts.get(it.id, 0) + 1
+    dupes = {i for i, c in counts.items() if c > 1}
+    for i in sorted(dupes):
+        rejects.append(Reject(id=i, reason=f"duplicate id ({counts[i]} fiches) — all copies rejected"))
+    return [it for it in valid if it.id not in dupes], rejects
 
 
 @lru_cache(maxsize=1)
+def _offres_loaded() -> tuple[tuple[Offre, ...], tuple[Reject, ...]]:
+    valid, rejects = _load(OFFRES_FILE, Offre)
+    return tuple(valid), tuple(rejects)
+
+
+@lru_cache(maxsize=1)
+def _notions_loaded() -> tuple[tuple[Notion, ...], tuple[Reject, ...]]:
+    valid, rejects = _load(NOTIONS_FILE, Notion)
+    return tuple(valid), tuple(rejects)
+
+
 def load_offres() -> tuple[Offre, ...]:
-    return tuple(_load(OFFRES_FILE, Offre))
+    return _offres_loaded()[0]
 
 
-@lru_cache(maxsize=1)
 def load_notions() -> tuple[Notion, ...]:
-    return tuple(_load(NOTIONS_FILE, Notion))
+    return _notions_loaded()[0]
+
+
+def fiches_report() -> dict:
+    """Counts and rejects, for the startup line and GET /health (Phase 3)."""
+    report = {}
+    for name, (valid, rejects) in (("offres", _offres_loaded()), ("notions", _notions_loaded())):
+        report[name] = {
+            "chargees": len(valid),
+            "rejetees": len(rejects),
+            "rejets": [r.model_dump() for r in rejects],
+        }
+    return report
+
+
+def _safe_stderr(line: str) -> None:
+    # A Windows console may be cp1252: an Arabic id must not raise UnicodeEncodeError at import.
+    enc = getattr(sys.stderr, "encoding", None) or "utf-8"
+    sys.stderr.write(line.encode(enc, errors="replace").decode(enc) + "\n")
+
+
+def _startup_line() -> None:
+    """One summary line at import (uvicorn startup), plus one line per rejected fiche. Never raises."""
+    try:
+        r = fiches_report()
+        _safe_stderr(f"[fiches] offres: {r['offres']['chargees']} loaded, {r['offres']['rejetees']} REJECTED | "
+                     f"notions: {r['notions']['chargees']} loaded, {r['notions']['rejetees']} REJECTED")
+        for name in ("offres", "notions"):
+            for rej in r[name]["rejets"]:
+                _safe_stderr(f"[fiches] REJECTED {name} {rej['id']}: {rej['reason']}")
+    except Exception as exc:  # reporting must never be what kills the bot
+        try:
+            _safe_stderr(f"[fiches] report failed: {type(exc).__name__}")
+        except Exception:
+            pass
 
 
 # --------------------------------------------------------------------------- offers
@@ -276,7 +343,24 @@ def build_facts(
     return FactsPack(intent=intent, lang=lang, script=script, need=need, offers=found_offres, notions=found_notions)
 
 
-if __name__ == "__main__":
+def _preflight() -> int:
+    """Strict check for whoever edits the JSON files: any reject -> list them all, exit 1."""
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")  # cp1252 console + Arabic text must not crash the check
+    r = fiches_report()
+    bad = [(name, rej) for name in ("offres", "notions") for rej in r[name]["rejets"]]
+    for name, rej in bad:
+        print(f"ERREUR {name} {rej['id']}: {rej['reason']}")
+    if bad:
+        print(f"ÉCHEC: {len(bad)} fiche(s) rejetée(s). Elles ne seront jamais recommandées tant qu'elles ne sont pas corrigées.")
+        return 1
     o, n = load_offres(), load_notions()
     print(f"OK: {len(o)} offres, {len(n)} notions "
           f"({sum(x.fictif for x in o)} offres fictives, {sum(x.fictif for x in n)} notions fictives)")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(_preflight())
+else:
+    _startup_line()

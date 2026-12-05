@@ -5,6 +5,7 @@ import json
 import pytest
 from pydantic import ValidationError
 
+from assistant.knowledge import store
 from assistant.knowledge.amounts import extract_amounts
 from assistant.knowledge.store import (
     MAX_OFFERS, NOTIONS_FILE, OFFRES_FILE, FactsPack, Need, Notion, Offre,
@@ -36,8 +37,39 @@ def test_amount_credit_total_with_duration():
 
 
 def test_amounts_never_expose_square_metres():
-    assert set(extract_amounts("prix 500 DT/m2").model_dump()) == {"montant_total_dt", "montant_mensuel_dt", "duree_mois"}
-    assert extract_amounts("prix 500 DT/m2").model_dump() == {"montant_total_dt": None, "montant_mensuel_dt": None, "duree_mois": None}
+    a = extract_amounts("prix 500 DT/m2")
+    assert set(a.model_dump()) == {"montant_total_dt", "montant_mensuel_dt", "duree_mois", "periodicite_autre"}
+    assert all(v is None for v in a.model_dump().values())
+
+
+@pytest.mark.parametrize("text", [
+    "prime chahria 20 dinar", "prime chahri 20 dinar", "prime chhari 20 dinar",
+    "prime shahri 20 dinar", "prime shahria 20 dinar", "prime ch-hari 20 dinar",
+    "20 dinar chahria", "20 dinar shahri", "20 dinar ch-hari",
+])
+def test_arabizi_monthly_adjective(text):
+    a = extract_amounts(text)
+    assert (a.montant_mensuel_dt, a.montant_total_dt, a.periodicite_autre) == (20, None, None)
+
+
+@pytest.mark.parametrize("text, period", [
+    ("100 dinar fel semaine", "semaine"),
+    ("500 dinar kol 3 chhour", "trimestre"),
+    ("1200 dinar fel 3am", "annee"),
+    ("12 dinars par an", "annee"),
+])
+def test_other_periodicity_fills_neither_amount(text, period):
+    a = extract_amounts(text)
+    assert (a.montant_total_dt, a.montant_mensuel_dt, a.periodicite_autre) == (None, None, period)
+
+
+def test_frequency_is_not_a_duration():
+    a = extract_amounts("60 DT tous les 3 mois")
+    assert (a.montant_total_dt, a.montant_mensuel_dt, a.duree_mois, a.periodicite_autre) == (None, None, None, "trimestre")
+
+
+def test_month_name_is_not_a_periodicity():
+    assert extract_amounts("10 000 DT mois de mars").montant_total_dt == 10000
 
 
 # ------------------------------------------------------------------ sample fiches: integrity
@@ -68,6 +100,74 @@ def test_misspelled_fiche_key_is_rejected():
     entry["prime_dt_moi"] = entry.pop("prime_dt_mois")
     with pytest.raises(ValidationError):
         Offre.model_validate(entry)
+
+
+def test_duration_band_must_be_ordered():
+    entry = json.loads(OFFRES_FILE.read_text(encoding="utf-8"))[1]
+    entry["duree_min_mois"], entry["duree_max_mois"] = 36, 6
+    with pytest.raises(ValidationError):
+        Offre.model_validate(entry)
+
+
+# ------------------------------------------------------------------ loading degrades, never dies
+
+def _write(path, fiches):
+    path.write_text(json.dumps(fiches, ensure_ascii=False), encoding="utf-8")
+    return path
+
+
+def test_one_broken_fiche_costs_one_fiche(tmp_path):
+    good, broken = json.loads(OFFRES_FILE.read_text(encoding="utf-8"))[:2]
+    broken["prime_dt_moi"] = broken.pop("prime_dt_mois")  # 3am typo
+    valid, rejects = store._load(_write(tmp_path / "offres.json", [good, broken]), Offre)
+    assert [o.id for o in valid] == [good["id"]]
+    assert [r.id for r in rejects] == [broken["id"]]
+    assert "prime_dt_moi" in rejects[0].reason
+
+
+def test_duplicate_id_rejects_every_copy(tmp_path):
+    a, b, c = json.loads(OFFRES_FILE.read_text(encoding="utf-8"))
+    b["id"] = a["id"]
+    valid, rejects = store._load(_write(tmp_path / "offres.json", [a, b, c]), Offre)
+    assert [o.id for o in valid] == [c["id"]]
+    assert [r.id for r in rejects] == [a["id"]] and "duplicate" in rejects[0].reason
+
+
+def test_unreadable_file_degrades_to_empty(tmp_path):
+    bad = tmp_path / "offres.json"
+    bad.write_text("[ { oops ", encoding="utf-8")
+    valid, rejects = store._load(bad, Offre)
+    assert valid == [] and [r.id for r in rejects] == ["offres.json"]
+    valid, rejects = store._load(tmp_path / "missing.json", Offre)
+    assert valid == [] and len(rejects) == 1
+
+
+@pytest.fixture
+def broken_offres_file(tmp_path, monkeypatch):
+    good, broken = json.loads(OFFRES_FILE.read_text(encoding="utf-8"))[:2]
+    del broken["source"]
+    monkeypatch.setattr(store, "OFFRES_FILE", _write(tmp_path / "offres.json", [good, broken]))
+    store._offres_loaded.cache_clear()
+    yield good["id"], broken["id"]
+    store._offres_loaded.cache_clear()  # monkeypatch restores the path; drop the cached tmp content
+
+
+def test_bot_keeps_running_and_reports_rejects(broken_offres_file):
+    good_id, broken_id = broken_offres_file
+    assert [o.id for o in load_offres()] == [good_id]
+    assert [o.id for o in build_facts("besoin", Need(), lang="fr", script="latin").offers] == [good_id]
+    report = store.fiches_report()["offres"]
+    assert (report["chargees"], report["rejetees"]) == (1, 1)
+    assert report["rejets"][0]["id"] == broken_id and "source" in report["rejets"][0]["reason"]
+
+
+def test_preflight_is_strict(broken_offres_file, capsys):
+    assert store._preflight() == 1
+    assert "ERREUR" in capsys.readouterr().out
+
+
+def test_preflight_passes_on_samples():
+    assert store._preflight() == 0
 
 
 # ------------------------------------------------------------------ filtering

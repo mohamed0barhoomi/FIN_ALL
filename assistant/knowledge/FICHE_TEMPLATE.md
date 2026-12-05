@@ -11,8 +11,12 @@ Après chaque modification, vérifier les fichiers (depuis la racine du projet) 
     .\.venv\Scripts\python.exe -m assistant.knowledge.store
 
 La commande affiche `OK: N offres, M notions`, ou la liste des erreurs avec l'id de chaque fiche
-fautive. Une seule fiche invalide bloque le chargement : c'est voulu, pour qu'aucune erreur ne passe
-inaperçue le jour de la démo.
+fautive, et se termine en échec. **Lancez-la après chaque saisie.**
+
+Pendant que l'assistant tourne, une fiche invalide ne fait pas tomber le bot : elle est simplement
+ignorée (jamais recommandée) et signalée au démarrage et dans `GET /health`. Une fiche mal saisie
+est donc une offre perdue en silence pour le visiteur : d'où la vérification ci-dessus.
+Deux fiches avec le même `id` sont **toutes les deux** rejetées.
 
 ## Règles qui ne se discutent pas
 
@@ -27,7 +31,7 @@ inaperçue le jour de la démo.
    tests. Quand les vraies fiches sont saisies, ne jamais mettre une vraie institution dans une fiche
    fictive, ni un chiffre fictif dans une fiche réelle. Les fiches réelles ont `"fictif": false`.
 5. **Pas de clé en trop ni mal orthographiée.** Une clé inconnue (par exemple `prime_dt_moi`) fait
-   échouer le chargement.
+   rejeter la fiche.
 
 ## Les champs d'une offre
 
@@ -45,6 +49,7 @@ inaperçue le jour de la démo.
 | `montant_min_dt`, `montant_max_dt` | non | Fourchette du montant **total** en dinars (crédit, objectif d'épargne). `null` si sans objet. |
 | `prime_dt_mois` | non | Prime **mensuelle** d'assurance en dinars. `null` si sans objet. |
 | `mensualite_min_dt` | non | Plus petit paiement **mensuel** (mensualité de crédit, versement d'épargne). `null` si sans objet. |
+| `duree_min_mois`, `duree_max_mois` | non | Durée possible **en mois** (durée du crédit, blocage de l'épargne). 2 ans = 24. `null` si sans objet. Remplissez-les dès maintenant même si l'assistant ne filtre pas encore dessus. |
 | `garanties`, `exclusions`, `pieces` | non | Listes de phrases courtes (pièces = documents à fournir) |
 | `source.titre`, `source.date` | **oui** | Titre du document et date (`"2026-11"`) |
 | `source.url` | non | Lien vers le document officiel. `null` pour une fiche fictive. |
@@ -96,6 +101,8 @@ notion que si **tous** ses mots sont dans la question.
   "montant_max_dt": null,
   "prime_dt_mois": 12,
   "mensualite_min_dt": null,
+  "duree_min_mois": null,
+  "duree_max_mois": null,
   "garanties": ["Consultation chez un médecin généraliste", "Hospitalisation"],
   "exclusions": ["Maladies antérieures à la souscription"],
   "pieces": ["Carte d'identité nationale", "Justificatif d'activité artisanale"],
@@ -138,6 +145,8 @@ notion que si **tous** ses mots sont dans la question.
   "montant_max_dt": null,
   "prime_dt_mois": null,
   "mensualite_min_dt": null,
+  "duree_min_mois": null,
+  "duree_max_mois": null,
   "garanties": [],
   "exclusions": [],
   "pieces": [],
@@ -165,5 +174,6 @@ notion que si **tous** ses mots sont dans la question.
 ```
 
 Dans un fichier JSON, les fiches sont séparées par une virgule et entourées de `[ ]`. Pas de
-virgule après la dernière fiche. Un champ texte laissé vide (`""`) fait échouer le chargement
-pour les champs obligatoires : c'est voulu.
+virgule après la dernière fiche. Un champ obligatoire laissé vide (`""`) fait rejeter la fiche :
+c'est voulu. Attention : une erreur de syntaxe JSON (virgule oubliée, guillemet) rend **tout le
+fichier** illisible et toutes ses fiches sont perdues — encore une raison de lancer la vérification.

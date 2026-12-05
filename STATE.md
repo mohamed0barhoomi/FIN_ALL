@@ -3,19 +3,21 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, end of Phase 2 (awaiting user review).
+Last updated: 2026-12-05, end of Phase 2 + post-Phase-2 fixes.
 
 ## Current phase
 
-**Phase 0 — DONE. Phase 1 — DONE (accepted). Phase 2 — DONE, awaiting user review.** Next: **Phase 3** (do not start before the user's review and go).
+**Phase 0 — DONE. Phase 1 — DONE (accepted). Phase 2 — DONE (accepted) + post-review fixes.** Next: **Phase 3 — agree its scope with the user BEFORE writing any code.**
 
-Pending user approval: SPEC.md "Data shapes" still shows the original offer shape. Phase 2 extended it (see DECISIONS.md, Phase 2 schema line): `fictif`, `nom`, `categorie`, `montant_min_dt`, `mensualite_min_dt`, `conditions.regions`, notion `titre`, and `null` (not `0`) for an unknown amount. Update SPEC.md once the user approves.
+SPEC.md "Data shapes" is up to date (approved). The fiche schema is frozen tonight: the teammate types the real fiches from `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\FICHE_TEMPLATE.md`.
 
 ## Phase 3 — what it consumes from Phase 2 (pinned)
 
-- `from assistant.knowledge.store import Need, FactsPack, build_facts` — `build_facts(intent, need, *, lang, script, query="")` returns a `FactsPack` (intent, lang, script, need, offers 0-8 `Offre`, notions 0-2 `Notion`, property `empty`).
-- `from assistant.knowledge.amounts import extract_amounts` — `extract_amounts(text)` → `montant_total_dt`, `montant_mensuel_dt`, `duree_mois`; merge into `Need`.
-- `Need.type` is one of `paiement|epargne|credit|assurance` and is compared with `Offre.categorie`. `Need.duree_mois` is carried but no fiche field filters on it yet.
+- `from assistant.knowledge.store import Need, FactsPack, build_facts, fiches_report` — `build_facts(intent, need, *, lang, script, query="")` returns a `FactsPack` (intent, lang, script, need, offers 0-8 `Offre`, notions 0-2 `Notion`, property `empty`).
+- `fiches_report()` → `{"offres": {"chargees", "rejetees", "rejets": [{"id", "reason"}]}, "notions": {...}}` — put it as the `fiches` section of GET /health (user requirement).
+- `from assistant.knowledge.amounts import extract_amounts` — `extract_amounts(text)` → `montant_total_dt`, `montant_mensuel_dt`, `duree_mois`, `periodicite_autre`; merge the first three into `Need`. If `periodicite_autre` is set, discovery should ask "c'est par mois ?" (never convert it).
+- `Need.type` is one of `paiement|epargne|credit|assurance` and is compared with `Offre.categorie`.
+- **Not implemented yet:** filtering on `Need.duree_mois` against `Offre.duree_min_mois` / `duree_max_mois` (the fiche fields exist; the filter does not).
 - Filtering/ranking/notion-search rules are in the docstring of `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\store.py`.
 
 ## Finished and how it was verified
@@ -55,6 +57,13 @@ Phase 2 — knowledge layer (`assistant\lang\` untouched):
 - `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\FICHE_TEMPLATE.md`: schema in French, full example offer + notion, blank templates, rules (source mandatory, `null` not `0`, monthly vs total, no commitment wording).
 - `D:\Hackathon\Hackathon 3 FinAll\assistant\settings.py`: model_validator blanks `anthropic_api_key` when `llm_mode == "test"`.
 - Verified: `pytest -q` → 47 passed. `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_knowledge.py` covers the four STATE sentences, no m² leak, samples fictitious/sourced, source-less and misspelled fiches rejected, empty need → all 3, missing fields never exclude, monthly never vs total, no-match → `empty` pack, 12 matches → 8 by id regardless of file order, neutral ranking (reversed input → same order), Arabizi `chnowa el kridi?` and Arabic `شنوة الكريدي؟` → NOT-001, `chnia el 9ardh` → NOT-001 via the lexicon bridge only, Claude key blanked in test mode and kept in prod.
+
+Post-Phase-2 fixes (user review):
+- Loading degrades, never dies: `_load` returns `(valid, rejects)`; bad fiche skipped, duplicate id rejects every copy, unreadable file → 0 fiches. stderr line at import (`[fiches] offres: N loaded, M REJECTED | ...` + one line per reject; ASCII, `errors="replace"`, never raises). `fiches_report()` for /health. `python -m assistant.knowledge.store` strict, exit 1 on any reject.
+- amounts: Arabizi monthly adjectives (chahria, chahri, chhari, shahri, shahria, ch-hari) before/after; other periodicities (semaine, trimestre, annee, "N mois") → neither amount slot, `periodicite_autre` set; "tous les 3 mois" is not a duration. Known parser limit: `3 snin` (years in Derja) is not parsed as a duration by quantities.py.
+- `Offre.duree_min_mois` / `duree_max_mois` added (ordered-band validator), in the samples (OFF-002: 6-36) and FICHE_TEMPLATE.md. No filter yet.
+- SPEC.md Data shapes, /health `fiches` section, amounts contract updated; DECISIONS.md records the completeness-ranking choice as deliberate.
+- Verified: `pytest -q` → 69 passed (new: 9 chahria variants, the 4 periodicity sentences, frequency ≠ duration, month name ≠ periodicity, duration band order, one good + one broken fiche → 1 loaded + 1 reported, duplicate ids, unreadable/missing file, bot keeps answering with a broken file and reports it, pre-flight exit 1 / 0).
 
 ## Commands
 

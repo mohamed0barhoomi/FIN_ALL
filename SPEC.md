@@ -9,6 +9,9 @@ Change log:
   `FORCE_PROVIDER` are closed Literals that fail at startup on a bad value (approved by user, post-Phase 1).
 - 2026-12-05: the session need carries `montant_total_dt` and `montant_mensuel_dt` as separate
   slots, plus `duree_mois`, via `knowledge/amounts.py` (approved by user, post-Phase 1).
+- 2026-12-05: Data shapes extended — fictif, nom, categorie, montant_min_dt, mensualite_min_dt,
+  conditions.regions, notion titre, null not 0 (approved by user, post-Phase 2); duree_min_mois /
+  duree_max_mois, periodicite_autre, degrade-never-die loading (requested by user, post-Phase 2).
 
 ## Objective
 
@@ -71,19 +74,35 @@ An offer:
 
     {
       "id": "OFF-012",
+      "fictif": false,
       "institution": "...",
-      "type": "micro_assurance_sante",
-      "public_cible": ["artisan"],
-      "conditions": {"age_min": 18, "age_max": 60},
-      "montant_max_dt": 0,
-      "prime_dt_mois": 0,
+      "nom": "...",
+      "categorie": "assurance",              # paiement | epargne | credit | assurance (matched by need.type)
+      "type": "micro_assurance_sante",       # finer free label
+      "public_cible": ["artisan"],           # [] = everyone
+      "conditions": {"age_min": 18, "age_max": 60, "regions": []},   # [] = every region
+      "montant_min_dt": null, "montant_max_dt": null,    # TOTAL amount band
+      "prime_dt_mois": 12,                   # MONTHLY premium
+      "mensualite_min_dt": null,             # smallest MONTHLY payment (instalment, deposit)
+      "duree_min_mois": null, "duree_max_mois": null,    # duration band in months (no filter yet)
       "garanties": [], "exclusions": [], "pieces": [],
-      "source": {"titre": "...", "date": "2026-11", "url": "..."},
+      "source": {"titre": "...", "date": "2026-11", "url": "..."},   # mandatory
       "resume_derja_ar": "...", "resume_arabizi": "...", "resume_fr": "..."
     }
 
-A notion has the same core (id, type: "notion", mots_cles, source, the three summaries) without the
-numeric fields. Every notion must cite an official or institutional document.
+An unknown amount is `null`, never `0` (0 means zero dinars and would exclude the offer from every
+amount search). Unknown keys are rejected. A notion has the same core (id, fictif, type: "notion",
+titre, mots_cles, source, the three summaries) without the numeric fields. Every notion must cite an
+official or institutional document. Sample fiches carry `"fictif": true` and an invented
+institution ("Institution Démo A/B/C"), never a real one, never a real-looking URL.
+
+Loading degrades, never dies: an invalid or duplicated fiche is skipped (never recommended) and
+reported at startup and in GET /health; `python -m assistant.knowledge.store` is the strict
+pre-flight check (exit 1 on any reject). Full field guide: `assistant/knowledge/FICHE_TEMPLATE.md`.
+
+Amounts in a message (`knowledge/amounts.py`): `montant_total_dt`, `montant_mensuel_dt`,
+`duree_mois`, and `periodicite_autre` (semaine, trimestre, annee, "N mois") when an amount has a
+non-monthly period; such an amount fills neither amount slot and is never converted to monthly.
 
 The three pre-written summaries are what the template reply and the weak local model lean on, so
 they carry the quality of the whole system.
@@ -92,7 +111,8 @@ they carry the quality of the whole system.
 
 - POST /assistant/chat — in: message, session_id, lang (default auto), contexte (the fiche open on
   screen), secure (bool). Out: reply_text, offer_ids, notion_ids, choices, lang, provider.
-- GET /catalogue, GET /health
+- GET /catalogue, GET /health (with a `fiches` section: loaded/rejected counts and each rejected id
+  with its reason, from `store.fiches_report()`)
 - The UI draws offer cards and source chips from the returned IDs, never from the model's text, so
   a source cannot be invented.
 
