@@ -126,6 +126,97 @@ GREET_LATIN_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "sala
                           "alikoum", "3aslema", "aslema")
 
 
+# Courtesy phrases, each list tagged with its language (user, live run: "ahla bik" was answered in French). A
+# message of three words or fewer made only of these decides the reply style on its own (pipeline.resolve_style),
+# langdetect is not consulted; it never overrides a style the session already has. Tunisian in Latin letters ->
+# arabizi, in Arabic letters -> Derja in Arabic script. assistant/lang untouched.
+CourtesyKind = Literal["greet", "wellbeing", "thanks", "bye", "yesno"]
+COURTESY: dict[tuple[str, CourtesyKind], tuple[str, ...]] = {
+    ("tn", "greet"): (
+        "ahla", "ahla bik", "ahla bikom", "ahla w sahla", "ahlan", "ahlan wa sahlan", "ahlen", "marhba", "marhba bik",
+        "marhba bikom", "marhaba", "mar7ba", "aslema", "3aslema", "asslema", "3asslema", "aslama", "sbe7 el khir",
+        "sba7 el khir", "sbah el khir", "sbe7 lkhir", "sba7 lkhir", "sabah el khir", "sba7 enour", "msa el khir",
+        "msa el kheir", "mse el khir", "msa lkhir", "salam", "salem", "slm", "salam alaykoum", "salam aleikoum",
+        "assalam", "assalamou alaykoum", "salamou alaykoum",
+        "أهلا", "اهلا", "أهلا بيك", "أهلا بيكم", "أهلا وسهلا", "أهلين", "مرحبا", "مرحبا بيك", "مرحبا بيكم", "مرحبه",
+        "عسلامة", "عسلامه", "اسلامة", "صباح الخير", "صباح النور", "صباح الخير عليكم", "مساء الخير", "مسا الخير",
+        "سلام", "السلام", "سلام عليكم", "السلام عليكم", "السلام عليكم ورحمة الله"),
+    ("tn", "wellbeing"): (
+        "labes", "labas", "la bes", "labes 3lik", "labes alik", "chna7welek", "ch7welek", "chnahwalek", "chnowa a7welek",
+        "chniya a7welek", "3aslamtek", "aslamtek", "kifech 7alek", "kif 7alek", "chna7wel", "chnahwel", "labes 3likom",
+        "لاباس", "لا باس", "لاباس عليك", "شنحوالك", "شنوة أحوالك", "شنية أحوالك", "عسلامتك", "كيفاش حالك", "كيف حالك"),
+    ("tn", "thanks"): (
+        "barcha choukran", "choukran", "chokran", "choukran barcha", "y3aychek", "ya3aychek", "3aychek", "y3aychkom",
+        "barakallah", "barakallahou fik", "baraka allah fik", "ya3tik essa7a", "y3tik sa7a", "ya3tik sa7a",
+        "merci barcha", "mersi barcha", "merci barsha", "mersi",
+        "شكرا", "شكرا برشا", "برشا شكرا", "يعيشك", "يعيشكم", "بارك الله فيك", "بارك الله", "يعطيك الصحة", "مرسي"),
+    ("tn", "bye"): (
+        "bislama", "besslama", "beslama", "bisslama", "b slama", "filemen", "fi amen", "fi amen allah", "yarhamk",
+        "ya7fdhek", "nchoufek", "bislema",
+        "بسلامة", "بالسلامة", "في الأمان", "فالأمان", "في أمان الله", "يرحمك", "نشوفك"),
+    ("tn", "yesno"): (
+        "ey", "eyh", "eyeh", "aya", "ayya", "na3am", "la", "le", "lé", "mahouwa", "mahou", "behi", "behy", "sa7a",
+        "إيه", "ايه", "اي", "اية", "آيا", "ايا", "نعم", "لا", "لالا", "ماهو", "باهي", "صحة"),
+    ("fr", "greet"): ("bonjour", "bonsoir", "salut", "coucou", "bonjour madame", "bonjour monsieur", "bonne journee",
+                      "bonne soiree", "enchante", "enchantee"),
+    ("fr", "wellbeing"): ("ca va", "comment ca va", "comment allez-vous", "vous allez bien", "ca va bien"),
+    ("fr", "thanks"): ("merci", "merci beaucoup", "merci bien", "je vous remercie", "c'est gentil"),
+    ("fr", "bye"): ("au revoir", "a bientot", "a plus", "bonne nuit", "a demain"),
+    ("fr", "yesno"): ("oui", "non", "d'accord", "bien sur", "pas du tout", "si"),
+    ("en", "greet"): ("hello", "hi", "hey", "good morning", "good evening", "good afternoon", "hi there", "hello there",
+                      "greetings"),
+    ("en", "wellbeing"): ("how are you", "how are you doing", "how is it going", "how's it going", "what's up"),
+    ("en", "thanks"): ("thanks", "thank you", "thanks a lot", "thank you very much", "many thanks", "cheers"),
+    ("en", "bye"): ("bye", "goodbye", "see you", "see you later", "bye bye", "good night", "take care"),
+    ("en", "yesno"): ("yes", "no", "yeah", "yep", "nope", "sure", "of course", "not really"),
+}
+# Words that may come with a courtesy phrase without making it something else ("ahla bik khouya", "merci madame").
+_COURTESY_ADDRESS = {
+    "tn": ("khouya", "khoya", "khou", "khti", "okhti", "o5ti", "sahbi", "sa7bi", "ya", "jma3a", "el kol", "lkol",
+           "barcha", "barsha", "3lik", "3likom", "bik", "خويا", "اختي", "صاحبي", "يا", "جماعة", "الكل", "برشا"),
+    "fr": ("madame", "monsieur", "mademoiselle", "a tous", "tout le monde", "beaucoup", "bien"),
+    "en": ("there", "everyone", "all", "so much", "very much", "a lot"),
+}
+_COURTESY_ORDER: tuple[CourtesyKind, ...] = ("greet", "wellbeing", "thanks", "bye", "yesno")
+_COURTESY_PHRASES = sorted(((_fold(w), lang, kind) for (lang, kind), ws in COURTESY.items() for w in ws),
+                           key=lambda t: len(t[0]), reverse=True)
+_COURTESY_RE = {f: _phrases(f) for f, _, _ in _COURTESY_PHRASES}
+_ADDRESS_RE = {lang: _phrases(*ws) for lang, ws in _COURTESY_ADDRESS.items()}
+
+
+@dataclass(frozen=True)
+class Courtesy:
+    lang: str            # tn | fr | en
+    kind: CourtesyKind
+    arabic: bool         # written in Arabic letters
+
+
+def courtesy(text: str) -> Optional[Courtesy]:
+    """A message of 1-3 words made ONLY of courtesy phrases of ONE language (plus terms of address), else None.
+    Longest phrase first, so "merci barcha" is Tunisian before "merci" is French."""
+    raw = (text or "").strip()
+    words = re.findall(r"[^\W_]+(?:['’\-][^\W_]+)*", raw)
+    if not 1 <= len(words) <= 3:
+        return None
+    rest = " " + _fold(raw) + " "
+    found: list[tuple[str, CourtesyKind]] = []
+    for f, lang, kind in _COURTESY_PHRASES:
+        rx = _COURTESY_RE[f]
+        if rx.search(rest):
+            found.append((lang, kind))
+            rest = rx.sub(" ", rest)
+    langs = {lang for lang, _ in found}
+    if len(langs) != 1:
+        return None
+    lang = langs.pop()
+    rest = _ADDRESS_RE[lang].sub(" ", rest)
+    if re.search(r"[^\W_]", rest):
+        return None  # something else is in the message: not a courtesy phrase alone
+    kinds = {k for _, k in found}
+    kind = next(k for k in _COURTESY_ORDER if k in kinds)
+    return Courtesy(lang, kind, bool(re.search("[\u0600-\u06FF]", raw)))
+
+
 def is_greeting(text: str) -> bool:
     return bool(GREET_RE.search(_fold(text or "")))
 
@@ -345,7 +436,8 @@ def notion_categorie(notion: Notion) -> Optional[Categorie]:
 
 # ------------------------------------------------------------------ intent
 
-TurnKind = Literal["avantage", "besoin", "notion", "hors_sujet", "greet", "thanks", "wellbeing", "meta", "inconnu"]
+TurnKind = Literal["avantage", "besoin", "notion", "hors_sujet", "greet", "thanks", "wellbeing", "meta", "bye",
+                   "ack", "inconnu"]
 
 
 def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: Optional[Categorie],
@@ -370,6 +462,10 @@ def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: O
         return "besoin"
     if ex.greeting and not strip_greeting(text).strip():
         return "greet"  # "salam aleikoum", "slm", "سلام عليكم": our own list, assistant/lang untouched
+    c = courtesy(text)
+    if c is not None:
+        # "ahla bik", "labes", "y3aychek", "bislama", "ey" with nothing pending: our own tagged lists decide.
+        return "ack" if c.kind == "yesno" else c.kind  # type: ignore[return-value]
     small = small_talk_classify(text)
     if small == "off_topic":
         return "hors_sujet"

@@ -129,6 +129,12 @@ def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, s
         if forced == "tn":
             return ("ar", "tn", "arabic") if script == "arabic" else ("arabizi", "tn", "arabizi")
         return {"fr": ("fr", "fr", "latin"), "en": ("en", "en", "latin"), "ar": ("ar", "ar", "arabic")}[forced]  # type: ignore[return-value]
+    if not session.style and (c := discovery.courtesy(message)) is not None:
+        # First turn, a courtesy phrase alone ("ahla bik", "bonjour", "hello"): its tagged list sets the style, never
+        # langdetect on two words. A session that already has a style keeps it ("ok" in French stays French).
+        if c.lang == "tn":
+            return ("ar", "tn", "arabic") if c.arabic else ("arabizi", "tn", "arabizi")
+        return (c.lang, c.lang, "latin")  # type: ignore[return-value]
     short = len(message.split()) <= 2
     if script != "arabic" and discovery.GREET_LATIN_RE.search(discovery._fold(message)):
         # "Salam aleikoum", "slm, n7eb kridi": a Tunisian greeting with no 3/7/9 is still Tunisian (our own marker
@@ -359,8 +365,8 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             reply = template.clarifier_famille(routed.categorie, style)  # the model picked, the template speaks
         else:
             reply = template.simple("dernier_recours", style, with_type_choices=True)
-    elif kind in ("greet", "thanks", "wellbeing", "meta"):
-        reply = template.simple(kind, style, with_type_choices=kind in ("greet", "wellbeing"))
+    elif kind in ("greet", "thanks", "wellbeing", "meta", "bye", "ack"):
+        reply = template.simple(kind, style, with_type_choices=kind in ("greet", "wellbeing", "ack"))
     else:
         offer = _context_offer(req.contexte, show)
         if offer is not None:
