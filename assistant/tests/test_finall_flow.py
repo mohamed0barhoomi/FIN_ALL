@@ -16,6 +16,9 @@ from assistant.providers import template
 from assistant.tests.finall_stub import CONTRACT, envelope, micro_or
 
 REQ_FR = "Je cherche une assurance santé à Kairouan, je suis agricultrice, mes revenus sont saisonniers"
+EXISTS_FR = "Quelle assurance santé existe pour moi ? Je suis agricultrice à Kairouan, mes revenus sont saisonniers"
+SCARCITY_FR = ("Sur 338 produits de la plateforme, 332 sont écartés : « Pas une micro-assurance (filtre "
+               "micro-assurance uniquement) ».")
 SAHTEK = "pr-mae-sahtek"
 ENDA = "pr-new-enda-micro-assurance-hosp"
 
@@ -83,13 +86,12 @@ def test_the_first_pass_asks_for_micro_insurance(client, finall):
 
 def test_micro_insurance_for_the_need_is_shown_with_the_scarcity_numbers(client, finall):
     recommend_route(finall, envelope("recommend_micro_farmer"), envelope("recommend_products"))
-    body = say(client, REQ_FR)
+    body = say(client, EXISTS_FR)  # "what exists for me?": the scarcity line is the answer
     text = body["reply_text"]
     assert body["offer_ids"] == [ENDA]  # health only; the credit-life ones set aside (no loan mentioned)
     assert len([q for q in finall.requests if q["path"] == "recommend/"]) == 1  # no second pass needed
     assert "6 micro-assurances correspondent" in text
-    assert ("Sur 338 produits de la plateforme, 332 sont écartés : « Pas une micro-assurance (filtre "
-            "micro-assurance uniquement) ».") in text  # their reason string, verbatim, no editorial
+    assert SCARCITY_FR in text  # their reason string, verbatim, no editorial
     assert "Contrat emprunteur" not in text
 
 
@@ -99,7 +101,27 @@ def test_no_micro_insurance_for_the_need_falls_back_to_regular_and_says_so(clien
     assert body["offer_ids"] == [SAHTEK]  # never "nothing exists" when regular insurers have products
     assert text.startswith("Il n'y a pas de micro-assurance sur la plateforme pour ce besoin. Voici ce que proposent "
                            "les assureurs classiques, et ce qu'il faut demander à l'agence.")
-    assert "26 assurances correspondent" in text and "332 sont écartés" in text
+    assert "26 assurances correspondent" in text
+    assert "332 sont écartés" not in text  # a plain request: the scarcity line is not the answer here
+
+
+def test_scarcity_appears_once_across_a_four_turn_conversation(client):
+    t1 = say(client, "Quelle assurance existe pour moi ? Je suis agricultrice à Kairouan, payée à la saison")
+    sid = t1["session_id"]
+    t2 = say(client, "La santé", sid)  # the answer to "what exists": the line, once
+    t3 = say(client, "Et pour ma voiture, quelle assurance existe ?", sid)  # another recommendation: not again
+    t4 = say(client, "Et pour ma maison ?", sid)
+    replies = [t["reply_text"] for t in (t1, t2, t3, t4)]
+    assert t2["offer_ids"] and t3["offer_ids"] and t4["offer_ids"]
+    assert sum(r.count("332 sont écartés") for r in replies) == 1 and "332 sont écartés" in replies[1]
+
+
+def test_scarcity_is_the_answer_in_the_no_match_case(client, finall):
+    empty = envelope("recommend_products")
+    empty["data"]["recommendations"] = []
+    recommend_route(finall, envelope("recommend_micro_none"), empty)
+    body = say(client, REQ_FR)  # not a "what exists" question, but nothing matched
+    assert SCARCITY_FR in body["reply_text"] and "Voici ce que proposent" not in body["reply_text"]
 
 
 def test_micro_results_of_another_category_only_also_fall_back(client, finall):

@@ -96,6 +96,10 @@ class Session:
     asked_as: Optional[str] = None  # "ask" | "reask": how the pending question was worded (never twice the same)
     topic: Optional[Categorie] = None  # product family of the last notion explained
     last_ids: tuple = ((), ())  # (offer_ids, notion_ids) of the previous reply: never served twice in a row
+    # The platform's scarcity line ("332 of 338 are not micro-insurance", user): only where it IS the answer (the
+    # visitor asked what exists for them, or nothing matched), and at most once per session.
+    exists_asked: bool = False
+    scarcity_shown: bool = False
     history: deque = field(default_factory=lambda: deque(maxlen=2 * HISTORY_TURNS))
     touched: float = field(default_factory=time.time)
 
@@ -268,6 +272,8 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
     show = settings.show_fictitious
 
     ex = discovery.extract(message, pending=session.pending)
+    if ex.request:
+        session.exists_asked = True  # "chnowa famma ta2min lia?", "quelle assurance existe pour moi ?"
     notions = discovery.find_notions(message, show)
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
     prev_need = session.need
@@ -345,15 +351,18 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
                 reply = template.plateforme_indisponible(style)
             else:
                 data_source, data_snapshot_at = reco.source, reco.cached_at
+                scarcity = None
+                if reco.micro_excluded and not session.scarcity_shown and (session.exists_asked or not reco.shown):
+                    scarcity, session.scarcity_shown = reco.micro_excluded, True
                 if not reco.shown:
                     log_unanswered(message, session_id, "besoin_sans_produit", lang)
                     reply = template.reco_none(reco.data, style, source=reco.source, cached_at=reco.cached_at,
-                                               micro=reco.micro, micro_excluded=reco.micro_excluded,
+                                               micro=reco.micro, micro_excluded=scarcity,
                                                skipped=len(reco.skipped))
                 else:
                     pack = FactsPack(intent="besoin", lang=lang, script=script, need=need, products=reco.shown,
                                      reco=reco.data, source=reco.source, cached_at=reco.cached_at,
-                                     micro=reco.micro, micro_excluded=reco.micro_excluded, skipped=len(reco.skipped))
+                                     micro=reco.micro, micro_excluded=scarcity, skipped=len(reco.skipped))
                     shown_products = [products.card(r) for r in reco.shown]
                     reply, provider = _generate(pack, style, secure=req.secure)
     elif kind == "avantage":

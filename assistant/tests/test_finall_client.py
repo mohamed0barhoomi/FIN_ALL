@@ -197,11 +197,44 @@ def test_startup_prefetch_runs_only_when_enabled(monkeypatch):
 # ------------------------------------------------------------------ the one live smoke test (by hand)
 
 @pytest.mark.skipif(os.environ.get("FINALL_LIVE_TESTS") != "1", reason="FINALL_LIVE_TESTS=1 to run against Django")
-def test_live_smoke_reference_values(monkeypatch):
+def test_live_smoke_reference_values_and_the_micro_insurance_shape(monkeypatch):
+    """Run by hand against the real Django. Fails LOUDLY when the live shape differs from what the templates read:
+    the micro-insurance fixtures (finall_constructed.json) are test-built, and 600 green tests prove nothing about
+    live data if a field is missing, renamed or empty."""
     from assistant.settings import Settings
+    from assistant.tests.finall_stub import CONSTRUCTED
     monkeypatch.setattr(settings, "finall_api_base", Settings().finall_api_base)
     monkeypatch.setattr(client, "_make_client", lambda timeout: httpx2.Client(timeout=timeout))
     r = client.get_reference_values()
     assert r.ok and r.source == "live", r.error
     assert [c["code"] for c in r.data["categories"]] == [c["code"] for c in envelope("get_reference_values")["data"]["categories"]]
     assert len(r.data["governorates"]) == 24
+
+    # The farmer profile with the micro-insurance filter, without and with the category (the bot always sends one).
+    want_rec = set(CONSTRUCTED["recommend_micro_farmer"]["data"]["recommendations"][0])
+    assert want_rec == set(envelope("recommend_products")["data"]["recommendations"][0])  # fixture = captured shape
+    want_data = set(envelope("recommend_products")["data"])
+    profile = {"governorate": "Kairouan", "activity": "agricultrice", "income_frequency": "seasonal"}
+    for extra in ({}, {"category": "health"}):
+        r = client.recommend_products(**profile, **extra, microinsurance=True, limit=3)
+        assert r.ok and r.source == "live", (extra, r.error)
+        d = r.data
+        assert want_data <= set(d), (extra, "missing data fields", want_data - set(d))
+        print(f"\nLIVE micro {extra or 'no category'}: eligible {d['eligible_count']}, excluded {d['excluded_count']}, "
+              f"results {[(x.get('product_id'), x.get('category')) for x in d['recommendations']]}")
+        print("  excluded_reasons:", d["excluded_reasons"])
+        micro = [x for x in d["excluded_reasons"] if str(x.get("reason", "")).startswith("Pas une micro-assurance")]
+        assert micro and isinstance(micro[0]["count"], int), ("no 'Pas une micro-assurance' reason", d["excluded_reasons"])
+        if not extra:
+            assert d["recommendations"], "the farmer profile under the micro filter returned nothing"
+        for rec in d["recommendations"]:
+            pid = rec.get("product_id")
+            assert want_rec <= set(rec), (pid, "missing fields", want_rec - set(rec), "extra", set(rec) - want_rec)
+            assert rec["is_microinsurance"] is True, pid
+            assert rec["status"] in ("verified", "to verify", "incomplete"), (pid, rec["status"])
+            assert rec["reasons"] and rec["to_verify"], (pid, "empty reasons or to_verify")
+            assert rec["score_breakdown"] and all({"criterion", "points"} <= set(b) for b in rec["score_breakdown"]), pid
+            # The template translates reasons through the criterion codes, one per reason.
+            assert len(rec["score_breakdown"]) == len(rec["reasons"]), (pid, rec["score_breakdown"], rec["reasons"])
+            assert rec["local_agencies"] is None or isinstance(rec["local_agencies"], int), pid
+            assert rec["source_url"], pid

@@ -507,9 +507,8 @@ def reco_none(reco: dict, style: Style, *, source: str = "live", cached_at: Opti
               micro: Optional[str] = None, micro_excluded: Optional[dict] = None, skipped: int = 0) -> Reply:
     """No product fits: the platform's own excluded reasons and counts ("26 fit, 312 don't, and here is why"), then
     the other categories as buttons."""
-    lines = micro_lines(None if micro == "regular" else micro, micro_excluded, style, skipped=skipped)
-    if micro == "regular" and (micro_excluded or {}).get("total"):
-        lines = micro_lines("micro", micro_excluded, style, skipped=skipped)  # the scarcity line, never "here is"
+    # The scarcity line if the caller passes it (never "here is what regular insurers offer": nothing is offered).
+    lines = micro_lines("micro" if micro else None, micro_excluded, style, skipped=skipped)
     lines.append(t("reco_none", style, excluded=reco.get("excluded_count", 0)))
     for item in (reco.get("excluded_reasons") or [])[:3]:
         lines.append(f"• {excluded_reason(str(item.get('reason', '')), style)} : {item.get('count')}")
