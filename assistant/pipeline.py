@@ -1,0 +1,234 @@
+"""One conversation turn (SPEC "One turn"). Code decides; a provider would only phrase. Phase 3: no provider yet,
+so every reply comes from the template and carries provider="template".
+
+safe_turn() is the always-reply boundary: whatever goes wrong inside a turn, the visitor gets a short apology
+in their own language with HTTP 200, and the traceback goes to the server log. Never a 500 on stage.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import threading
+import time
+import uuid
+from collections import OrderedDict, deque
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from typing import Literal, Optional
+
+from pydantic import BaseModel, Field
+
+from assistant.guard.pii import anonymize_text
+from assistant.knowledge import discovery
+from assistant.knowledge.store import Categorie, Need, build_facts, load_notions, load_offres
+from assistant.lang.language import detect_language_and_script
+from assistant.providers import template
+from assistant.providers.template import Reply, Style
+from assistant.settings import settings
+
+log = logging.getLogger("finall.pipeline")
+
+SESSION_TTL_S = 2 * 3600
+MAX_SESSIONS = 2000
+HISTORY_TURNS = 10
+
+
+# ------------------------------------------------------------------ API models (the contract; frozen once the UI exists)
+
+class ChatRequest(BaseModel):
+    message: str = Field(default="", max_length=2000)
+    session_id: Optional[str] = Field(default=None, max_length=100)
+    lang: Literal["auto", "fr", "en", "ar", "tn"] = "auto"
+    contexte: Optional[str] = Field(default=None, max_length=50)  # id of the fiche open on screen
+    secure: bool = False  # accepted now, wired in Phase 5 (forces the local model); ignored until then
+
+
+class ChatResponse(BaseModel):
+    session_id: str
+    reply_text: str
+    offer_ids: list[str] = Field(default_factory=list)
+    notion_ids: list[str] = Field(default_factory=list)
+    choices: list[str] = Field(default_factory=list)
+    fictif_ids: list[str] = Field(default_factory=list)  # ids shown that are "fictif": the UI badges them
+    lang: str
+    script: str
+    provider: str = template.NAME
+
+
+# ------------------------------------------------------------------ sessions (in memory)
+
+@dataclass
+class Session:
+    need: Need = field(default_factory=Need)
+    style: Optional[Style] = None
+    lang: Optional[str] = None
+    script: Optional[str] = None
+    pending: Optional[str] = None  # the discovery question awaiting an answer
+    questions: int = 0  # discriminator questions asked in the current need flow
+    topic: Optional[Categorie] = None  # product family of the last notion explained
+    history: deque = field(default_factory=lambda: deque(maxlen=2 * HISTORY_TURNS))
+    touched: float = field(default_factory=time.time)
+
+
+class SessionStore:
+    def __init__(self) -> None:
+        self._data: OrderedDict[str, Session] = OrderedDict()
+        self._lock = threading.Lock()
+
+    def get(self, session_id: str) -> Session:
+        now = time.time()
+        with self._lock:
+            for sid in [k for k, s in self._data.items() if now - s.touched > SESSION_TTL_S]:
+                del self._data[sid]
+            s = self._data.pop(session_id, None) or Session()
+            s.touched = now
+            self._data[session_id] = s
+            while len(self._data) > MAX_SESSIONS:
+                self._data.popitem(last=False)
+            return s
+
+    def clear(self) -> None:
+        with self._lock:
+            self._data.clear()
+
+
+SESSIONS = SessionStore()
+
+
+# ------------------------------------------------------------------ language / reply style
+
+def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, str, str]:
+    """(style, lang, script). Short or low-confidence Latin messages ("3000 dinar") keep the session's style."""
+    det = detect_language_and_script(message) if message.strip() else {"lang": "fr", "script": "latin", "confidence": 0.0}
+    lang, script, conf = det.get("lang", "fr"), det.get("script", "latin"), float(det.get("confidence", 0.0))
+    if forced != "auto":
+        if forced == "tn":
+            return ("ar", "tn", "arabic") if script == "arabic" else ("arabizi", "tn", "arabizi")
+        return {"fr": ("fr", "fr", "latin"), "en": ("en", "en", "latin"), "ar": ("ar", "ar", "arabic")}[forced]  # type: ignore[return-value]
+    short = len(message.split()) <= 2
+    if script == "arabic":
+        if session.style == "ar" and session.lang == "tn" and short:
+            return "ar", "tn", "arabic"  # "3000 دينار" inside a Derja conversation stays Derja
+        return "ar", lang if lang in ("tn", "ar") else "ar", "arabic"
+    if session.style and (conf <= 0.8 or short):
+        return session.style, session.lang or "fr", session.script or "latin"
+    if lang == "tn" or script == "arabizi":
+        return "arabizi", "tn", "arabizi"
+    if lang == "en":
+        return "en", "en", "latin"
+    return "fr", "fr", "latin"
+
+
+# ------------------------------------------------------------------ unanswered log (scrubbed, always)
+
+def log_unanswered(message: str, session_id: str, kind: str, lang: str) -> None:
+    """Scrubbed message + session id only, never the raw text. Failing to log never fails the turn."""
+    try:
+        path = settings.unanswered_log_file
+        path.parent.mkdir(parents=True, exist_ok=True)
+        row = {"ts": datetime.now(timezone.utc).isoformat(timespec="seconds"), "session_id": session_id,
+               "kind": kind, "lang": lang, "message": anonymize_text(message)}
+        with path.open("a", encoding="utf-8") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")
+    except Exception:
+        log.exception("unanswered log write failed")
+
+
+# ------------------------------------------------------------------ the turn
+
+PROVIDERS: list = []  # Phase 4+: policy.chain(...). Empty: the template answers everything.
+
+
+def handle_turn(req: ChatRequest) -> ChatResponse:
+    session_id = req.session_id or uuid.uuid4().hex
+    session = SESSIONS.get(session_id)
+    message = (req.message or "").strip()
+    style, lang, script = resolve_style(message, req.lang, session)
+    session.style, session.lang, session.script = style, lang, script
+    show = settings.show_fictitious
+
+    ex = discovery.extract(message)
+    notions = discovery.find_notions(message, show)
+    kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
+
+    reply: Reply
+    if kind == "besoin":
+        prev_type = session.need.type
+        session.need = discovery.merge(session.need, ex, topic=session.topic)
+        if session.need.type != prev_type:
+            session.questions = 0  # a new product family is a new flow: two questions again at most
+        q = discovery.missing(session.need, periodicite_autre=ex.periodicite_autre, questions_asked=session.questions)
+        if q:
+            if q != "type":
+                session.questions += 1
+            session.pending = q
+            reply = template.question(q, style, periodicite=ex.periodicite_autre, show_fictitious=show)
+        else:
+            session.pending, session.questions = None, 0
+            pack = build_facts("besoin", session.need, lang=lang, script=script, show_fictitious=show)
+            if pack.empty:
+                log_unanswered(message, session_id, "besoin_sans_fiche", lang)
+                reply = template.simple("sans_source", style, with_type_choices=True)
+            else:
+                reply = _generate(pack, style)
+    elif kind == "notion":
+        pack = build_facts("notion", session.need, lang=lang, script=script, query=message, show_fictitious=show)
+        session.topic = next((c for n in pack.notions if (c := discovery.notion_categorie(n))), session.topic)
+        session.pending = None
+        reply = template.notion_reply(pack.notions, style, categorie=session.topic) if not pack.empty \
+            else template.simple("inconnu", style, with_type_choices=True)
+    elif kind == "hors_sujet":
+        reply = template.simple("refus", style, with_type_choices=True)
+    elif kind in ("greet", "thanks", "wellbeing", "meta"):
+        reply = template.simple(kind, style, with_type_choices=kind in ("greet", "wellbeing"))
+    else:
+        offer = _context_offer(req.contexte, show)
+        if offer is not None:
+            reply = template.describe_offer(offer, style)
+        else:
+            log_unanswered(message, session_id, "inconnu", lang)
+            reply = template.simple("inconnu", style, with_type_choices=True)
+
+    session.history.append(("user", message))
+    session.history.append(("assistant", reply.reply_text))
+    return ChatResponse(session_id=session_id, lang=lang, script=script, **reply.model_dump())
+
+
+def _generate(pack, style: Style) -> Reply:
+    for provider in PROVIDERS:  # SPEC loop; empty until Phase 4
+        try:
+            out = provider.generate(pack, style)
+            if out is not None:
+                return out
+        except Exception:
+            log.exception("provider %s failed", getattr(provider, "name", provider))
+    return template.from_facts(pack, style)
+
+
+def _context_offer(contexte: Optional[str], show: bool):
+    if not contexte:
+        return None
+    return next((o for o in load_offres() if o.id == contexte and (show or not o.fictif)), None)
+
+
+def safe_turn(req: ChatRequest) -> ChatResponse:
+    """The always-reply boundary."""
+    try:
+        return handle_turn(req)
+    except Exception:
+        log.exception("turn failed; answering with the template apology")
+        style: Style = "fr"
+        lang, script = "fr", "latin"
+        try:
+            style, lang, script = resolve_style(req.message or "", req.lang, Session())
+        except Exception:
+            pass
+        return ChatResponse(session_id=req.session_id or uuid.uuid4().hex, lang=lang, script=script,
+                            **template.apology(style).model_dump())
+
+
+def catalogue(show: Optional[bool] = None) -> dict:
+    show = settings.show_fictitious if show is None else show
+    return {"offres": [o.model_dump() for o in load_offres() if show or not o.fictif],
+            "notions": [n.model_dump() for n in load_notions() if show or not n.fictif]}

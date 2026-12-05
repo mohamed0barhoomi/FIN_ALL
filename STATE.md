@@ -3,22 +3,30 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, end of Phase 2 + post-Phase-2 fixes.
+Last updated: 2026-12-05, end of Phase 3 (awaiting user review).
 
 ## Current phase
 
-**Phase 0 — DONE. Phase 1 — DONE (accepted). Phase 2 — DONE (accepted) + post-review fixes.** Next: **Phase 3 — agree its scope with the user BEFORE writing any code.**
+**Phase 0–2 — DONE (accepted). Phase 3 — DONE, awaiting user review.** Next: **Phase 4** (Groq provider) — do not start before the user's review and go; agree its scope first.
 
-SPEC.md "Data shapes" is up to date (approved). The fiche schema is frozen tonight: the teammate types the real fiches from `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\FICHE_TEMPLATE.md`.
+The demo works end to end with no model: `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_demo_script.py` is the guard — **keep it green until the demo.** When the real fiches replace the samples, change `EXPECTED_OFFER` / `EXPECTED_NOTION` in it to the real microcredit fiche ids.
 
-## Phase 3 — what it consumes from Phase 2 (pinned)
+Before the real demo (user): fill the real fiches, run the pre-flight check, then set `SHOW_FICTITIOUS=false` in `.env` (the line is in `.env.example`; add it to `.env` by hand — the agent never touches `.env`), restart, and check `/health` shows `"show_fictitious": false`.
 
-- `from assistant.knowledge.store import Need, FactsPack, build_facts, fiches_report` — `build_facts(intent, need, *, lang, script, query="")` returns a `FactsPack` (intent, lang, script, need, offers 0-8 `Offre`, notions 0-2 `Notion`, property `empty`).
-- `fiches_report()` → `{"offres": {"chargees", "rejetees", "rejets": [{"id", "reason"}]}, "notions": {...}}` — put it as the `fiches` section of GET /health (user requirement).
-- `from assistant.knowledge.amounts import extract_amounts` — `extract_amounts(text)` → `montant_total_dt`, `montant_mensuel_dt`, `duree_mois`, `periodicite_autre`; merge the first three into `Need`. If `periodicite_autre` is set, discovery should ask "c'est par mois ?" (never convert it).
-- `Need.type` is one of `paiement|epargne|credit|assurance` and is compared with `Offre.categorie`.
-- **Not implemented yet:** filtering on `Need.duree_mois` against `Offre.duree_min_mois` / `duree_max_mois` (the fiche fields exist; the filter does not).
-- Filtering/ranking/notion-search rules are in the docstring of `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\store.py`.
+## Known limits (accepted, not tonight)
+
+- **No `resume_en`.** English visitors get English framing sentences + the French summary, with one line saying the detail is in French. Adding resume_en = 30 more hand-written fields.
+- **Duration filter not implemented:** `Need.duree_mois` vs `Offre.duree_min_mois` / `duree_max_mois` (the fiche fields exist; the filter does not).
+- `3 snin` (years in Derja) is not parsed as a duration by quantities.py.
+- PII: `anonymize_text` is the verbatim Dalila port. It misses a name after "je m appelle" written without an apostrophe; its name regex can swallow up to 5 following words (over-scrubbing, safe direction).
+- Sessions are in memory: a server restart forgets every conversation.
+- `contexte` is used only when the message is otherwise not understood ("chnowa hedha" + the fiche on screen → that fiche).
+
+## Phase 4 — what it consumes from Phase 3 (pinned)
+
+- `assistant/pipeline.py`: `PROVIDERS` list and `_generate(pack, style)`: each provider gets the `FactsPack` and the reply style and returns a `template.Reply` (reply_text, offer_ids, notion_ids, choices, fictif_ids) or raises; the template answers when the list is empty or every provider fails. `ChatResponse.provider` must then carry the provider that actually answered (today always "template").
+- The template's `fictif_ids` / fictitious text marker rule must hold for model replies too (the validator should enforce it).
+- `ChatRequest.secure` is accepted and ignored: Phase 5 wires it into `policy.chain`.
 
 ## Finished and how it was verified
 
@@ -63,7 +71,16 @@ Post-Phase-2 fixes (user review):
 - amounts: Arabizi monthly adjectives (chahria, chahri, chhari, shahri, shahria, ch-hari) before/after; other periodicities (semaine, trimestre, annee, "N mois") → neither amount slot, `periodicite_autre` set; "tous les 3 mois" is not a duration. Known parser limit: `3 snin` (years in Derja) is not parsed as a duration by quantities.py.
 - `Offre.duree_min_mois` / `duree_max_mois` added (ordered-band validator), in the samples (OFF-002: 6-36) and FICHE_TEMPLATE.md. No filter yet.
 - SPEC.md Data shapes, /health `fiches` section, amounts contract updated; DECISIONS.md records the completeness-ranking choice as deliberate.
-- Verified: `pytest -q` → 69 passed (new: 9 chahria variants, the 4 periodicity sentences, frequency ≠ duration, month name ≠ periodicity, duration band order, one good + one broken fiche → 1 loaded + 1 reported, duplicate ids, unreadable/missing file, bot keeps answering with a broken file and reports it, pre-flight exit 1 / 0).
+- Verified (post-Phase-2): `pytest -q` → 69 passed (new: 9 chahria variants, the 4 periodicity sentences, frequency ≠ duration, month name ≠ periodicity, duration band order, one good + one broken fiche → 1 loaded + 1 reported, duplicate ids, unreadable/missing file, bot keeps answering with a broken file and reports it, pre-flight exit 1 / 0).
+
+Phase 3 — working chatbot with no model (`assistant\lang\` untouched):
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\guard\pii.py`: `anonymize_text` + its regexes + `_normalize_unicode_digits` + `_scrub_unlabeled_person_match`, copied verbatim (by script) from `reference\learning.py`; nothing else.
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\discovery.py`: `extract` (type, sous_type, profil, region among the 24 gouvernorats, age — whose "35 ans" is removed before amounts so it is not a duration —, amounts, need verb, question marker), `classify_turn` (besoin > notion rule, choice buttons, topic inheritance, small talk/off-topic via Dalila's `conversation_intents.classify`), `merge` (latest wins; product-family change drops family slots), `missing` (per-family discriminators, 2-question cap), `notion_categorie`. Lexicons folded like query tokens.
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\providers\template.py`: replies in fr/en/ar/arabizi (framing) with the 3-way summaries; tie rule (3+ → two "sans ordre de préférence" + what would separate them); fictitious marker in text + `fictif_ids`; insurance question offers only protections present in the catalogue; no commitment wording.
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\pipeline.py`: `ChatRequest` / `ChatResponse` (contract), in-memory sessions (2 h TTL, 2000 max, 10 turns of history), `resolve_style` (short/low-confidence messages keep the session's style), `handle_turn`, `safe_turn` (always-reply boundary), scrubbed `log_unanswered`, `catalogue`, empty `PROVIDERS` loop.
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\api.py`: POST /assistant/chat, GET /catalogue, GET /health (status, llm_mode, secure_mode, show_fictitious, providers, fiches), CORS, last-resort exception handler.
+- `store.py`: `Need.sous_type`, `show_fictitious` param on filter/search/build_facts (None = settings), `FactsPack.ex_aequo`, `count_ex_aequo`, public `query_tokens`. `settings.py`: `show_fictitious`, `unanswered_log_path`, `cors_origins`. `.gitignore`: `logs/`. `.env.example`: `SHOW_FICTITIOUS=true`. FICHE_TEMPLATE.md: values the bot recognises (public_cible, insurance `type` tokens, regions).
+- Verified: `pytest -q` → 99 passed. `test_demo_script.py` (4 languages × 3 turns: notion NOT-001 → amount question → OFF-002 with source, institution, fictitious marker, expected lang/script each turn). `test_api.py`: forced exception → 200 + apology in fr/arabizi/arabic, empty message, contract keys, `secure` accepted, /health fields, /catalogue flag, request-beats-definition, buttons drive the flow, unknown → working buttons, 2-question cap, off-topic, contexte, 4-way tie → 2 shown + narrowing hint, unique best alone, English framing + French detail, MSA → derja summary, fictitious marker, flag off → no fiche, unanswered log scrubbed (no phone, no name, session id kept) for both unknown and no-match. Tests never write to the real `logs/` (`assistant\tests\conftest.py`). Manual: real uvicorn on port 8765 → /health and a chat turn OK, startup `[fiches]` line printed.
 
 ## Commands
 
@@ -85,6 +102,7 @@ Post-Phase-2 fixes (user review):
 - `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_scaffold.py`
 - Phase 1: `D:\Hackathon\Hackathon 3 FinAll\assistant\settings.py`, `...\assistant\lang\advice.py`, `...\assistant\tests\test_lang.py` (new); `...\assistant\lang\{derja,language,tunisian_lexicon,conversation_intents}.py` (imports/paths only)
 - Phase 2: `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\{amounts.py,store.py,offres.json,notions.json,FICHE_TEMPLATE.md}`, `...\assistant\tests\test_knowledge.py` (new); `...\assistant\settings.py` (test-mode key blanking)
+- Phase 3: `D:\Hackathon\Hackathon 3 FinAll\assistant\{api.py,pipeline.py}`, `...\assistant\guard\pii.py`, `...\assistant\knowledge\discovery.py`, `...\assistant\providers\template.py`, `...\assistant\tests\{conftest.py,test_api.py,test_demo_script.py}` (new); `...\assistant\knowledge\store.py`, `...\assistant\settings.py`, `...\assistant\tests\test_knowledge.py`, `...\.gitignore`, `...\.env.example`, `...\assistant\knowledge\FICHE_TEMPLATE.md` (changed)
 
 ## Open questions for the user
 

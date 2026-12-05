@@ -7,11 +7,17 @@ from pydantic import ValidationError
 
 from assistant.knowledge import store
 from assistant.knowledge.amounts import extract_amounts
+from functools import partial
+
 from assistant.knowledge.store import (
-    MAX_OFFERS, NOTIONS_FILE, OFFRES_FILE, FactsPack, Need, Notion, Offre,
-    build_facts, filter_offres, load_notions, load_offres, search_notions,
+    MAX_OFFERS, NOTIONS_FILE, OFFRES_FILE, FactsPack, Need, Notion, Offre, load_notions, load_offres,
 )
 from assistant.settings import Settings
+
+# The samples are fictitious: every lookup states the flag explicitly, never relying on SHOW_FICTITIOUS.
+filter_offres = partial(store.filter_offres, show_fictitious=True)
+search_notions = partial(store.search_notions, show_fictitious=True)
+build_facts = partial(store.build_facts, show_fictitious=True)
 
 
 # ------------------------------------------------------------------ amounts (the four STATE.md sentences)
@@ -263,3 +269,21 @@ def test_claude_key_blanked_in_test_mode(monkeypatch):
     assert Settings(_env_file=None).anthropic_api_key == ""
     monkeypatch.setenv("LLM_MODE", "prod")
     assert Settings(_env_file=None).anthropic_api_key == "sk-not-a-real-key"
+
+
+# ------------------------------------------------------------------ SHOW_FICTITIOUS
+
+def test_show_fictitious_false_hides_samples():
+    assert store.filter_offres(Need(), show_fictitious=False) == []
+    assert store.search_notions("chnowa el kridi?", show_fictitious=False) == []
+    assert store.build_facts("besoin", Need(), lang="fr", script="latin", show_fictitious=False).empty
+
+
+def test_show_fictitious_keeps_real_fiches():
+    real = load_offres()[2].model_copy(update={"id": "OFF-900", "fictif": False, "institution": "Institution X"})
+    assert [o.id for o in store.filter_offres(Need(), [*load_offres(), real], show_fictitious=False)] == ["OFF-900"]
+
+
+def test_sous_type_filters_on_offer_type():
+    assert [o.id for o in filter_offres(Need(type="assurance", sous_type="sante"))] == ["OFF-001"]
+    assert filter_offres(Need(type="assurance", sous_type="agricole")) == []

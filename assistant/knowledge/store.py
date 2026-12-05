@@ -114,6 +114,7 @@ class Need(BaseModel):
     profil: Optional[str] = None  # compared with Offre.public_cible
     region: Optional[str] = None
     age: Optional[int] = None
+    sous_type: Optional[str] = None  # what to protect/finance ("sante", "agricole"...): substring of Offre.type
 
 
 class FactsPack(BaseModel):
@@ -124,6 +125,7 @@ class FactsPack(BaseModel):
     need: Need
     offers: list[Offre] = Field(default_factory=list, max_length=MAX_OFFERS)
     notions: list[Notion] = Field(default_factory=list, max_length=MAX_NOTIONS)
+    ex_aequo: int = 0  # how many offers share the top rank (same score and band): >= 3 means "do not pick one"
 
     @property
     def empty(self) -> bool:
@@ -261,6 +263,10 @@ def _score(offre: Offre, need: Need) -> Optional[int]:
         if _fold(need.region) not in {_fold(r) for r in c.regions}:
             return None
         score += 1
+    if need.sous_type:
+        if _fold(need.sous_type) not in _fold(offre.type):
+            return None
+        score += 1
     return score
 
 
@@ -273,12 +279,33 @@ def _band_width(offre: Offre, need: Need) -> float:
     return math.inf
 
 
-def filter_offres(need: Need, offres: Optional[list[Offre] | tuple[Offre, ...]] = None) -> list[Offre]:
-    """Matching offers, ranked neutrally, at most MAX_OFFERS."""
+def _show_fictitious(flag: Optional[bool]) -> bool:
+    if flag is not None:
+        return flag
+    from assistant.settings import settings  # read at call time so a flipped .env applies on restart
+    return settings.show_fictitious
+
+
+def _rank(need: Need, offres, show_fictitious: Optional[bool]) -> list[tuple[tuple, Offre]]:
     pool = load_offres() if offres is None else offres
-    scored = [(s, o) for o in pool if (s := _score(o, need)) is not None]
-    scored.sort(key=lambda so: (-so[0], _band_width(so[1], need), so[1].id))
-    return [o for _, o in scored[:MAX_OFFERS]]
+    show = _show_fictitious(show_fictitious)
+    ranked = [((-s, _band_width(o, need)), o) for o in pool
+              if (show or not o.fictif) and (s := _score(o, need)) is not None]
+    ranked.sort(key=lambda ko: (ko[0], ko[1].id))
+    return ranked
+
+
+def filter_offres(need: Need, offres: Optional[list[Offre] | tuple[Offre, ...]] = None,
+                  show_fictitious: Optional[bool] = None) -> list[Offre]:
+    """Matching offers, ranked neutrally, at most MAX_OFFERS. show_fictitious=None reads settings."""
+    return [o for _, o in _rank(need, offres, show_fictitious)[:MAX_OFFERS]]
+
+
+def count_ex_aequo(need: Need, offres: Optional[list[Offre] | tuple[Offre, ...]] = None,
+                   show_fictitious: Optional[bool] = None) -> int:
+    """How many matching offers share the top rank key (score, band): only the id would separate them."""
+    ranked = _rank(need, offres, show_fictitious)
+    return sum(1 for key, _ in ranked if key == ranked[0][0]) if ranked else 0
 
 
 # --------------------------------------------------------------------------- notions
@@ -295,6 +322,11 @@ def _tokens(text: str) -> set[str]:
     return out
 
 
+def query_tokens(text: str) -> set[str]:
+    """All tokens of `text` after the Derja layer (normalised + canonical bridge, accents folded, ال stripped)."""
+    return set().union(*_forms(text)) if text and text.strip() else set()
+
+
 def _forms(text: str) -> list[set[str]]:
     """Token sets of the Derja-normalised text and of its canonical FR/AR bridge."""
     norm = normalize_tunisian_query(text)
@@ -307,14 +339,18 @@ def _keyword_forms(keyword: str) -> tuple[frozenset[str], ...]:
     return tuple(frozenset(f) for f in _forms(keyword))
 
 
-def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ...]] = None) -> list[Notion]:
+def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ...]] = None,
+                   show_fictitious: Optional[bool] = None) -> list[Notion]:
     """Notions whose keywords appear in the query, both normalised through the language layer."""
     pool = load_notions() if notions is None else notions
-    q = set().union(*_forms(query)) if query and query.strip() else set()
+    show = _show_fictitious(show_fictitious)
+    q = query_tokens(query)
     if not q:
         return []
     hits = []
     for n in pool:
+        if n.fictif and not show:
+            continue
         score = sum(1 for kw in n.mots_cles if any(form <= q for form in _keyword_forms(kw)))
         if score:
             hits.append((score, n))
@@ -333,14 +369,18 @@ def build_facts(
     query: str = "",
     offres: Optional[list[Offre] | tuple[Offre, ...]] = None,
     notions: Optional[list[Notion] | tuple[Notion, ...]] = None,
+    show_fictitious: Optional[bool] = None,
 ) -> FactsPack:
     found_offres: list[Offre] = []
     found_notions: list[Notion] = []
+    ex_aequo = 0
     if intent == "besoin":
-        found_offres = filter_offres(need, offres)
+        found_offres = filter_offres(need, offres, show_fictitious)
+        ex_aequo = count_ex_aequo(need, offres, show_fictitious)
     elif intent == "notion":
-        found_notions = search_notions(query, notions)
-    return FactsPack(intent=intent, lang=lang, script=script, need=need, offers=found_offres, notions=found_notions)
+        found_notions = search_notions(query, notions, show_fictitious)
+    return FactsPack(intent=intent, lang=lang, script=script, need=need,
+                     offers=found_offres, notions=found_notions, ex_aequo=ex_aequo)
 
 
 def _preflight() -> int:

@@ -12,6 +12,9 @@ Change log:
 - 2026-12-05: Data shapes extended — fictif, nom, categorie, montant_min_dt, mensualite_min_dt,
   conditions.regions, notion titre, null not 0 (approved by user, post-Phase 2); duree_min_mois /
   duree_max_mois, periodicite_autre, degrade-never-die loading (requested by user, post-Phase 2).
+- 2026-12-05: Phase 3 (scope agreed with user): API out gains session_id, script, fictif_ids;
+  /health gains llm_mode, secure_mode, show_fictitious, providers; SHOW_FICTITIOUS setting;
+  per-family discriminators, two-question cap, tie rule; guard/pii.py moved from Phase 5 to Phase 3.
 
 ## Objective
 
@@ -109,9 +112,16 @@ they carry the quality of the whole system.
 
 ## API contract
 
-- POST /assistant/chat — in: message, session_id, lang (default auto), contexte (the fiche open on
-  screen), secure (bool). Out: reply_text, offer_ids, notion_ids, choices, lang, provider.
-- GET /catalogue, GET /health (with a `fiches` section: loaded/rejected counts and each rejected id
+- POST /assistant/chat — in: message (≤ 2000 chars), session_id (optional: the server creates one
+  and returns it), lang (auto | fr | en | ar | tn, default auto), contexte (id of the fiche open on
+  screen), secure (bool; accepted from Phase 3, wired in Phase 5, ignored until then).
+  Out: session_id, reply_text, offer_ids, notion_ids, choices (button labels; the UI sends the
+  label back as the next message), fictif_ids (shown fiches that are fictitious: the UI badges
+  them), lang, script (arabic | arabizi | latin), provider ("template" until Phase 4).
+  Always HTTP 200 with a reply: any failure inside a turn returns a template apology in the
+  visitor's language (`pipeline.safe_turn`).
+- GET /catalogue (respects SHOW_FICTITIOUS), GET /health: status, llm_mode, secure_mode,
+  show_fictitious, providers, and a `fiches` section (loaded/rejected counts and each rejected id
   with its reason, from `store.fiches_report()`)
 - The UI draws offer cards and source chips from the returned IDs, never from the model's text, so
   a source cannot be invented.
@@ -123,7 +133,16 @@ they carry the quality of the whole system.
 3. Update the session need: type, montant_total_dt, montant_mensuel_dt, duree_mois, profile,
    region. A total (a loan of 10 000 DT) and a monthly amount (a 12 DT/month premium, a
    300 DT/month repayment capacity) are never the same slot; `knowledge/amounts.py` separates them.
-4. If a required slot is missing, ask the templated question and stop.
+4. If a required slot is missing, ask the templated question and stop. Required: the type, plus
+   one discriminator per family — credit: a total or a monthly amount; assurance: a monthly amount
+   or what to protect (sous_type); epargne: a monthly amount; paiement: nothing more. An amount
+   with a non-monthly period triggers "combien par mois ?". At most two questions before a
+   recommendation (the type excepted: nothing can be recommended without it). When 3+ offers tie
+   at the top, show two "sans ordre de préférence" and name what would separate them; never present
+   the id-first fiche as "the" recommendation.
+   Intent: a stated need (an amount, or a product word with a need verb) beats a notion keyword.
+   Reply style: fr; en (English framing + resume_fr); ar and Derja in Arabic script (resume_derja_ar);
+   arabizi (resume_arabizi).
 5. Build the facts pack: 3 to 8 filtered offers, or 1 to 2 notions.
 6. Pick the provider chain.
 7. Call the first provider; on error or failed validation, fall to the next.
@@ -188,6 +207,8 @@ commitment wording (garanti, مضمون, accepté).
     DAILY_TOKEN_BUDGET=
     DERJA_LEXICON_PATH=data/derja_lexicon.json
     TUNISIAN_LEXICON_PATH=data/tunisian_lexicon.json
+    SHOW_FICTITIOUS=true     # false hides "fictif" sample fiches; flip once the real fiches are in
+    UNANSWERED_LOG_PATH=logs/unanswered.jsonl   # scrubbed messages only; logs/ is git-ignored
 
 The values shown are the defaults, and `.env.example` carries them (DAILY_TOKEN_BUDGET=200000).
 Only the secrets and user-chosen values are empty there: GROQ_API_KEY, ANTHROPIC_API_KEY,
@@ -202,10 +223,11 @@ paths; keys and user-chosen models stay legitimately empty.
 - Phase 1 — make assistant/lang/ import and run under the new paths, with a language-detection test
 - Phase 2 — Pydantic models Offre and Notion, knowledge/store.py, 3 fictitious samples of each,
   knowledge/amounts.py (total vs monthly amounts)
-- Phase 3 — discovery, template provider, pipeline with an empty provider loop, api.py.
+- Phase 3 — discovery, template provider, pipeline with an empty provider loop, api.py, guard/pii.py
+  (moved up from Phase 5: the unanswered log needs it), tests/test_demo_script.py.
   The demo must work end to end with no model at all. This is the safety net; it cannot be cut.
 - Phase 4 — providers/base.py and openai_compat.py on Groq, prompts/system.md, guard/validate.py
-- Phase 5 — Ollama through the same adapter, guard/pii.py and sensitivity.py, policy.py.
+- Phase 5 — Ollama through the same adapter, guard/sensitivity.py, policy.py, pii.py before cloud calls.
   Must survive the network being switched off. Cannot be cut.
 - Phase 6 — tests/golden.jsonl, 20 questions across the three scripts, run on every provider
 - Phase 7 — providers/claude.py, native SDK, one paid smoke run

@@ -32,14 +32,22 @@ class Settings(BaseSettings):
     ollama_model: str = ""
     daily_token_budget: int = 200000
 
+    # Fiches: sample fiches ("fictif": true) are shown while true. Flip to false once the real fiches are in.
+    show_fictitious: bool = True
+
     # Data paths
     derja_lexicon_path: str = "data/derja_lexicon.json"
     tunisian_lexicon_path: str = "data/tunisian_lexicon.json"
+    unanswered_log_path: str = "logs/unanswered.jsonl"  # scrubbed by guard/pii.py; logs/ is git-ignored
+
+    # API
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     @field_validator(
         "llm_mode", "secure_mode", "force_provider",
         "ollama_base_url", "claude_model", "daily_token_budget",
         "derja_lexicon_path", "tunisian_lexicon_path",
+        "show_fictitious", "unanswered_log_path", "cors_origins",
         mode="before",
     )
     @classmethod
@@ -67,6 +75,15 @@ class Settings(BaseSettings):
     def tunisian_lexicon_file(self) -> Path:
         p = Path(self.tunisian_lexicon_path)
         return p if p.is_absolute() else PROJECT_ROOT / p
+
+    @property
+    def unanswered_log_file(self) -> Path:
+        p = Path(self.unanswered_log_path)
+        return p if p.is_absolute() else PROJECT_ROOT / p
+
+    @property
+    def cors_origin_list(self) -> list[str]:
+        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
 
 
 settings = Settings()

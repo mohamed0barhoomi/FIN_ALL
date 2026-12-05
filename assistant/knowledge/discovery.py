@@ -1,0 +1,216 @@
+"""Discovery: read a message into need slots, classify the intent, decide the next question. All in code.
+
+Keywords are matched on tokens AFTER the Derja language layer (store.query_tokens): accents folded,
+Arabic article stripped, Arabizi normalised and bridged to canonical French where the lexicon knows it.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from typing import Literal, Optional
+
+from assistant.knowledge.amounts import extract_amounts
+from assistant.knowledge.store import Categorie, Need, Notion, _fold, query_tokens, search_notions
+from assistant.lang.conversation_intents import classify as small_talk_classify
+
+# ------------------------------------------------------------------ lexicons (folded tokens)
+
+def _lex(words: str) -> frozenset[str]:
+    """Fold lexicon words exactly like query tokens (accents and hamza marks dropped, ال stripped)."""
+    out = set()
+    for w in words.split():
+        f = _fold(w)
+        out.add(f[2:] if f.startswith("ال") and len(f) > 3 else f)
+    return frozenset(out)
+
+
+TYPE_WORDS: dict[str, frozenset[str]] = {
+    "credit": _lex("""credit credits microcredit microcredits pret prets loan loans microloan emprunt emprunter
+        financement financer kridi krid kredi kridit 9ardh 9ard qard selfa tsallef nsallef netsallef
+        قرض قروض كريدي سلفة سلفه تمويل"""),
+    "epargne": _lex("""epargne epargner economies economiser savings saving tawfir twaffer nwaffer twfir
+        ادخار توفير نوفر نلم"""),
+    "assurance": _lex("""assurance assurances assurer insurance insure ta2min t2amin taamin tamin
+        تأمين تامين التأمين"""),
+    "paiement": _lex("""paiement paiements payment payments wallet ewallet portefeuille virement transfert transfer
+        ma7fadha ma7fdha mahfadha محفظة محفظه تحويل"""),
+}
+NEED_VERBS = _lex("""veux voudrais voudrai souhaite souhaiterais aimerais cherche besoin demander obtenir avoir
+    want need looking like get apply
+    n7eb nheb n7ib nhab n7ebb yalzemni lazemni ylzemni n7taj nest7a9 nest7a9ou nlawej nlawaj na5ou nakhou nekhou
+    نحب نحتاج يلزمني لازمني نستحق أريد اريد احتاج أحتاج نلوج ناخو ناخذ""")
+QUESTION_WORDS = _lex("""chnowa chnoua chnou chnia chniya chneya chnya quoi quest what explain explique expliquer
+    definition signifie veut ya3ni kifech kifeh comment how
+    شنوة شنوه شنية شنيه ما ماهو ماهي يعني كيفاش""")
+AFFIRM = _lex("oui ouais yes ok okay ey eyh ih iyeh behi ba7i d'accord daccord نعم اي ايه باهي")
+
+SOUS_TYPES: dict[str, frozenset[str]] = {
+    "sante": _lex("sante health maladie medical medicale soins sa77a sa7a sahha tbib mardh صحة صحه صحي مرض طبيب"),
+    "vie": _lex("vie deces life دفن وفاة حياة"),
+    "agricole": _lex("agricole agriculture recolte recoltes betail troupeau fla7a falaha فلاحة فلاحه صابة"),
+    "habitation": _lex("habitation maison logement home house dar دار منزل"),
+    "accident": _lex("accident accidents ksida حادث"),
+}
+PROFILS: dict[str, frozenset[str]] = {
+    "artisan": _lex("artisan artisane artisans craftsman 7rayfi 7arfi 7erfi حرفي حرفية"),
+    "agriculteur": _lex("agriculteur agricultrice farmer fella7 fellah fla7 فلاح فلاحة"),
+    "etudiant": _lex("etudiant etudiante student talib taliba طالب طالبة"),
+    "commercant": _lex("commercant commercante shopkeeper trader tajer tejer تاجر تاجرة"),
+    "femme": _lex("femme woman mra imra2a مرا مرأة امرأة"),
+}
+GOUVERNORATS = {
+    "tunis": ("tunis", "تونس العاصمة"), "ariana": ("ariana", "أريانة", "اريانة"), "ben arous": ("ben arous", "بن عروس"),
+    "manouba": ("manouba", "منوبة"), "nabeul": ("nabeul", "نابل"), "zaghouan": ("zaghouan", "زغوان"),
+    "bizerte": ("bizerte", "بنزرت"), "beja": ("beja", "باجة"), "jendouba": ("jendouba", "جندوبة"),
+    "kef": ("le kef", "kef", "الكاف"), "siliana": ("siliana", "سليانة"), "sousse": ("sousse", "سوسة"),
+    "monastir": ("monastir", "المنستير"), "mahdia": ("mahdia", "المهدية"), "sfax": ("sfax", "صفاقس"),
+    "kairouan": ("kairouan", "القيروان"), "kasserine": ("kasserine", "القصرين"), "sidi bouzid": ("sidi bouzid", "سيدي بوزيد"),
+    "gabes": ("gabes", "قابس"), "medenine": ("medenine", "مدنين"), "tataouine": ("tataouine", "تطاوين"),
+    "gafsa": ("gafsa", "قفصة"), "tozeur": ("tozeur", "توزر"), "kebili": ("kebili", "قبلي"),
+}
+_AGE_RE = re.compile(
+    r"(?:\bj['’ ]?ai|\bage\s+de|\b[aâ]g[ée]e?\s+de|\b3omri|\bomri|\bi\s+am|\bi['’]m|\baged)\s*(\d{2})\s*(?:ans|years|sna|3am)?\b"
+    r"|عمري\s*(\d{2})",
+    re.I,
+)
+
+_QUESTION_RE = re.compile(r"\bqu['’ ]?est[- ]ce\b|\bc['’ ]?est\s+quoi\b|\bca\s+veut\s+dire\b|\bwhat\s+(?:is|does)\b", re.I)
+
+Discriminator = Literal["type", "montant_credit", "assurance_quoi", "montant_epargne", "par_mois"]
+MAX_QUESTIONS = 2
+
+
+@dataclass
+class Extraction:
+    tokens: set[str] = field(default_factory=set)
+    type: Optional[Categorie] = None
+    sous_type: Optional[str] = None
+    profil: Optional[str] = None
+    region: Optional[str] = None
+    age: Optional[int] = None
+    montant_total_dt: Optional[float] = None
+    montant_mensuel_dt: Optional[float] = None
+    duree_mois: Optional[int] = None
+    periodicite_autre: Optional[str] = None
+    need_verb: bool = False
+    question_word: bool = False
+    affirm: bool = False
+
+    @property
+    def has_amount(self) -> bool:
+        return any(v is not None for v in (self.montant_total_dt, self.montant_mensuel_dt, self.periodicite_autre))
+
+    @property
+    def has_slot(self) -> bool:
+        return self.has_amount or any(v is not None for v in (self.type, self.sous_type, self.profil, self.region, self.age))
+
+
+def _first(lexicons: dict[str, frozenset[str]], tokens: set[str]) -> Optional[str]:
+    for key, words in lexicons.items():
+        if tokens & words:
+            return key
+    return None
+
+
+def detect_type(text: str) -> Optional[Categorie]:
+    return _first(TYPE_WORDS, query_tokens(text))  # type: ignore[return-value]
+
+
+def extract(text: str) -> Extraction:
+    text = text or ""
+    ex = Extraction(tokens=query_tokens(text))
+    folded = _fold(text)
+    age_m = _AGE_RE.search(text)
+    if age_m:
+        age = int(age_m.group(1) or age_m.group(2))
+        if 16 <= age <= 99:
+            ex.age = age
+            text = text[:age_m.start()] + " " + text[age_m.end():]  # "j'ai 35 ans" is not a 35-year duration
+    a = extract_amounts(text)
+    ex.montant_total_dt, ex.montant_mensuel_dt = a.montant_total_dt, a.montant_mensuel_dt
+    ex.duree_mois, ex.periodicite_autre = a.duree_mois, a.periodicite_autre
+    ex.type = _first(TYPE_WORDS, ex.tokens)  # type: ignore[assignment]
+    ex.sous_type = _first(SOUS_TYPES, ex.tokens)
+    ex.profil = _first(PROFILS, ex.tokens)
+    for key, names in GOUVERNORATS.items():
+        if any(re.search(r"(?<!\w)" + re.escape(_fold(n)) + r"(?!\w)", folded) for n in names):
+            ex.region = key
+            break
+    ex.need_verb = bool(ex.tokens & NEED_VERBS)
+    ex.question_word = bool(ex.tokens & QUESTION_WORDS) or "?" in text or "؟" in text or bool(_QUESTION_RE.search(folded))
+    ex.affirm = bool(ex.tokens & AFFIRM)
+    return ex
+
+
+def notion_categorie(notion: Notion) -> Optional[Categorie]:
+    """Which product family a notion is about, read from its own keywords (no schema field needed)."""
+    return detect_type(" ".join([notion.titre, *notion.mots_cles]))
+
+
+# ------------------------------------------------------------------ intent
+
+TurnKind = Literal["besoin", "notion", "hors_sujet", "greet", "thanks", "wellbeing", "meta", "inconnu"]
+
+
+def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: Optional[Categorie],
+                  notions: list[Notion]) -> TurnKind:
+    """besoin beats notion when the message states a need (an amount, or a type with a need verb):
+    "chnowa el kridi eli yalzemni?" is a request, not a definition question."""
+    if ex.has_amount or (ex.type and ex.need_verb):
+        return "besoin"
+    if pending and ex.has_slot:
+        return "besoin"  # answering the question we asked (incl. a choice button)
+    if notions and (ex.question_word or not ex.type):
+        return "notion"  # "chnowa el kridi?" — a definition question
+    if ex.has_slot:
+        return "besoin"  # a bare "kridi" / "ta2min sa77a", or "j'ai 35 ans, artisane à Sfax"
+    if ex.need_verb and topic:
+        return "besoin"  # "n7eb wa7ed" right after the microcredit notion
+    if pending and topic and ex.affirm:
+        return "besoin"
+    small = small_talk_classify(text)
+    if small == "off_topic":
+        return "hors_sujet"
+    if small in ("greet", "thanks", "wellbeing", "meta"):
+        return small  # type: ignore[return-value]
+    return "inconnu"
+
+
+# ------------------------------------------------------------------ slots and questions
+
+def merge(need: Need, ex: Extraction, topic: Optional[Categorie] = None) -> Need:
+    """Latest statement wins. A change of product family drops the family-specific slots."""
+    data = need.model_dump()
+    new_type = ex.type or (data["type"] or topic)
+    if data["type"] and new_type != data["type"]:
+        for k in ("montant_total_dt", "montant_mensuel_dt", "duree_mois", "sous_type"):
+            data[k] = None
+    data["type"] = new_type
+    for k in ("montant_total_dt", "montant_mensuel_dt", "duree_mois", "sous_type", "profil", "region", "age"):
+        v = getattr(ex, k)
+        if v is not None:
+            data[k] = v
+    return Need(**data)
+
+
+def missing(need: Need, *, periodicite_autre: Optional[str], questions_asked: int) -> Optional[Discriminator]:
+    """The next question, or None when we can recommend. At most MAX_QUESTIONS before a recommendation;
+    the type is the one slot we cannot recommend without."""
+    if need.type is None:
+        return "type"
+    if questions_asked >= MAX_QUESTIONS:
+        return None
+    if periodicite_autre and need.montant_mensuel_dt is None:
+        return "par_mois"
+    if need.type == "credit" and need.montant_total_dt is None and need.montant_mensuel_dt is None:
+        return "montant_credit"
+    if need.type == "assurance" and need.montant_mensuel_dt is None and need.sous_type is None:
+        return "assurance_quoi"
+    if need.type == "epargne" and need.montant_mensuel_dt is None:
+        return "montant_epargne"
+    return None
+
+
+def find_notions(text: str, show_fictitious: Optional[bool] = None) -> list[Notion]:
+    return search_notions(text, show_fictitious=show_fictitious)

@@ -57,6 +57,15 @@ Deux fiches avec le même `id` sont **toutes les deux** rejetées.
 | `resume_arabizi` | oui | Le même résumé en arabizi |
 | `resume_fr` | oui | Le même résumé en français |
 
+**Valeurs que l'assistant sait reconnaître dans une conversation.** Utilisez-les telles quelles,
+sinon le critère ne pourra jamais être rapproché de ce que dit le visiteur :
+
+- `public_cible` : `artisan`, `agriculteur`, `etudiant`, `commercant`, `femme` (sans accent, au singulier).
+- `type` d'une **assurance** : faites-y figurer ce qui est protégé, parmi `sante`, `vie`, `agricole`,
+  `habitation`, `accident` — par exemple `micro_assurance_sante`, `assurance_agricole`. Quand un
+  visiteur dit « ta2min sa77a », l'assistant cherche les assurances dont le `type` contient `sante`.
+- `conditions.regions` : noms de gouvernorats sans accent, en minuscules (`sfax`, `sidi bouzid`, `kef`…).
+
 **Champ inconnu → `null`, jamais `0`.** `0` veut dire « zéro dinar » : une `montant_max_dt` à 0
 exclurait l'offre de toute recherche avec un montant. Un montant inconnu s'écrit `null`.
 
