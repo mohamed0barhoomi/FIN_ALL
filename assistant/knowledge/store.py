@@ -395,6 +395,19 @@ def _keyword_forms(keyword: str) -> tuple[frozenset[str], ...]:
     return tuple(frozenset(f) for f in _forms(keyword))
 
 
+# A catalogue keyword glued inside a longer token still counts: speech-to-text fuses words ("نحب كريدي" -> "نفكريدي").
+# Guards: the keyword has at least SUBSTRING_MIN_KEYWORD characters, the token is at least 2 longer, and an exact
+# match always wins (the substring pass runs only when no exact match exists).
+SUBSTRING_MIN_KEYWORD = 5
+SUBSTRING_MIN_EXTRA = 2
+
+
+def substring_hit(keyword: str, tokens: set[str] | frozenset[str]) -> bool:
+    if len(keyword) < SUBSTRING_MIN_KEYWORD:
+        return False
+    return any(len(t) >= len(keyword) + SUBSTRING_MIN_EXTRA and keyword in t for t in tokens)
+
+
 def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ...]] = None,
                    show_fictitious: Optional[bool] = None, kind: str = "notion") -> list[Notion]:
     """Fiches of type `kind` (notion | avantage) whose keywords appear in the query, both normalised through the
@@ -405,12 +418,17 @@ def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ..
     if not q:
         return []
     hits = []
+    pool = [n for n in pool if not (n.fictif and not show) and n.type == kind]
     for n in pool:
-        if (n.fictif and not show) or n.type != kind:
-            continue
         score = sum(1 for kw in n.mots_cles if any(form <= q for form in _keyword_forms(kw)))
         if score:
             hits.append((score, n))
+    if not hits:  # exact matches win; only then a keyword glued inside a longer token
+        for n in pool:
+            score = sum(1 for kw in n.mots_cles for form in _keyword_forms(kw)
+                        if len(form) == 1 and substring_hit(next(iter(form)), q))
+            if score:
+                hits.append((score, n))
     hits.sort(key=lambda sn: (-sn[0], sn[1].id))
     return [n for _, n in hits[:MAX_NOTIONS]]
 

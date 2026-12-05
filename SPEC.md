@@ -94,14 +94,20 @@ An offer:
       "prime_dt_mois": 12,                   # MONTHLY premium
       "mensualite_min_dt": null,             # smallest MONTHLY payment (instalment, deposit)
       "duree_min_mois": null, "duree_max_mois": null,    # duration band in months (no filter yet)
-      "garanties": [], "exclusions": [], "pieces": [],
+      "garanties": [], "exclusions": [], "pieces": [],   # pieces end every answer: "next step: go to X with ..."
+      "paiement_cash": null,                 # true / false / null (not stated: never excludes, never shown)
       "source": {"titre": "...", "date": "2026-11", "url": "..."},   # mandatory
       "resume_derja_ar": "...", "resume_arabizi": "...", "resume_fr": "..."
     }
 
 An unknown amount is `null`, never `0` (0 means zero dinars and would exclude the offer from every
 amount search). Unknown keys are rejected. A notion has the same core (id, fictif, type: "notion",
-titre, mots_cles, source, the three summaries) without the numeric fields. Every notion must cite an
+titre, mots_cles, source, the three summaries) without the numeric fields, plus an optional `etape`
+(the concrete next step). Part B: `type` is `"notion"` (what is X) or `"avantage"` (what do I gain,
+why should I, cash or wallet; id `AVA-...`). An avantage fiche REQUIRES `gain` and `cout` (each
+{fr, derja_ar, arabizi}, all three non-empty) and may carry `pour_qui`; one without its cost is
+rejected at load. The bot explains and shows what someone gains; the catalogue is the last step of
+an answer, not its point. Every notion must cite an
 official or institutional document. Sample fiches carry `"fictif": true` and an invented
 institution ("Institution Démo A/B/C"), never a real one, never a real-looking URL.
 
@@ -145,7 +151,9 @@ they carry the quality of the whole system.
 
 1. Detect language and script, normalise the Derja. A language outside tn/ar/fr/en gets one English
    line naming the four supported languages; nothing is extracted from it, nothing recommended.
-2. Classify the intent in code: notion, besoin, or hors_sujet.
+2. Classify the intent in code: avantage (first: "3lech", "pourquoi", "why should I", "cash wala"...),
+   besoin, notion, or hors_sujet. Greetings (salam, slm, 3aslema, سلام عليكم...) are recognised by our
+   own list and read as Tunisian when nothing else in the message is clearly French or English.
 3. Update the session need: type, montant_total_dt, montant_mensuel_dt, duree_mois, profile,
    region. A total (a loan of 10 000 DT) and a monthly amount (a 12 DT/month premium, a
    300 DT/month repayment capacity) are never the same slot; `knowledge/amounts.py` separates them.
@@ -160,7 +168,21 @@ they carry the quality of the whole system.
    answer to the pending amount question, which decides total or monthly; with no pending question it
    is not an amount. Amount questions offer up to 3 buttons that some visible offer accepts. An amount
    <= 0 is ignored as not stated.
-   Intent: a stated need (an amount, or a product word with a need verb) beats a notion keyword.
+   Intent: a stated need (an amount, or a product word with a need verb, or "famma / is there") beats
+   a notion keyword. A question is never sent twice in a row in the same words: the second time it
+   names the one thing missing, with the buttons. A choice question with a single possible answer is
+   not asked, UNLESS the visitor named something that option does not match ("n7eb assurance
+   voiture" when the only insurance is health): then the honest no-match fires, never a silent
+   assumption. A free-text answer to "what do you want to protect?" is the answer.
+   No matching fiche: name what the catalogue does not cover ("nothing covers agriculture"), then
+   show what exists without that one criterion; never "I did not understand" for what was understood.
+   Avantage answer: what cash is good for if the visitor lives in cash, the gain, the cost, who it is
+   for, the source, one concrete next step, then at most one offer — never an offer alone.
+   INVARIANT: avantage answers are always rendered by the template, never by a model, including once
+   Claude is wired in. Reason: a required cost field is worthless if a model can drop it.
+   Every recommendation ends with one concrete next step (institution, papers, monthly cost).
+   Tone: no pressure wording (the validator rejects it: pressure_wording), never judge cash, every
+   benefit with its cost, no promise of approval, rate or eligibility.
    Reply style: fr; en (English framing + resume_fr); ar and Derja in Arabic script (resume_derja_ar);
    arabizi (resume_arabizi).
 5. Build the facts pack: 3 to 8 filtered offers, or 1 to 2 notions.

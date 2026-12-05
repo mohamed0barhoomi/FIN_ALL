@@ -238,3 +238,46 @@ def test_every_recommendation_ends_with_a_concrete_next_step(client, message):
     offer = next(o for o in load_offres() if o.id == body["offer_ids"][0])
     last = body["reply_text"].strip().split("\n")[-1]
     assert offer.institution in last and offer.pieces[0] in last
+
+
+# ------------------------------------------------------------------ a single button is never a silent assumption
+
+def test_named_object_the_single_option_does_not_cover_gets_the_honest_no_match(client):
+    """The live run: the only insurance is health. Skipping the question must not answer about health."""
+    assert len(template.assurance_choices("arabizi", True)) == 1  # the case the guard is for
+    body = say(client, "n7eb assurance voiture")
+    assert "voiture" in body["reply_text"]
+    assert template.t("no_match", "arabizi", what="").split()[0] in body["reply_text"]
+    assert not any(w in body["reply_text"] for w in NEVER_UNDERSTOOD)
+
+
+@pytest.mark.parametrize("message, named", [
+    ("n7eb assurance voiture", "voiture"), ("ta2min 3la el karhba", "karhba"), ("I want car insurance", "car"),
+    ("Je cherche une assurance pour ma voiture", "voiture"), ("تأمين كرهبة", "كرهبة"),
+    ("famma ta2min ne9dar nkhalles bel cash?", None), ("فما تأمين نجم نخلصو بالكاش؟", None),
+    ("Is there an insurance I can pay in cash?", None), ("n7eb ta2min b 50 dinar", None), ("n7eb ta2min", None),
+])
+def test_what_the_visitor_names_next_to_insurance(message, named):
+    assert discovery.extract(message).sous_type == named
+
+
+def test_nothing_named_still_skips_the_single_button(client):
+    assert say(client, "famma ta2min?")["offer_ids"] == ["OFF-001"]
+
+
+# ------------------------------------------------------------------ keyword glued inside a longer token (STT fusion)
+
+def test_keyword_inside_a_fused_token_resolves():
+    assert discovery.extract("نفكريدي").type == "credit"  # نحب كريدي fused by speech-to-text
+    assert [n.id for n in store.search_notions("نفكريدي", show_fictitious=True)] == ["NOT-001"]
+
+
+def test_exact_match_wins_over_a_substring_match():
+    assert discovery.extract("ta2min nfkridi").type == "assurance"  # exact "ta2min" beats "kridi" inside "nfkridi"
+
+
+@pytest.mark.parametrize("message", ["interpretation", "akridi"])
+def test_short_keyword_or_short_token_never_matches_inside_a_word(message):
+    # "pret" (4 letters) sits inside "interpretation": too short a keyword to match inside a word.
+    # "kridi" (5) inside "akridi" (6): the token must be at least 2 letters longer.
+    assert discovery.extract(message).type is None

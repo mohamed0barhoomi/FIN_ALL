@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from typing import Literal, Optional
 
 from assistant.knowledge.amounts import bare_amount, extract_amounts
-from assistant.knowledge.store import Categorie, Need, Notion, _fold, query_tokens, search_notions
+from assistant.knowledge.store import Categorie, Need, Notion, _fold, query_tokens, search_notions, substring_hit
 from assistant.lang.conversation_intents import classify as small_talk_classify
 
 # ------------------------------------------------------------------ lexicons (folded tokens)
@@ -160,6 +160,9 @@ def _first(lexicons: dict[str, frozenset[str]], tokens: set[str]) -> Optional[st
     for key, words in lexicons.items():
         if tokens & words:
             return key
+    for key, words in lexicons.items():  # exact matches win; then a keyword glued inside a token ("نفكريدي")
+        if any(substring_hit(w, tokens) for w in words):
+            return key
     return None
 
 
@@ -188,6 +191,10 @@ def extract(text: str) -> Extraction:
         ex.type = ex.type or "assurance"  # type: ignore[assignment]
         if ex.sous_type is None:
             ex.sous_type = free_answer(text) or None  # the object, quoted back if no fiche covers it
+    if ex.type == "assurance" and ex.sous_type is None:
+        # "n7eb assurance voiture": the visitor named what to insure. Never silently assume the one insurance we
+        # have covers it: the object becomes the criterion, and the honest no-match fires if nothing matches.
+        ex.sous_type = named_object(text)
     ex.profil = _first(PROFILS, ex.tokens)
     for key, names in GOUVERNORATS.items():
         if any(re.search(r"(?<!\w)" + re.escape(_fold(n)) + r"(?!\w)", folded) for n in names):
@@ -227,6 +234,44 @@ def free_answer(text: str) -> str:
     """The object of a free-text answer, short, to quote back to the visitor ("" when only filler words)."""
     words = [w for w in re.findall(r"[^\W_]+", text or "") if _fold(w) not in _FILLER]
     return " ".join(words)[:40]
+
+
+# Words that start a clause or qualify the request after "insurance", not an object to insure.
+_NOT_AN_OBJECT = _FILLER | NEED_VERBS | QUESTION_WORDS | AFFIRM | _lex("""
+    que qui qu quel quelle dont avec sans pas chere cher pour payer paye bon bonne
+    i you we that which can could any some one good cheap with without please
+    ne9dar n9der nnajem najjem nejjem nejem najem nnajjem nkhalles nkhales nkhalless n5alles ykoun famma fama
+    w wala walla ou or et and ki kif bel bil b fi fil 3la 3al m3a ma3a mte3 mta3 mtaa
+    نجم ننجم نقدر نخلص نخلصو اللي الي فما فيه في على مع متاع و ولا ب""")
+
+
+_BRIDGE = _lex("pour ma mon mes de du des la le l el e for my the of on 3la 3al على لل")
+
+
+def named_object(text: str) -> Optional[str]:
+    """What the visitor names next to an insurance word: "assurance voiture", "ta2min karhba", "car insurance".
+
+    The word right after the insurance word (or, in English, right before "insurance"), unless it is grammar,
+    a verb, a known word or a number. None when nothing is named ("famma ta2min ne9dar nkhalles bel cash?").
+    """
+    words = re.findall(r"[^\W_]+", text or "")
+    folded = [_fold(w) for w in words]
+    folded = [f[2:] if f.startswith("ال") and len(f) > 3 else f for f in folded]
+    known = TYPE_WORDS["assurance"]
+    for i, f in enumerate(folded):
+        if f not in known:
+            continue
+        j = i + 1
+        while j < len(words) and folded[j] in _BRIDGE:
+            j += 1  # "assurance pour ma voiture", "ta2min 3la el karhba"
+        around = [j]
+        if f in ("insurance", "insurances"):
+            around.insert(0, i - 1)
+        for j in around:
+            if 0 <= j < len(words) and len(folded[j]) >= 2 and not folded[j].isdigit() and folded[j] not in _NOT_AN_OBJECT \
+                    and not any(folded[j] in ws for ws in TYPE_WORDS.values()) and not CASH_RE.search(folded[j]):
+                return words[j]
+    return None
 
 
 def confirm_pending(slot: str) -> str:

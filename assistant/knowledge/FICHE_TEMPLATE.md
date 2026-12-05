@@ -278,16 +278,20 @@ a de bon. Pas de « vous devriez », pas d'urgence : le visiteur décide. Phrase
 - Les frais pour envoyer ou recevoir de l'argent
 - Reconnaître une arnaque
 
-### Avantages (gain + coût, les deux obligatoires)
+### Avantages (gain + coût, les deux obligatoires) — quatre fiches, pas six
 
 | Gain | Coût (à écrire dans `cout`) |
 |---|---|
 | De l'argent qui ne peut être ni volé ni brûler | Des frais, il faut un téléphone |
 | Payer ou envoyer sans se déplacer | Des frais, les horaires de l'agent |
 | Se construire un historique de paiements qui ouvre plus tard l'accès au crédit | Des mois de patience, votre activité est enregistrée |
-| Une assurance contre la maladie ou une mauvaise récolte | Une prime payée même quand rien n'arrive, et les exclusions |
-| Épargner un peu, automatiquement | Moins de liquide sous la main |
-| Recevoir de l'argent de la famille (transferts) moins cher | Les papiers, les horaires de l'agent |
+| Une assurance contre la maladie | Une prime payée même quand rien n'arrive, et les exclusions |
+
+**Pourquoi quatre.** `gain` et `cout` sont obligatoires **dans les trois écritures** (fr, derja_ar,
+arabizi) : une conversation en derja qui affiche un coût en français casserait le moment exact pour
+lequel la démo existe. Chaque fiche demande donc trois traductions de chaque champ. Quatre fiches
+complètes dans les trois écritures valent mieux que six à moitié traduites. L'épargne automatique et
+les transferts familiaux viendront après, s'il reste du temps, et jamais à moitié remplis.
 
 Pour chaque fiche : des `mots_cles` dans les trois écritures (ex. « cash », « كاش », « flous »), une
 `source` réelle, et si possible une `etape` (papiers, lieu, coût).
