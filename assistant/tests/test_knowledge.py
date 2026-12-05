@@ -1,0 +1,165 @@
+"""Phase 2 acceptance: amounts adapter, fiche models, filtering/ranking, notion search, facts pack."""
+
+import json
+
+import pytest
+from pydantic import ValidationError
+
+from assistant.knowledge.amounts import extract_amounts
+from assistant.knowledge.store import (
+    MAX_OFFERS, NOTIONS_FILE, OFFRES_FILE, FactsPack, Need, Notion, Offre,
+    build_facts, filter_offres, load_notions, load_offres, search_notions,
+)
+from assistant.settings import Settings
+
+
+# ------------------------------------------------------------------ amounts (the four STATE.md sentences)
+
+def test_amount_prime_par_mois_is_monthly_not_m2():
+    a = extract_amounts("prime 12 dinars par mois")
+    assert (a.montant_mensuel_dt, a.montant_total_dt, a.duree_mois) == (12, None, None)
+
+
+def test_amount_slash_mois_is_monthly_not_m2():
+    a = extract_amounts("assurance sante 25 DT/mois")
+    assert (a.montant_mensuel_dt, a.montant_total_dt, a.duree_mois) == (25, None, None)
+
+
+def test_amount_fel_chhar_is_monthly_not_total():
+    a = extract_amounts("najem nkhalles 300 dinar fel chhar")
+    assert (a.montant_mensuel_dt, a.montant_total_dt, a.duree_mois) == (300, None, None)
+
+
+def test_amount_credit_total_with_duration():
+    a = extract_amounts("crédit de 10 000 DT sur 24 mois")
+    assert (a.montant_total_dt, a.montant_mensuel_dt, a.duree_mois) == (10000, None, 24)
+
+
+def test_amounts_never_expose_square_metres():
+    assert set(extract_amounts("prix 500 DT/m2").model_dump()) == {"montant_total_dt", "montant_mensuel_dt", "duree_mois"}
+    assert extract_amounts("prix 500 DT/m2").model_dump() == {"montant_total_dt": None, "montant_mensuel_dt": None, "duree_mois": None}
+
+
+# ------------------------------------------------------------------ sample fiches: integrity
+
+def test_samples_load_and_are_fictitious():
+    offres, notions = load_offres(), load_notions()
+    assert len(offres) == 3 and len(notions) == 3
+    for f in (*offres, *notions):
+        assert f.fictif is True, f.id
+        assert f.source.titre and f.source.date, f.id
+        assert not f.source.url, f"{f.id}: a fictitious fiche must not carry a real-looking URL"
+    assert {o.institution for o in offres} == {"Institution Démo A", "Institution Démo B", "Institution Démo C"}
+
+
+def test_fiche_without_source_is_rejected():
+    entry = json.loads(OFFRES_FILE.read_text(encoding="utf-8"))[0]
+    del entry["source"]
+    with pytest.raises(ValidationError):
+        Offre.model_validate(entry)
+    entry = json.loads(NOTIONS_FILE.read_text(encoding="utf-8"))[0]
+    del entry["source"]
+    with pytest.raises(ValidationError):
+        Notion.model_validate(entry)
+
+
+def test_misspelled_fiche_key_is_rejected():
+    entry = json.loads(OFFRES_FILE.read_text(encoding="utf-8"))[0]
+    entry["prime_dt_moi"] = entry.pop("prime_dt_mois")
+    with pytest.raises(ValidationError):
+        Offre.model_validate(entry)
+
+
+# ------------------------------------------------------------------ filtering
+
+def _ids(offres):
+    return [o.id for o in offres]
+
+
+def test_empty_need_excludes_nothing():
+    assert _ids(filter_offres(Need())) == ["OFF-001", "OFF-002", "OFF-003"]
+
+
+def test_missing_need_fields_never_exclude():
+    # only the type is stated: amount, profile, age, region unknown -> nothing else filters
+    assert _ids(filter_offres(Need(type="credit"))) == ["OFF-002"]
+    # only a profile: OFF-001 targets artisans, OFF-002/003 have an empty public_cible = everyone
+    assert set(_ids(filter_offres(Need(profil="artisan")))) == {"OFF-001", "OFF-002", "OFF-003"}
+    assert set(_ids(filter_offres(Need(profil="etudiant")))) == {"OFF-002", "OFF-003"}
+
+
+def test_monthly_amount_never_compared_to_total():
+    # 300 DT/month vs the credit band 500-5000 (a total): must not exclude; vs its 50 DT instalment: fits
+    assert "OFF-002" in _ids(filter_offres(Need(type="credit", montant_mensuel_dt=300)))
+    # a 10 DT total vs the 12 DT/month premium: not comparable, must not exclude
+    assert "OFF-001" in _ids(filter_offres(Need(type="assurance", montant_total_dt=10)))
+    # but a total outside the band does exclude, and a monthly budget below the premium does too
+    assert _ids(filter_offres(Need(type="credit", montant_total_dt=10000))) == []
+    assert _ids(filter_offres(Need(type="assurance", montant_mensuel_dt=5))) == []
+
+
+def test_no_match_gives_empty_pack():
+    pack = build_facts("besoin", Need(type="assurance", montant_mensuel_dt=5), lang="fr", script="latin")
+    assert pack.offers == [] and pack.notions == []
+    assert pack.empty is True
+
+
+def _clone(base, i, **changes):
+    return base.model_copy(update={"id": f"OFF-{i:03d}", **changes})
+
+
+def test_more_than_eight_matches_truncate_to_eight():
+    base = load_offres()[2]
+    pool = [_clone(base, i) for i in range(112, 100, -1)]  # 12 identical offers, reversed file order
+    out = filter_offres(Need(type="paiement"), pool)
+    assert len(out) == MAX_OFFERS == 8
+    assert _ids(out) == [f"OFF-{i:03d}" for i in range(101, 109)]  # id tiebreak, not file order
+
+
+def test_ranking_is_neutral_and_deterministic():
+    base = load_offres()[1]  # credit 500-5000
+    pool = [
+        _clone(base, 201, institution="Institution Démo Z", montant_min_dt=100, montant_max_dt=9000),
+        _clone(base, 202, institution="Institution Démo A", montant_min_dt=1000, montant_max_dt=3000),
+        _clone(base, 203, institution="Institution Démo M", public_cible=["artisan"]),
+    ]
+    need = Need(type="credit", montant_total_dt=2000, profil="artisan")
+    expected = ["OFF-203", "OFF-202", "OFF-201"]  # 3 criteria; then narrowest band (2000 < 8900)
+    assert _ids(filter_offres(need, pool)) == expected
+    assert _ids(filter_offres(need, list(reversed(pool)))) == expected
+
+
+# ------------------------------------------------------------------ notions through the language layer
+
+def test_notion_found_from_arabizi():
+    assert [n.id for n in search_notions("chnowa el kridi?")] == ["NOT-001"]
+
+
+def test_notion_found_from_arabic_script():
+    assert [n.id for n in search_notions("شنوة الكريدي؟")] == ["NOT-001"]
+
+
+def test_notion_found_through_derja_bridge_only():
+    # "9ardh" is not a mot-clé: it reaches NOT-001 only through the lexicon's canonical bridge to "crédit"
+    assert "9ardh" not in {k for n in load_notions() for k in n.mots_cles}
+    assert [n.id for n in search_notions("chnia el 9ardh")] == ["NOT-001"]
+
+
+def test_unrelated_query_finds_no_notion():
+    assert search_notions("bonjour") == []
+
+
+def test_notion_pack():
+    pack = build_facts("notion", Need(), lang="tn", script="arabizi", query="chnowa el kridi?")
+    assert isinstance(pack, FactsPack)
+    assert [n.id for n in pack.notions] == ["NOT-001"] and pack.offers == [] and pack.empty is False
+
+
+# ------------------------------------------------------------------ settings hardening
+
+def test_claude_key_blanked_in_test_mode(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-not-a-real-key")
+    monkeypatch.setenv("LLM_MODE", "test")
+    assert Settings(_env_file=None).anthropic_api_key == ""
+    monkeypatch.setenv("LLM_MODE", "prod")
+    assert Settings(_env_file=None).anthropic_api_key == "sk-not-a-real-key"

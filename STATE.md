@@ -3,27 +3,20 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, end of Phase 1 + post-Phase-1 blocker fixes.
+Last updated: 2026-12-05, end of Phase 2 (awaiting user review).
 
 ## Current phase
 
-**Phase 0 — DONE. Phase 1 — DONE (accepted by user).** Next: **Phase 2** (not started; wait for the user's go).
+**Phase 0 — DONE. Phase 1 — DONE (accepted). Phase 2 — DONE, awaiting user review.** Next: **Phase 3** (do not start before the user's review and go).
 
-## Phase 2 — required deliverables (from SPEC roadmap + user)
+Pending user approval: SPEC.md "Data shapes" still shows the original offer shape. Phase 2 extended it (see DECISIONS.md, Phase 2 schema line): `fictif`, `nom`, `categorie`, `montant_min_dt`, `mensualite_min_dt`, `conditions.regions`, notion `titre`, and `null` (not `0`) for an unknown amount. Update SPEC.md once the user approves.
 
-- Pydantic models `Offre` and `Notion`, `assistant\knowledge\store.py`, 3 fictitious samples of each (SPEC.md roadmap).
-- **`D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\amounts.py`** — a thin finance adapter over `parse_quantities`. **Do NOT edit `assistant\lang\quantities.py`.**
-  - Call the parser, then re-read each item's raw span in context: if a periodicity marker follows or is attached (`par mois`, `/mois`, `mensuel`, `fel chhar`, `f chhar`, `شهري`, `في الشهر`, `chaque mois`, `monthly`), the amount is a MONTHLY amount, whatever kind the parser assigned — including `unit_price_m2`. Otherwise a `total_budget` stays a total.
-  - Returns two distinct slots, `montant_total_dt` and `montant_mensuel_dt`, plus `duree_mois` from the parser's durations.
-  - `unit_price_m2` must never reach the facts pack: our domain has no square metres.
-  - Why: the parser (verified by the user) mislabels recurring money:
+## Phase 3 — what it consumes from Phase 2 (pinned)
 
-        "prime 12 dinars par mois"           -> kind=unit_price_m2, unit=DT/m², value=12
-        "assurance sante 25 DT/mois"         -> kind=unit_price_m2, unit=DT/m², value=25
-        "najem nkhalles 300 dinar fel chhar" -> kind=total_budget, value=300
-        "crédit de 10 000 DT sur 24 mois"    -> total_budget=10000 + duration 24 months (correct)
-
-  - **Phase 2 tests must cover exactly these four sentences**, asserting the corrected slots: 12 → mensuel, 25 → mensuel, 300 → mensuel, 10000 → total with duree_mois=24.
+- `from assistant.knowledge.store import Need, FactsPack, build_facts` — `build_facts(intent, need, *, lang, script, query="")` returns a `FactsPack` (intent, lang, script, need, offers 0-8 `Offre`, notions 0-2 `Notion`, property `empty`).
+- `from assistant.knowledge.amounts import extract_amounts` — `extract_amounts(text)` → `montant_total_dt`, `montant_mensuel_dt`, `duree_mois`; merge into `Need`.
+- `Need.type` is one of `paiement|epargne|credit|assurance` and is compared with `Offre.categorie`. `Need.duree_mois` is carried but no fiche field filters on it yet.
+- Filtering/ranking/notion-search rules are in the docstring of `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\store.py`.
 
 ## Finished and how it was verified
 
@@ -52,6 +45,17 @@ Post-Phase-1 blocker fixes (SPEC changes approved by user, logged in DECISIONS.m
 - SPEC.md: router bool note, need/slot list (`montant_total_dt`, `montant_mensuel_dt`, `duree_mois`), `knowledge/amounts.py` in folder tree and Phase 2 roadmap.
 - Verified: `pytest -q` → 27 passed (new: secure_mode off/on/empty/" on ", bad LLM_MODE/FORCE_PROVIDER raise, stripping, empty infra values → defaults). Real `.env` loads: `test False ''`.
 
+Phase 2 — knowledge layer (`assistant\lang\` untouched):
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\amounts.py`: `extract_amounts(text)` over `parse_quantities` (not edited). A periodicity marker after the amount (the parser sometimes swallows `par ` or `/` into the span, so span tail + following text are read together) or before it (`mensualité de`, `kol chhar`, `كل شهر`) makes it monthly, whatever the parser's kind. Non-monthly `unit_price_m2` is dropped. Durations: months, years×12; days ignored. A bare `mois` after an amount is NOT a marker (`10 000 DT mois de mars` stays a total). An annual amount (`par an`) yields no slot.
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\store.py`: models `Source`, `Conditions`, `Offre`, `Notion` (all `extra="forbid"`, source mandatory), `Need`, `FactsPack`; strict loader listing every bad fiche by id (`python -m assistant.knowledge.store` checks the files); `filter_offres`, `search_notions`, `build_facts`.
+  - Filtering: an unstated need field never excludes; an unfilled fiche field never excludes either (not applicable, not counted). Monthly need vs `prime_dt_mois` / `mensualite_min_dt` only; total need vs `montant_min_dt..montant_max_dt` only. Empty `public_cible` / `conditions.regions` = everyone.
+  - Ranking: satisfied stated criteria desc → band width asc (only when a total is stated; otherwise a band would buy rank) → id. Top 8.
+  - Notions: query and each mot-clé go through `normalize_tunisian_query`; token sets of `normalized_text` and of `canonical_fr_ar` (accents folded, Arabic article `ال` stripped); a mot-clé matches if one of its forms is a subset of the query tokens. Top 2 by matched mots-clés, then id.
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\offres.json`, `...\notions.json`: 3 + 3 samples, all `"fictif": true`, "Institution Démo A/B/C", `source.url: null`; every number in a résumé is in the fiche's fields.
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\FICHE_TEMPLATE.md`: schema in French, full example offer + notion, blank templates, rules (source mandatory, `null` not `0`, monthly vs total, no commitment wording).
+- `D:\Hackathon\Hackathon 3 FinAll\assistant\settings.py`: model_validator blanks `anthropic_api_key` when `llm_mode == "test"`.
+- Verified: `pytest -q` → 47 passed. `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_knowledge.py` covers the four STATE sentences, no m² leak, samples fictitious/sourced, source-less and misspelled fiches rejected, empty need → all 3, missing fields never exclude, monthly never vs total, no-match → `empty` pack, 12 matches → 8 by id regardless of file order, neutral ranking (reversed input → same order), Arabizi `chnowa el kridi?` and Arabic `شنوة الكريدي؟` → NOT-001, `chnia el 9ardh` → NOT-001 via the lexicon bridge only, Claude key blanked in test mode and kept in prod.
+
 ## Commands
 
     Set-Location 'D:\Hackathon\Hackathon 3 FinAll'
@@ -71,6 +75,7 @@ Post-Phase-1 blocker fixes (SPEC changes approved by user, logged in DECISIONS.m
 - `D:\Hackathon\Hackathon 3 FinAll\data\{derja_lexicon.json,tunisian_lexicon.json,TUNISIAN_LEXICON_SOURCES.txt}` (copied, git-ignored)
 - `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_scaffold.py`
 - Phase 1: `D:\Hackathon\Hackathon 3 FinAll\assistant\settings.py`, `...\assistant\lang\advice.py`, `...\assistant\tests\test_lang.py` (new); `...\assistant\lang\{derja,language,tunisian_lexicon,conversation_intents}.py` (imports/paths only)
+- Phase 2: `D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\{amounts.py,store.py,offres.json,notions.json,FICHE_TEMPLATE.md}`, `...\assistant\tests\test_knowledge.py` (new); `...\assistant\settings.py` (test-mode key blanking)
 
 ## Open questions for the user
 

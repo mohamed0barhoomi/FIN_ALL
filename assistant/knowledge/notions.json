@@ -1,0 +1,35 @@
+[
+  {
+    "id": "NOT-001",
+    "fictif": true,
+    "type": "notion",
+    "titre": "Le crédit",
+    "mots_cles": ["crédit", "microcrédit", "prêt", "kridi", "كريدي", "قرض"],
+    "source": {"titre": "Fiche de démonstration — données fictives", "date": "2026-12", "url": null},
+    "resume_derja_ar": "الكريدي هو فلوس تاخذها توا وترجعها على أقساط كل شهر، مع زيادة اسمها الفايدة. (مثال وهمي)",
+    "resume_arabizi": "el kridi howa flous takhouha tawa w traja3ha 3la a9sat kol chhar, m3a ziyada esmha el faida. (mithel wahmi)",
+    "resume_fr": "Un crédit est une somme reçue maintenant et remboursée par mensualités, avec un coût appelé intérêt. (exemple fictif)"
+  },
+  {
+    "id": "NOT-002",
+    "fictif": true,
+    "type": "notion",
+    "titre": "La prime d'assurance",
+    "mots_cles": ["prime", "cotisation", "assurance", "ta2min", "تأمين", "قسط التأمين"],
+    "source": {"titre": "Fiche de démonstration — données fictives", "date": "2026-12", "url": null},
+    "resume_derja_ar": "البريم هي الفلوس اللي تخلصها للتأمين بانتظام باش يغطيك كي يصير مشكل. (مثال وهمي)",
+    "resume_arabizi": "el prime hiya el flous elli tkhallasha lel ta2min b intidham bech ygattik ki yosser mochkel. (mithel wahmi)",
+    "resume_fr": "La prime est le montant payé régulièrement à l'assureur pour être couvert en cas de problème. (exemple fictif)"
+  },
+  {
+    "id": "NOT-003",
+    "fictif": true,
+    "type": "notion",
+    "titre": "Le portefeuille électronique (wallet)",
+    "mots_cles": ["wallet", "portefeuille électronique", "e-wallet", "محفظة"],
+    "source": {"titre": "Fiche de démonstration — données fictives", "date": "2026-12", "url": null},
+    "resume_derja_ar": "الواليت محفظة فلوس في التليفون، تبعث بيها وتخلص من غير حساب بنكي. (مثال وهمي)",
+    "resume_arabizi": "el wallet ma7fadha flous fel telifoun, tab3ath biha w tkhalles men ghir compte banki. (mithel wahmi)",
+    "resume_fr": "Un wallet est un porte-monnaie sur téléphone pour envoyer et payer sans compte bancaire. (exemple fictif)"
+  }
+]

@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import ValidationInfo, field_validator
+from pydantic import ValidationInfo, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -50,6 +50,13 @@ class Settings(BaseSettings):
             if not value:
                 return cls.model_fields[info.field_name].default
         return value
+
+    @model_validator(mode="after")
+    def _no_claude_key_in_test_mode(self) -> "Settings":
+        """SPEC: in test mode the Claude key is not loaded at all, so a router bug can never spend paid tokens."""
+        if self.llm_mode == "test":
+            self.anthropic_api_key = ""
+        return self
 
     @property
     def derja_lexicon_file(self) -> Path:

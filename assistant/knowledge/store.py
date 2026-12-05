@@ -1,0 +1,282 @@
+"""Knowledge store: fiche models, loading, offer filtering/ranking, notion search, the facts pack.
+
+Rules (pinned with the user before Phase 3):
+- Filtering: a need field that is not stated never excludes an offer, and neither does a fiche field
+  that is not filled. Monthly amounts are compared only with monthly fields, totals only with totals.
+- Ranking is neutral between institutions: number of satisfied stated criteria, then the narrowest
+  total-amount band, then fiche id. Never file order, institution, or a hardcoded priority.
+- Notion search goes through the Derja language layer, so Arabizi and Arabic-script queries match.
+
+Check the JSON files by hand:  .\\.venv\\Scripts\\python.exe -m assistant.knowledge.store
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import re
+import unicodedata
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from assistant.lang.derja import normalize_tunisian_query
+
+KNOWLEDGE_DIR = Path(__file__).resolve().parent
+OFFRES_FILE = KNOWLEDGE_DIR / "offres.json"
+NOTIONS_FILE = KNOWLEDGE_DIR / "notions.json"
+
+MAX_OFFERS = 8
+MAX_NOTIONS = 2
+
+Categorie = Literal["paiement", "epargne", "credit", "assurance"]
+Intent = Literal["notion", "besoin", "hors_sujet"]
+
+
+# --------------------------------------------------------------------------- models
+
+class _Strict(BaseModel):
+    # extra="forbid": a misspelled key in a hand-written fiche fails at load instead of vanishing.
+    model_config = ConfigDict(extra="forbid")
+
+
+class Source(_Strict):
+    titre: str = Field(min_length=1)
+    date: str = Field(min_length=1)  # "2026-11"
+    url: Optional[str] = None
+
+
+class Conditions(_Strict):
+    age_min: Optional[int] = None
+    age_max: Optional[int] = None
+    regions: list[str] = []  # empty = every region
+
+
+class _Fiche(_Strict):
+    fictif: bool = False
+    source: Source  # mandatory: a fiche with nothing to cite cannot be shown
+    resume_derja_ar: str = Field(min_length=1)
+    resume_arabizi: str = Field(min_length=1)
+    resume_fr: str = Field(min_length=1)
+
+
+class Offre(_Fiche):
+    id: str = Field(pattern=r"^OFF-\d{3,}$")
+    institution: str = Field(min_length=1)
+    nom: str = Field(min_length=1)
+    categorie: Categorie
+    type: str = Field(min_length=1)  # finer label, e.g. "micro_assurance_sante"
+    public_cible: list[str] = []  # empty = everyone
+    conditions: Conditions = Conditions()
+    montant_min_dt: Optional[float] = None  # total amount band (credit, savings goal...)
+    montant_max_dt: Optional[float] = None
+    prime_dt_mois: Optional[float] = None  # monthly premium (insurance)
+    mensualite_min_dt: Optional[float] = None  # smallest monthly payment (credit instalment, savings deposit)
+    garanties: list[str] = []
+    exclusions: list[str] = []
+    pieces: list[str] = []
+
+    @model_validator(mode="after")
+    def _band_is_ordered(self) -> "Offre":
+        if self.montant_min_dt is not None and self.montant_max_dt is not None and self.montant_min_dt > self.montant_max_dt:
+            raise ValueError(f"{self.id}: montant_min_dt > montant_max_dt")
+        return self
+
+    @property
+    def cout_mensuel_dt(self) -> Optional[float]:
+        return self.prime_dt_mois if self.prime_dt_mois is not None else self.mensualite_min_dt
+
+
+class Notion(_Fiche):
+    id: str = Field(pattern=r"^NOT-\d{3,}$")
+    type: Literal["notion"] = "notion"
+    titre: str = Field(min_length=1)
+    mots_cles: list[str] = Field(min_length=1)
+
+
+class Need(BaseModel):
+    """What the visitor has stated so far. Every field is optional; None means 'not stated'."""
+    type: Optional[Categorie] = None  # compared with Offre.categorie
+    montant_total_dt: Optional[float] = None
+    montant_mensuel_dt: Optional[float] = None
+    duree_mois: Optional[int] = None  # carried for discovery/the model; no fiche field filters on it yet
+    profil: Optional[str] = None  # compared with Offre.public_cible
+    region: Optional[str] = None
+    age: Optional[int] = None
+
+
+class FactsPack(BaseModel):
+    """What Phase 3's pipeline hands to a provider or to the template."""
+    intent: Intent
+    lang: str
+    script: str
+    need: Need
+    offers: list[Offre] = Field(default_factory=list, max_length=MAX_OFFERS)
+    notions: list[Notion] = Field(default_factory=list, max_length=MAX_NOTIONS)
+
+    @property
+    def empty(self) -> bool:
+        return not self.offers and not self.notions
+
+
+# --------------------------------------------------------------------------- loading
+
+class KnowledgeError(ValueError):
+    pass
+
+
+def _load(path: Path, model: type[_Fiche]) -> list:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, list):
+        raise KnowledgeError(f"{path.name}: top level must be a JSON list of fiches")
+    items, errors = [], []
+    for pos, entry in enumerate(raw):
+        label = entry.get("id", f"#{pos}") if isinstance(entry, dict) else f"#{pos}"
+        try:
+            items.append(model.model_validate(entry))
+        except Exception as exc:  # pydantic ValidationError, listed per fiche
+            errors.append(f"{path.name} {label}: {exc}")
+    seen: set[str] = set()
+    for it in items:
+        if it.id in seen:
+            errors.append(f"{path.name} {it.id}: duplicate id")
+        seen.add(it.id)
+    if errors:
+        raise KnowledgeError("\n".join(errors))
+    return items
+
+
+@lru_cache(maxsize=1)
+def load_offres() -> tuple[Offre, ...]:
+    return tuple(_load(OFFRES_FILE, Offre))
+
+
+@lru_cache(maxsize=1)
+def load_notions() -> tuple[Notion, ...]:
+    return tuple(_load(NOTIONS_FILE, Notion))
+
+
+# --------------------------------------------------------------------------- offers
+
+def _fold(text: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFKD", text.casefold()) if not unicodedata.combining(c)).strip()
+
+
+def _score(offre: Offre, need: Need) -> Optional[int]:
+    """Number of stated criteria the offer positively satisfies, or None if one excludes it."""
+    score = 0
+    if need.type is not None:
+        if offre.categorie != need.type:
+            return None
+        score += 1
+    if need.montant_total_dt is not None and (offre.montant_min_dt is not None or offre.montant_max_dt is not None):
+        lo = offre.montant_min_dt if offre.montant_min_dt is not None else -math.inf
+        hi = offre.montant_max_dt if offre.montant_max_dt is not None else math.inf
+        if not lo <= need.montant_total_dt <= hi:
+            return None
+        score += 1
+    if need.montant_mensuel_dt is not None and offre.cout_mensuel_dt is not None:
+        if offre.cout_mensuel_dt > need.montant_mensuel_dt:
+            return None
+        score += 1
+    if need.profil and offre.public_cible:
+        if _fold(need.profil) not in {_fold(p) for p in offre.public_cible}:
+            return None
+        score += 1
+    c = offre.conditions
+    if need.age is not None and (c.age_min is not None or c.age_max is not None):
+        if (c.age_min is not None and need.age < c.age_min) or (c.age_max is not None and need.age > c.age_max):
+            return None
+        score += 1
+    if need.region and c.regions:
+        if _fold(need.region) not in {_fold(r) for r in c.regions}:
+            return None
+        score += 1
+    return score
+
+
+def _band_width(offre: Offre, need: Need) -> float:
+    """Only meaningful when a total is stated; otherwise every offer ties, so a band never buys rank."""
+    if need.montant_total_dt is None:
+        return 0.0
+    if offre.montant_min_dt is not None and offre.montant_max_dt is not None:
+        return offre.montant_max_dt - offre.montant_min_dt
+    return math.inf
+
+
+def filter_offres(need: Need, offres: Optional[list[Offre] | tuple[Offre, ...]] = None) -> list[Offre]:
+    """Matching offers, ranked neutrally, at most MAX_OFFERS."""
+    pool = load_offres() if offres is None else offres
+    scored = [(s, o) for o in pool if (s := _score(o, need)) is not None]
+    scored.sort(key=lambda so: (-so[0], _band_width(so[1], need), so[1].id))
+    return [o for _, o in scored[:MAX_OFFERS]]
+
+
+# --------------------------------------------------------------------------- notions
+
+_TOKEN_RE = re.compile(r"\w+", re.UNICODE)  # \w covers Arabic letters; a wider range would swallow ؟ and ،
+
+
+def _tokens(text: str) -> set[str]:
+    out = set()
+    for tok in _TOKEN_RE.findall(_fold(text)):
+        if tok.startswith("ال") and len(tok) > 3:  # Arabic article: الكريدي -> كريدي
+            tok = tok[2:]
+        out.add(tok)
+    return out
+
+
+def _forms(text: str) -> list[set[str]]:
+    """Token sets of the Derja-normalised text and of its canonical FR/AR bridge."""
+    norm = normalize_tunisian_query(text)
+    forms = [_tokens(norm["normalized_text"]), _tokens(norm["canonical_fr_ar"])]
+    return [f for f in forms if f]
+
+
+@lru_cache(maxsize=256)
+def _keyword_forms(keyword: str) -> tuple[frozenset[str], ...]:
+    return tuple(frozenset(f) for f in _forms(keyword))
+
+
+def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ...]] = None) -> list[Notion]:
+    """Notions whose keywords appear in the query, both normalised through the language layer."""
+    pool = load_notions() if notions is None else notions
+    q = set().union(*_forms(query)) if query and query.strip() else set()
+    if not q:
+        return []
+    hits = []
+    for n in pool:
+        score = sum(1 for kw in n.mots_cles if any(form <= q for form in _keyword_forms(kw)))
+        if score:
+            hits.append((score, n))
+    hits.sort(key=lambda sn: (-sn[0], sn[1].id))
+    return [n for _, n in hits[:MAX_NOTIONS]]
+
+
+# --------------------------------------------------------------------------- facts pack
+
+def build_facts(
+    intent: Intent,
+    need: Need,
+    *,
+    lang: str,
+    script: str,
+    query: str = "",
+    offres: Optional[list[Offre] | tuple[Offre, ...]] = None,
+    notions: Optional[list[Notion] | tuple[Notion, ...]] = None,
+) -> FactsPack:
+    found_offres: list[Offre] = []
+    found_notions: list[Notion] = []
+    if intent == "besoin":
+        found_offres = filter_offres(need, offres)
+    elif intent == "notion":
+        found_notions = search_notions(query, notions)
+    return FactsPack(intent=intent, lang=lang, script=script, need=need, offers=found_offres, notions=found_notions)
+
+
+if __name__ == "__main__":
+    o, n = load_offres(), load_notions()
+    print(f"OK: {len(o)} offres, {len(n)} notions "
+          f"({sum(x.fictif for x in o)} offres fictives, {sum(x.fictif for x in n)} notions fictives)")
