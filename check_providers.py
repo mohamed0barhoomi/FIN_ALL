@@ -1,7 +1,8 @@
-"""Live check of the three model layers + Groq Whisper. Never prints a key value.
+r"""Live check of the three model layers + Groq Whisper. Never prints a key value.
 
     .\.venv\Scripts\python.exe check_providers.py            # ollama + groq (free)
     .\.venv\Scripts\python.exe check_providers.py --claude   # also Claude (COSTS a few cents)
+    .\.venv\Scripts\python.exe check_providers.py --preflight  # is the setup sound? calls NO model
 """
 import io
 import struct
@@ -54,7 +55,94 @@ def try_provider(layer, provider, timeout):
     row(layer, OK, f"{provider.model}: {ms:.0f} ms, {c.prompt_tokens}+{c.completion_tokens} tok, {txt!r}")
 
 
+# ------------------------------------------------------------------ --preflight: is this setup sound? (no model)
+
+ASSISTANT_PORT = 8000  # where the backend listens today (frontend/vite.config.js); stage 5 moves it to 8765
+
+
+def _port_state(port):
+    """"free", "assistant" (our own backend answers /health there) or "other"."""
+    import json
+    import socket
+    import urllib.request
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.settimeout(0.5)
+        if s.connect_ex(("127.0.0.1", port)) != 0:
+            return "free"
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as r:
+            body = json.loads(r.read().decode("utf-8"))
+        return "assistant" if isinstance(body, dict) and "finall_api" in body else "other"
+    except Exception:
+        return "other"
+
+
+def preflight():
+    """Everything the assistant needs, checked WITHOUT calling any model and without printing any secret."""
+    from assistant.settings import PROJECT_ROOT, settings
+
+    say("configuration (.env)")
+    env = PROJECT_ROOT / ".env"
+    row(".env", OK if env.is_file() else BAD, "present" if env.is_file() else
+        "missing: copy .env.example to .env (the bot still runs on its template without it)")
+    layers = []
+    if settings.groq_key_count and settings.groq_model:
+        layers.append(f"groq ({settings.groq_key_count} key(s))")
+    if settings.ollama_model:
+        layers.append("ollama")
+    if settings.anthropic_api_key:
+        layers.append("claude key set (used only when LLM_MODE=prod)")
+    row("model layers", OK if layers else SKIP, ", ".join(layers) if layers else
+        "none configured: every reply comes from the template (works, no model)")
+
+    say("language data")
+    from assistant import lexicons
+    for name, r in lexicons.check().items():
+        row(name, OK if r["status"] == "ok" else BAD,
+            f"{r['entries']} entries at {r['path']}" if r["status"] == "ok" else f"{r['reason']} at {r['path']}")
+    from assistant.knowledge.store import fiches_report
+    rep = fiches_report()["notions"]
+    row("notion fiches", BAD if rep["rejetees"] else OK,
+        f"{rep['chargees']} loaded, {rep['rejetees']} rejected" + (
+            ": " + ", ".join(f"{x['id']} ({x['reason'][:60]})" for x in rep["rejets"]) if rep["rejetees"] else ""))
+
+    say("FinAll platform API")
+    from assistant.finall import client
+    r = client.get_reference_values()
+    if r.ok and r.source == "live":
+        row("platform", OK, f"answers at {settings.finall_api_base}")
+    else:
+        row("platform", BAD, f"not reachable at {settings.finall_api_base} ({(r.error or {}).get('message')}): "
+                             "products come only from the offline copy below")
+    snap = client.snapshot_info()
+    for tool, label in (("recommend_segment", "offline products"), ("find_agencies", "offline agencies")):
+        t = snap["per_tool"].get(tool, {})
+        n = t.get("cache", 0) + t.get("seed", 0)
+        detail = (f"cache {t.get('cache', 0)} (oldest {t.get('cache_oldest')}), "
+                  f"seed {t.get('seed', 0)} (oldest {t.get('seed_oldest')})")
+        row(label, OK if n else BAD, detail if n else
+            "none: with the platform down there is nothing to show. Run `python capture_seed.py` next to the "
+            "platform, then commit data/seed/")
+
+    say("port")
+    state = _port_state(ASSISTANT_PORT)
+    row(f"port {ASSISTANT_PORT}", OK if state in ("free", "assistant") else BAD, {
+        "free": "free for the assistant",
+        "assistant": "the assistant is already running there",
+        "other": "taken by another program (the platform's Django uses 8000 too): the assistant cannot start "
+                 "there; stage 5 moves it to 8765"}[state])
+
+    bad = [x for x in rows if x[1] == BAD]
+    print(f"\n==== preflight: {len(bad)} failing, {sum(1 for x in rows if x[1] == OK)} passing, "
+          f"{sum(1 for x in rows if x[1] == SKIP)} skipped (no model was called)")
+    for layer, _, detail in bad:
+        print(f"  FAIL {layer}: {detail}")
+    return 1 if bad else 0
+
+
 def main():
+    if "--preflight" in sys.argv:
+        return preflight()
     want_claude = "--claude" in sys.argv
     from assistant.settings import settings
 
