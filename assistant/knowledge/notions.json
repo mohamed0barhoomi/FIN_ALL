@@ -1,0 +1,148 @@
+[
+  {
+    "id": "NOT-001",
+    "fictif": true,
+    "type": "notion",
+    "titre": "Le crédit",
+    "mots_cles": [
+      "crédit",
+      "microcrédit",
+      "prêt",
+      "kridi",
+      "كريدي",
+      "قرض"
+    ],
+    "source": {
+      "titre": "Fiche de démonstration — données fictives",
+      "date": "2026-12",
+      "url": null
+    },
+    "resume_derja_ar": "الكريدي هو فلوس تاخذها توا وترجعها على أقساط كل شهر، مع زيادة اسمها الفايدة. (مثال وهمي)",
+    "resume_arabizi": "el kridi howa flous takhouha tawa w traja3ha 3la a9sat kol chhar, m3a ziyada esmha el faida. (mithel wahmi)",
+    "resume_fr": "Un crédit est une somme reçue maintenant et remboursée par mensualités, avec un coût appelé intérêt. (exemple fictif)"
+  },
+  {
+    "id": "NOT-002",
+    "fictif": true,
+    "type": "notion",
+    "titre": "La prime d'assurance",
+    "mots_cles": [
+      "prime",
+      "cotisation",
+      "assurance",
+      "ta2min",
+      "تأمين",
+      "قسط التأمين"
+    ],
+    "source": {
+      "titre": "Fiche de démonstration — données fictives",
+      "date": "2026-12",
+      "url": null
+    },
+    "resume_derja_ar": "البريم هي الفلوس اللي تخلصها للتأمين بانتظام باش يغطيك كي يصير مشكل. (مثال وهمي)",
+    "resume_arabizi": "el prime hiya el flous elli tkhallasha lel ta2min b intidham bech ygattik ki yosser mochkel. (mithel wahmi)",
+    "resume_fr": "La prime est le montant payé régulièrement à l'assureur pour être couvert en cas de problème. (exemple fictif)"
+  },
+  {
+    "id": "NOT-003",
+    "fictif": true,
+    "type": "notion",
+    "titre": "Le portefeuille électronique (wallet)",
+    "mots_cles": [
+      "wallet",
+      "portefeuille électronique",
+      "e-wallet",
+      "محفظة"
+    ],
+    "source": {
+      "titre": "Fiche de démonstration — données fictives",
+      "date": "2026-12",
+      "url": null
+    },
+    "resume_derja_ar": "الواليت محفظة فلوس في التليفون، تبعث بيها وتخلص من غير حساب بنكي. (مثال وهمي)",
+    "resume_arabizi": "el wallet ma7fadha flous fel telifoun, tab3ath biha w tkhalles men ghir compte banki. (mithel wahmi)",
+    "resume_fr": "Un wallet est un porte-monnaie sur téléphone pour envoyer et payer sans compte bancaire. (exemple fictif)",
+    "etape": {
+      "fr": "Pour l'ouvrir : votre carte d'identité et votre téléphone, chez un agent de l'institution. (exemple fictif)",
+      "derja_ar": "باش تحلّها: بطاقة التعريف والتليفون متاعك، عند وكيل المؤسسة. (مثال وهمي)",
+      "arabizi": "Bech t7elha: carte d'identité w el telifoun mte3ek, 3and agent el mo2assasa. (mithel wahmi)"
+    }
+  },
+  {
+    "id": "AVA-001",
+    "fictif": true,
+    "type": "avantage",
+    "titre": "Garder son argent dans un wallet plutôt qu'en liquide",
+    "mots_cles": [
+      "cash",
+      "espèces",
+      "liquide",
+      "kech",
+      "كاش",
+      "بالكاش",
+      "فلوس",
+      "wallet",
+      "محفظة"
+    ],
+    "source": {
+      "titre": "Fiche de démonstration — données fictives",
+      "date": "2026-12",
+      "url": null
+    },
+    "resume_derja_ar": "الكاش ساهل وتشوفو بعينك، أما ينجم يتسرق ولا يتحرق. الواليت يخلّي فلوسك في التليفون. (مثال وهمي)",
+    "resume_arabizi": "El cash sahel w tchoufou b 3inek, ama ynajjem yetsra9 wala yet7ra9. El wallet ykhalli flousek fel telifoun. (mithel wahmi)",
+    "resume_fr": "Le liquide est simple et se voit, mais il peut être volé ou brûler. Un wallet garde l'argent sur le téléphone. (exemple fictif)",
+    "gain": {
+      "fr": "Votre argent ne peut plus être volé dans la poche ni brûler à la maison, et vous payez ou envoyez sans vous déplacer.",
+      "derja_ar": "فلوسك ما عادش تتسرق من جيبك ولا تتحرق في الدار، وتخلّص ولا تبعث من غير ما تتنقّل.",
+      "arabizi": "Flousek ma 3adech tetsra9 men jibek wala tet7ra9 fel dar, w tkhalles wala tab3ath men ghir ma tetna99el."
+    },
+    "cout": {
+      "fr": "Des frais pour envoyer ou retirer, il faut un téléphone, et l'agent n'est ouvert qu'à certaines heures.",
+      "derja_ar": "فما مصاريف كي تبعث ولا تسحب، يلزمك تليفون، والوكيل يحل في أوقات معيّنة برك.",
+      "arabizi": "Famma masarif ki tab3ath wala tes7ab, yelzmek telifoun, w el agent y7ell f aw9at m3ayna bark."
+    },
+    "pour_qui": {
+      "fr": "Utile surtout si vous envoyez ou recevez de l'argent chaque mois.",
+      "derja_ar": "تنفعك خاصة كي تبعث ولا تقبل فلوس كل شهر.",
+      "arabizi": "Tenfa3ek khassatan ki tab3ath wala t9abel flous kol chhar."
+    },
+    "etape": {
+      "fr": "Prochaine étape : votre carte d'identité et votre téléphone, chez un agent. (exemple fictif)",
+      "derja_ar": "الخطوة الجاية: بطاقة التعريف والتليفون، عند وكيل. (مثال وهمي)",
+      "arabizi": "El khatwa ejjeya: carte d'identité w el telifoun, 3and agent. (mithel wahmi)"
+    }
+  },
+  {
+    "id": "AVA-002",
+    "fictif": true,
+    "type": "avantage",
+    "titre": "S'assurer contre la maladie",
+    "mots_cles": [
+      "assurance",
+      "ta2min",
+      "تأمين",
+      "maladie",
+      "mardh",
+      "مرض"
+    ],
+    "source": {
+      "titre": "Fiche de démonstration — données fictives",
+      "date": "2026-12",
+      "url": null
+    },
+    "resume_derja_ar": "التأمين الصحي يخلّص جزء من مصاريف الطبيب والسبيطار كي تمرض. (مثال وهمي)",
+    "resume_arabizi": "Et-ta2min es-si77i ykhalles jez2 men masarif etbib w esbitar ki tomrodh. (mithel wahmi)",
+    "resume_fr": "L'assurance santé paie une partie du médecin et de l'hôpital quand vous tombez malade. (exemple fictif)",
+    "gain": {
+      "fr": "Une maladie ne vide plus vos économies d'un coup : une partie des frais est payée pour vous.",
+      "derja_ar": "المرض ما عادش يفرّغلك تحويشتك مرة وحدة: جزء من المصاريف يتخلّص عليك.",
+      "arabizi": "El mardh ma 3adech yfarreghlek ta7wichtek marra we7da: jez2 men el masarif yetkhalles 3lik."
+    },
+    "cout": {
+      "fr": "Une prime payée chaque mois même quand rien n'arrive, et certaines maladies ne sont pas couvertes.",
+      "derja_ar": "قسط تخلّصو كل شهر حتى كي ما يصير شي، وفما أمراض ما يغطيهاش.",
+      "arabizi": "9est tkhallsou kol chhar 7atta ki ma yosser chay, w famma amradh ma ygattihech."
+    }
+  }
+]

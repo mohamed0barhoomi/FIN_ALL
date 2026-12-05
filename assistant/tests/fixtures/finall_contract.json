@@ -1,0 +1,300 @@
+{
+  "_source": "CHATBOT_API_CONTRAT_YASSINE.md, real responses captured from the running backend on 5 December 2026. Copied verbatim, including the contract's own '…' shortening markers.",
+  "get_reference_values": {
+    "request": {"method": "GET", "path": "reference-values/"},
+    "response": {
+      "ok": true,
+      "data": {
+        "categories": [
+          {"code": "vehicle", "label": "Automobile et véhicules"},
+          {"code": "property", "label": "Habitation et biens"},
+          {"code": "health", "label": "Santé"},
+          {"code": "life", "label": "Vie, épargne et prévoyance"},
+          {"code": "accident", "label": "Accidents et protection"},
+          {"code": "agricultural", "label": "Agricole"},
+          {"code": "credit-life", "label": "Assurance liée à un prêt"},
+          {"code": "other", "label": "Autres assurances"}
+        ],
+        "segments": [
+          {"code": "particuliers", "label": "Particuliers"},
+          {"code": "professionnels", "label": "Professionnels et artisans"},
+          {"code": "entreprises", "label": "Entreprises"},
+          {"code": "agriculteurs", "label": "Agriculteurs"},
+          {"code": "associations", "label": "Associations et corporations"}
+        ],
+        "governorates": ["Ariana", "Béja", "Ben Arous", "… 24 in total"],
+        "agency_types": [
+          {"code": "agence", "label": "Agence"},
+          {"code": "agent", "label": "Agent général"},
+          {"code": "bureau direct", "label": "Bureau direct"},
+          "… 10 in total"
+        ],
+        "statuses": [
+          {"code": "verified", "label": "Vérifié"},
+          {"code": "to verify", "label": "À vérifier"},
+          {"code": "incomplete", "label": "Incomplet"}
+        ],
+        "income_frequencies": [
+          {"code": "weekly", "label": "Hebdomadaire"},
+          {"code": "monthly", "label": "Mensuel"},
+          {"code": "seasonal", "label": "Saisonnier"},
+          {"code": "irregular", "label": "Irrégulier"}
+        ],
+        "companies": [
+          {"code": "co-bna-assurances", "label": "BNA ASSURANCES", "products_status": "not_listed"},
+          {"code": "co-assurances-biat", "label": "ASSURANCES BIAT", "products_status": "listed"},
+          "… 30 in total"
+        ]
+      }
+    }
+  },
+  "governorates_24": ["Ariana", "Béja", "Ben Arous", "Bizerte", "Gabès", "Gafsa", "Jendouba", "Kairouan", "Kasserine",
+                      "Kébili", "Le Kef", "La Manouba", "Mahdia", "Médenine", "Monastir", "Nabeul", "Sfax",
+                      "Sidi Bouzid", "Siliana", "Sousse", "Tataouine", "Tozeur", "Tunis", "Zaghouan"],
+  "search_products": {
+    "request": {"method": "GET", "path": "products/", "params": {"query": "hospitalisation", "microinsurance": "true", "limit": "2"}},
+    "response": {
+      "ok": true,
+      "data": {
+        "total": 1,
+        "results": [
+          {
+            "id": "pr-new-enda-micro-assurance-hosp",
+            "name": "Micro-assurance hospitalisation Enda Tamweel",
+            "company_id": "imf-enda-tamweel",
+            "company_name": "Enda Tamweel",
+            "category": "health",
+            "category_label": "Santé",
+            "segment": "particuliers",
+            "segments": ["particuliers"],
+            "is_microinsurance": true,
+            "short_description": "Allocation journalière de 100 dinars en cas d'hospitalisation, dans la limite de deux hospitalisations par an.",
+            "status": "incomplete",
+            "source_url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/"
+          }
+        ]
+      }
+    }
+  },
+  "get_product": {
+    "request": {"method": "GET", "path": "products/pr-new-enda-micro-assurance-hosp/"},
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "pr-new-enda-micro-assurance-hosp",
+        "name": "Micro-assurance hospitalisation Enda Tamweel",
+        "company_id": "imf-enda-tamweel",
+        "company_name": "Enda Tamweel",
+        "category": "health",
+        "category_label": "Santé",
+        "segment": "particuliers",
+        "segments": ["particuliers"],
+        "is_microinsurance": true,
+        "short_description": "Allocation journalière de 100 dinars en cas d'hospitalisation, dans la limite de deux hospitalisations par an.",
+        "status": "incomplete",
+        "source_url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/",
+        "description": "Allocation journalière de 100 dinars en cas d'hospitalisation, dans la limite de deux hospitalisations par an.",
+        "coverages": ["Allocation journalière de 100 dinars (limite de deux hospitalisations par an)"],
+        "optional_coverages": [],
+        "variants": [],
+        "exclusions": null,
+        "eligibility": null,
+        "subscription_documents": [],
+        "subscription_channels": ["Agence Enda Tamweel"],
+        "claim_steps": [],
+        "claim_documents": [],
+        "price_published": false
+      }
+    }
+  },
+  "compare_products": {
+    "request": {"method": "POST", "path": "compare/", "body": {"product_ids": ["pr-new-enda-micro-assurance-hosp", "pr-new-mnet-maladie-complementaire"]}},
+    "response": {
+      "ok": true,
+      "data": {
+        "products": ["… same object as get_product, one per id …"],
+        "differences": [
+          {
+            "field": "company",
+            "label": "Compagnie",
+            "values_by_product": {"pr-new-enda-micro-assurance-hosp": "Enda Tamweel", "pr-new-mnet-maladie-complementaire": "MNET"},
+            "differs": true
+          },
+          {
+            "field": "category",
+            "label": "Catégorie",
+            "values_by_product": {"pr-new-enda-micro-assurance-hosp": "Santé", "pr-new-mnet-maladie-complementaire": "Santé"},
+            "differs": false
+          },
+          {
+            "field": "segments",
+            "label": "Cibles",
+            "values_by_product": {"pr-new-enda-micro-assurance-hosp": "particuliers", "pr-new-mnet-maladie-complementaire": "particuliers"},
+            "differs": false
+          },
+          "… one entry per compared field …"
+        ]
+      }
+    }
+  },
+  "recommend_products": {
+    "request": {"method": "POST", "path": "recommend/", "body": {"governorate": "Kairouan", "activity": "agricultrice", "income_frequency": "seasonal", "category": "health", "limit": 2}},
+    "response": {
+      "ok": true,
+      "data": {
+        "client": {
+          "segment": "agriculteurs",
+          "segment_label": "Agriculteurs",
+          "segment_derived_from_activity": true,
+          "governorate": "Kairouan",
+          "category": "health",
+          "need": null,
+          "phone": null
+        },
+        "recommendations": [
+          {
+            "product_id": "pr-mae-sahtek",
+            "name": "Sahtek",
+            "company_id": "co-m-a-e",
+            "company_name": "M A E",
+            "category": "health",
+            "category_label": "Santé",
+            "is_microinsurance": false,
+            "score": 7,
+            "score_breakdown": [
+              {"criterion": "category", "points": 3},
+              {"criterion": "open_to_individuals", "points": 1},
+              {"criterion": "local_agency", "points": 2},
+              {"criterion": "coverages_published", "points": 1}
+            ],
+            "reasons": [
+              "Type d'assurance demandé : Santé",
+              "Offre ouverte aux particuliers : couverture personnelle",
+              "2 agences M A E dans votre gouvernorat (Kairouan)",
+              "Garanties détaillées publiées par la compagnie"
+            ],
+            "to_verify": [
+              "Exclusions non publiées : demandez les conditions générales.",
+              "Procédure de sinistre non publiée : renseignez-vous à l'agence.",
+              "Tarif non publié : demandez un devis à l'agence.",
+              "Revenus irréguliers : demandez si la prime peut être payée en plusieurs fois."
+            ],
+            "local_agencies": 2,
+            "status": "incomplete",
+            "source_url": "https://www.mae.tn/fr/particuliers/sante-individuelle"
+          }
+        ],
+        "eligible_count": 26,
+        "excluded_count": 312,
+        "excluded_reasons": [
+          {"reason": "Catégorie Autres assurances, vous cherchez : Santé", "count": 116},
+          {"reason": "Catégorie Vie, épargne et prévoyance, vous cherchez : Santé", "count": 75},
+          {"reason": "Catégorie Habitation et biens, vous cherchez : Santé", "count": 65},
+          {"reason": "Catégorie Automobile et véhicules, vous cherchez : Santé", "count": 22},
+          {"reason": "Catégorie Accidents et protection, vous cherchez : Santé", "count": 17},
+          {"reason": "Catégorie Agricole, vous cherchez : Santé", "count": 9},
+          {"reason": "Catégorie Assurance liée à un prêt, vous cherchez : Santé", "count": 8}
+        ]
+      }
+    }
+  },
+  "find_agencies_nearest": {
+    "request": {"method": "GET", "path": "agencies/", "params": {"latitude": "35.8256", "longitude": "10.6369", "limit": "2"}},
+    "response": {
+      "ok": true,
+      "data": {
+        "total": 925,
+        "results": [
+          {
+            "id": "ag-ctama-agence-melle-chragua-faten-esidence-sidi-dhaher-zei",
+            "name": "Agence Melle .Chragua Faten",
+            "company_id": "co-ctama",
+            "company_name": "CTAMA",
+            "agency_type": "agent",
+            "address": "ésidence Sidi Dhaher-Zeitouna II N°11-Khézama-Est 4051 Sousse",
+            "locality": "Sousse",
+            "governorate": "Sousse",
+            "phones": ["+21673270946", "+21673240946", "+21697457765", "+21640170197", "+21650457764", "+21628657765"],
+            "email": null,
+            "latitude": 35.82539,
+            "longitude": 10.63699,
+            "approx_latitude": null,
+            "approx_longitude": null,
+            "location_precision": "exact",
+            "distance_km": 0.02,
+            "map_url": "https://www.openstreetmap.org/?mlat=35.82539&mlon=10.63699#map=17/35.82539/10.63699",
+            "status": "verified",
+            "source_url": "https://ctama.com.tn/agences"
+          }
+        ]
+      }
+    }
+  },
+  "find_agencies_governorate": {
+    "request": {"method": "GET", "path": "agencies/", "params": {"governorate": "Kasserine", "limit": "2"}},
+    "response": {
+      "ok": true,
+      "data": {
+        "total": 7,
+        "results": [
+          {
+            "id": "ag-ctama-agence-ctama-kasserine-rue-taieb-m-hiri-1200-ka",
+            "name": "Agence CTAMA KASSERINE",
+            "company_id": "co-ctama",
+            "company_name": "CTAMA",
+            "agency_type": "agence",
+            "address": "Rue Taieb M'Hiri 1200 Kasserine",
+            "locality": "Kasserine",
+            "governorate": "Kasserine",
+            "phones": ["+21677470875", "+21658342460"],
+            "email": null,
+            "latitude": 35.1682138,
+            "longitude": 8.8323478,
+            "approx_latitude": null,
+            "approx_longitude": null,
+            "location_precision": "exact",
+            "distance_km": null,
+            "map_url": "https://www.openstreetmap.org/?mlat=35.1682138&mlon=8.8323478#map=17/35.1682138/8.8323478",
+            "status": "verified",
+            "source_url": "https://ctama.com.tn/agences"
+          }
+        ]
+      }
+    }
+  },
+  "get_company": {
+    "request": {"method": "GET", "path": "companies/imf-enda-tamweel/"},
+    "response": {
+      "ok": true,
+      "data": {
+        "id": "imf-enda-tamweel",
+        "name": "Enda Tamweel",
+        "type": "Microfinance et distribution de micro-assurance (partenaire Maghrebia Vie)",
+        "provider_type": "microfinance",
+        "head_office": "Rue de l'Assistance, Cité El Khadra, 1003 Tunis",
+        "governorate": "Tunis",
+        "phones": ["+21680100349"],
+        "email": null,
+        "website": "https://www.endatamweel.tn",
+        "products_status": "listed",
+        "not_listed_reason": null,
+        "product_count": 4,
+        "agency_count": 0,
+        "status": "verified",
+        "source_url": "https://www.endatamweel.tn/micro-assurance-3/"
+      }
+    }
+  },
+  "error_invalid_category": {
+    "ok": false,
+    "error": {"code": "invalid_input", "message": "category: Valeur inconnue. Valeurs : vehicle, property, health, life, accident, agricultural, credit-life, other"}
+  },
+  "error_not_found": {
+    "ok": false,
+    "error": {"code": "not_found", "message": "Produit inconnu introuvable."}
+  },
+  "error_no_profile": {
+    "ok": false,
+    "error": {"code": "invalid_input", "message": "phone: Aucun profil pour ce numéro : créez d'abord le profil client."}
+  }
+}

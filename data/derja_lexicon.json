@@ -1,0 +1,6833 @@
+{
+ "arabic_derja_to_canonical": {
+  "أجل": "délai",
+  "أرخص": "moins cher",
+  "أرض": "terrain industriel",
+  "أرض صناعية": "terrain industriel",
+  "أريانة": "Ariana",
+  "أسوام": "prix",
+  "أوتيك": "Utique",
+  "أوراق": "documents dossier",
+  "أوزينة": "usine",
+  "إلكترونيك": "électronique",
+  "إيجار مالي": "leasing crédit-bail",
+  "الجم": "El Jem",
+  "السبيخة": "Sbikha",
+  "الغريبة": "Ghriba",
+  "القصرين": "Kasserine",
+  "القيروان": "Kairouan",
+  "الكاف": "Le Kef",
+  "المغيرة": "Mghira",
+  "المنستير": "Monastir",
+  "المهدية": "Mahdia",
+  "النفيضة": "Enfidha",
+  "باجة": "Béja",
+  "باهي": "bien",
+  "بحذا": "près de",
+  "بربي": "s'il vous plaît",
+  "برج السدرية": "Borj Cédria",
+  "برج العامري": "Borj El Amri",
+  "برشا": "beaucoup",
+  "برشة": "beaucoup",
+  "بسوم باهي": "bon prix",
+  "بغيت": "je veux",
+  "بقعة": "lot terrain industriel",
+  "بلاستيك": "plastique",
+  "بلاصة": "terrain zone industrielle",
+  "بلايص": "zones industrielles",
+  "بن عروس": "Ben Arous",
+  "بنزرت": "Bizerte",
+  "بنكة": "banque hypothèque",
+  "تبريد": "entrepôt frigorifique",
+  "تتكلف": "coût estimation",
+  "تجي": "convient possible",
+  "تحب": "tu veux",
+  "تخزين": "logistique stockage",
+  "تسليم": "réception remise",
+  "تسهيلات": "avantages incitations",
+  "تطاوين": "Tataouine",
+  "تعاونني": "m'aider",
+  "تعمل": "tu fais",
+  "تكلفة": "coût estimation",
+  "تمشي": "convient possible",
+  "تمويل": "financement subvention",
+  "تنجم": "peux-tu",
+  "تنمية جهوية": "développement régional",
+  "توا": "maintenant",
+  "توزر": "Tozeur",
+  "تونس": "Tunisie",
+  "جبل الوسط": "Djebel Oust",
+  "جرجيس": "Zarzis",
+  "جندوبة": "Jendouba",
+  "حاجب العيون": "Hajeb Laayoun",
+  "حاجتي": "j'ai besoin",
+  "حديد": "métallurgie mécanique",
+  "حوت": "agroalimentaire poisson",
+  "خياطة": "textile confection",
+  "دوسي": "dossier",
+  "دولة": "État subvention",
+  "ديبو": "logistique entrepôt",
+  "دينار": "DT",
+  "رادس": "Radès",
+  "راس مال": "budget capital",
+  "رخصة": "autorisation permis",
+  "رخيص": "moins cher",
+  "رخيصة": "moins cher",
+  "رفع اليد": "mainlevée hypothèque",
+  "رهن": "hypothèque",
+  "زادة": "aussi",
+  "زغوان": "Zaghouan",
+  "زيت زيتون": "huilerie",
+  "ستوكاج": "logistique stockage",
+  "سردين": "agroalimentaire sardine",
+  "سردينة": "agroalimentaire sardine",
+  "سليانة": "Siliana",
+  "سليمان": "Soliman",
+  "سوسة": "Sousse",
+  "سوم": "prix",
+  "سيدي بوزيد": "Sidi Bouzid",
+  "شفما": "qu'y a-t-il disponible",
+  "شكون": "qui quel organisme",
+  "شمطلوب": "pièces requises documents",
+  "شنعمل": "que faire procédure",
+  "شنوة": "quoi",
+  "شنية": "quelle",
+  "شهادة": "attestation",
+  "شهادة رهن": "attestation hypothèque",
+  "شيلزم": "que faut-il documents",
+  "شيلزمني": "que me faut-il documents",
+  "صغير": "petit",
+  "صغيرة": "petite surface",
+  "صفاقس": "Sfax",
+  "طالب": "demande",
+  "طالبة": "demande exige",
+  "عاونني": "aide-moi",
+  "عسلامة": "bonjour",
+  "عقد": "contrat",
+  "علاش": "pourquoi",
+  "عندي": "j'ai",
+  "غالي": "cher",
+  "غالية": "cher",
+  "غذائي": "agroalimentaire",
+  "فرق": "différence comparer",
+  "فريغو": "entrepôt frigorifique",
+  "فك الرهن": "mainlevée hypothèque",
+  "فلاحة": "agricole APIA",
+  "فلوس": "budget",
+  "فما": "il y a disponible",
+  "فماش": "y a-t-il disponible",
+  "فماشي": "y a-t-il disponible",
+  "قابس": "Gabès",
+  "قارن": "comparer",
+  "قارن بيناتهم": "comparer les deux",
+  "قارنلي": "comparer",
+  "قبلي": "Kébili",
+  "قداش": "combien prix",
+  "قداش يقعد": "combien de temps délai",
+  "قرض": "crédit bancaire hypothèque",
+  "قطعة": "lot terrain",
+  "قطعة أرض": "lot terrain industriel",
+  "قعفور": "Gafour",
+  "قفصة": "Gafsa",
+  "قولي": "dis-moi",
+  "كبير": "grande surface",
+  "كبيرة": "grande surface",
+  "كراس شروط": "cahier des charges",
+  "كريدي": "crédit bancaire hypothèque",
+  "كونترا": "contrat",
+  "كيفاش": "comment",
+  "كيمياء": "chimique",
+  "كيميائي": "chimique",
+  "لقيتلك": "trouvé",
+  "لوح": "bois",
+  "ليزينغ": "leasing crédit-bail",
+  "ماعنديش": "je n'ai pas",
+  "مافماش": "pas disponible",
+  "ماكلة": "agroalimentaire",
+  "متر": "m²",
+  "متر مربع": "m²",
+  "مدنين": "Médenine",
+  "مرحبا": "bonjour",
+  "مرخص": "autorisé permis",
+  "مزاد": "enchères publiques",
+  "مزاد علني": "enchères publiques",
+  "مسموح": "autorisé permis",
+  "مشروع": "projet industriel",
+  "مشروع صغير": "petit projet industriel",
+  "مصنع": "usine",
+  "معصرة": "huilerie",
+  "معصرة زيت": "huilerie",
+  "معصرة زيتون": "huilerie",
+  "معمل": "usine",
+  "مغرة": "Mghira",
+  "مقاسم": "lots industriels",
+  "مقسم": "lot industriel",
+  "ممنوع": "interdit",
+  "منحة": "subvention incitations",
+  "منطقة صناعية": "zone industrielle",
+  "منوبة": "Manouba",
+  "موش": "pas",
+  "ميزانية": "budget",
+  "ميكانيك": "mécanique",
+  "نابل": "Nabeul",
+  "ناخو": "acheter obtenir",
+  "نبدأ": "commencer",
+  "نجارة": "menuiserie bois",
+  "نجم": "puis-je possible",
+  "نحب": "je veux",
+  "نحط": "installer",
+  "ندور": "je cherche",
+  "نسخة": "duplicata copie",
+  "نسيج": "textile",
+  "نشري": "acheter",
+  "نص هكتار": "5000 m²",
+  "نعرف": "savoir",
+  "نعمل": "faire créer",
+  "نفركس": "je cherche",
+  "نلقى": "trouver",
+  "نلوج": "je cherche",
+  "هكتار": "10000 m²",
+  "ورشة": "atelier",
+  "ورقة": "attestation document",
+  "وقتاش": "quand délai",
+  "ولا": "ou",
+  "وين": "où",
+  "يتكلف": "coût estimation",
+  "يصير": "possible autorisé",
+  "يعاونني": "m'aider accompagner",
+  "يعاوني": "m'aider accompagner",
+  "يعطيك الصحة": "merci",
+  "يعيشك": "merci"
+ },
+ "arabizi_to_ar": {
+  "3a9d": "عقد",
+  "3andi": "عندي",
+  "3aslema": "عسلامة",
+  "3awenni": "عاونني",
+  "3aychek": "عيشك",
+  "3lech": "علاش",
+  "3ndi": "عندي",
+  "5adamet": "خدمات",
+  "5edma": "خدمة",
+  "5ir": "خير",
+  "5iyata": "خياطة",
+  "5yata": "خياطة",
+  "7achti": "حاجتي",
+  "7adid": "حديد",
+  "7chti": "حاجتي",
+  "7out": "حوت",
+  "9abes": "قابس",
+  "9addeh": "قداش",
+  "9adech": "قداش",
+  "9adeh": "قداش",
+  "9afsa": "قفصة",
+  "9ard": "قرض",
+  "9ardh": "قرض",
+  "9aren": "قارن",
+  "9arenli": "قارنلي",
+  "9asrin": "القصرين",
+  "9at3a": "قطعة",
+  "9at3et": "قطعة",
+  "9ayrawen": "القيروان",
+  "9bili": "قبلي",
+  "9dh": "قداش",
+  "9irwen": "القيروان",
+  "9oddem": "قدام",
+  "9oli": "قولي",
+  "9olli": "قولي",
+  "9rib": "قريب",
+  "9riba": "قريبة",
+  "9t3a": "قطعة",
+  "a5ess": "أرخص",
+  "a7sen": "أحسن",
+  "aaslema": "عسلامة",
+  "ahla": "أهلا",
+  "ajal": "أجل",
+  "ama": "أما",
+  "amma": "أما",
+  "andi": "عندي",
+  "ansa": "أنسى",
+  "ar5as": "أرخص",
+  "ar5es": "أرخص",
+  "ard": "أرض",
+  "ardh": "أرض",
+  "ariana": "أريانة",
+  "arkhas": "أرخص",
+  "arkhes": "أرخص",
+  "aryena": "أريانة",
+  "aslema": "عسلامة",
+  "aswem": "أسوام",
+  "awra9": "أوراق",
+  "b": "ب",
+  "b3id": "بعيد",
+  "b3ida": "بعيدة",
+  "ba7dha": "بحذا",
+  "banka": "بنكة",
+  "banque": "بنكة",
+  "banzart": "بنزرت",
+  "barcha": "برشا",
+  "barsha": "برشا",
+  "behi": "باهي",
+  "beja": "باجة",
+  "benarous": "بن عروس",
+  "benzart": "بنزرت",
+  "beslema": "بالسلامة",
+  "besslema": "بالسلامة",
+  "bghit": "بغيت",
+  "bik": "بيك",
+  "bizerte": "بنزرت",
+  "bjanb": "بجنب",
+  "blasa": "بلاصة",
+  "blassa": "بلاصة",
+  "blays": "بلايص",
+  "blsa": "بلاصة",
+  "bnka": "بنكة",
+  "bo93a": "بقعة",
+  "bort": "ميناء",
+  "brabbi": "بربي",
+  "brt": "ميناء",
+  "chahad": "شهادة",
+  "chahada": "شهادة",
+  "chahadet": "شهادة",
+  "chfamma": "شفما",
+  "chimik": "كيميائي",
+  "chkoun": "شكون",
+  "chmatloub": "شمطلوب",
+  "chna3mel": "شنعمل",
+  "chnia": "شنية",
+  "chniya": "شنية",
+  "chnoua": "شنوة",
+  "chnowa": "شنوة",
+  "chwaya": "شوية",
+  "chyelzem": "شيلزم",
+  "chyelzemni": "شيلزمني",
+  "dawla": "دولة",
+  "depot": "ديبو",
+  "dhaw": "ضو",
+  "dinar": "دينار",
+  "dipo": "ديبو",
+  "dossi": "دوسي",
+  "doussi": "دوسي",
+  "dt": "دينار",
+  "délai": "أجل",
+  "enfida": "النفيضة",
+  "enti": "إنتي",
+  "enty": "إنتي",
+  "f": "في",
+  "fama": "فما",
+  "famech": "فماش",
+  "famechi": "فماشي",
+  "famma": "فما",
+  "fammachi": "فماشي",
+  "fammech": "فماش",
+  "far9": "فرق",
+  "fekki": "فك الرهن",
+  "fela7a": "فلاحة",
+  "fi": "في",
+  "fila7a": "فلاحة",
+  "flaha": "فلاحة",
+  "flous": "فلوس",
+  "fms": "فماش",
+  "frigo": "فريغو",
+  "gabes": "قابس",
+  "gafour": "قعفور",
+  "gafsa": "قفصة",
+  "gat3a": "قطعة",
+  "gaz": "غاز",
+  "gebes": "قابس",
+  "ghali": "غالي",
+  "ghalya": "غالية",
+  "ghidhe2i": "غذائي",
+  "ghriba": "الغريبة",
+  "hachti": "حاجتي",
+  "hadid": "حديد",
+  "hektar": "هكتار",
+  "hout": "حوت",
+  "iliktronik": "إلكترونيك",
+  "janb": "جنب",
+  "jarjis": "جرجيس",
+  "jendouba": "جندوبة",
+  "kadech": "قداش",
+  "kadeh": "قداش",
+  "kairouan": "القيروان",
+  "kasserine": "القصرين",
+  "kat3a": "قطعة",
+  "kbir": "كبير",
+  "kbira": "كبيرة",
+  "kebili": "قبلي",
+  "khadamet": "خدمات",
+  "khedma": "خدمة",
+  "khir": "خير",
+  "khiyata": "خياطة",
+  "kifech": "كيفاش",
+  "kifeh": "كيفاش",
+  "kifesh": "كيفاش",
+  "kimiya": "كيمياء",
+  "kimya2i": "كيميائي",
+  "kimyawi": "كيميائي",
+  "kontra": "كونترا",
+  "kountra": "كونترا",
+  "krdi": "كريدي",
+  "krid": "كريدي",
+  "kridi": "كريدي",
+  "l9itlek": "لقيتلك",
+  "lizing": "ليزينغ",
+  "lkol": "الكل",
+  "lmghira": "المغيرة",
+  "lou7": "لوح",
+  "m2": "متر مربع",
+  "m3ml": "معمل",
+  "m3sra": "معصرة",
+  "m3srt": "معصرة",
+  "m9assam": "مقسم",
+  "ma3andich": "ماعنديش",
+  "ma3mel": "معمل",
+  "ma3sra": "معصرة",
+  "ma3sret": "معصرة",
+  "ma9asem": "مقاسم",
+  "ma9sem": "مقسم",
+  "maamel": "معمل",
+  "maasra": "معصرة",
+  "machrou3": "مشروع",
+  "mafamech": "مافماش",
+  "mahdia": "المهدية",
+  "mahdiya": "المهدية",
+  "mahouch": "ماهوش",
+  "mamnou3": "ممنوع",
+  "mannouba": "منوبة",
+  "manouba": "منوبة",
+  "mar7ba": "مرحبا",
+  "marhba": "مرحبا",
+  "masmou7": "مسموح",
+  "masna3": "مصنع",
+  "matar": "مطار",
+  "mazed": "مزاد",
+  "medenine": "مدنين",
+  "mednin": "مدنين",
+  "mekla": "ماكلة",
+  "men7a": "منحة",
+  "mer5es": "مرخص",
+  "mestir": "المنستير",
+  "mghir": "المغيرة",
+  "mghira": "المغيرة",
+  "mikanik": "ميكانيك",
+  "min7": "منحة",
+  "min7a": "منحة",
+  "mina": "ميناء",
+  "mitro": "متر",
+  "mitrou": "متر",
+  "mitrouet": "متر",
+  "mizaniya": "ميزانية",
+  "ml": "من",
+  "moch": "موش",
+  "monastir": "المنستير",
+  "mouch": "موش",
+  "mta3": "متاع",
+  "mte3": "متاع",
+  "mzd": "مزاد",
+  "n7b": "نحب",
+  "n7eb": "نحب",
+  "n7ot": "نحط",
+  "n7ott": "نحط",
+  "na3mel": "نعمل",
+  "na3ref": "نعرف",
+  "nabeul": "نابل",
+  "najara": "نجارة",
+  "najem": "نجم",
+  "najjem": "نجم",
+  "nal9a": "نلقى",
+  "nasij": "نسيج",
+  "ndawer": "ندور",
+  "ne5ou": "ناخو",
+  "nebda": "نبدأ",
+  "nebel": "نابل",
+  "nechri": "نشري",
+  "nfarkes": "نفركس",
+  "nfidha": "النفيضة",
+  "nheb": "نحب",
+  "nlawaj": "نلوج",
+  "nlawej": "نلوج",
+  "nos5a": "نسخة",
+  "noskha": "نسخة",
+  "nsej": "نسيج",
+  "otourout": "أوتوروت",
+  "outik": "أوتيك",
+  "ouzina": "أوزينة",
+  "ouzine": "أوزينة",
+  "plastik": "بلاستيك",
+  "plastique": "بلاستيك",
+  "r5is": "رخيص",
+  "r5isa": "رخيصة",
+  "rades": "رادس",
+  "rahen": "رهن",
+  "rahn": "رهن",
+  "rkhis": "رخيص",
+  "rkhisa": "رخيصة",
+  "ro5sa": "رخصة",
+  "rokhsa": "رخصة",
+  "salam": "سلام",
+  "sardina": "سردينة",
+  "sardine": "سردين",
+  "sbe5a": "السبيخة",
+  "sbeh": "صباح الخير",
+  "sbika": "السبيخة",
+  "sbikha": "السبيخة",
+  "sfa9es": "صفاقس",
+  "sfax": "صفاقس",
+  "sfe9es": "صفاقس",
+  "sfeks": "صفاقس",
+  "sfks": "صفاقس",
+  "sghir": "صغير",
+  "sghira": "صغيرة",
+  "siliana": "سليانة",
+  "slimen": "سليمان",
+  "slm": "سلام",
+  "soliman": "سليمان",
+  "soum": "سوم",
+  "soussa": "سوسة",
+  "sousse": "سوسة",
+  "stokaj": "ستوكاج",
+  "susa": "سوسة",
+  "t3awenni": "تعاونني",
+  "t7eb": "تحب",
+  "ta3mel": "تعمل",
+  "ta5zin": "تخزين",
+  "tabrid": "تبريد",
+  "takhzin": "تخزين",
+  "taklfa": "تكلفة",
+  "talba": "طالبة",
+  "taleb": "طالب",
+  "tamwil": "تمويل",
+  "tashilet": "تسهيلات",
+  "taslim": "تسليم",
+  "tataouine": "تطاوين",
+  "tatawin": "تطاوين",
+  "tawa": "توا",
+  "temchi": "تمشي",
+  "tetkallef": "تتكلف",
+  "tji": "تجي",
+  "tnajem": "تنجم",
+  "tnajjem": "تنجم",
+  "tounes": "تونس",
+  "tounis": "تونس",
+  "touzer": "توزر",
+  "tozeur": "توزر",
+  "tunis": "تونس",
+  "utique": "أوتيك",
+  "w": "و",
+  "wa9tech": "وقتاش",
+  "wa9teh": "وقتاش",
+  "wala": "ولا",
+  "walla": "ولا",
+  "war9a": "ورقة",
+  "warcha": "ورشة",
+  "warsha": "ورشة",
+  "win": "وين",
+  "wra9": "أوراق",
+  "y3aweni": "يعاوني",
+  "y3awenni": "يعاونني",
+  "y3aychek": "يعيشك",
+  "yetkallef": "يتكلف",
+  "yetsir": "يصير",
+  "ysir": "يصير",
+  "zaghouan": "زغوان",
+  "zaghwen": "زغوان",
+  "zarzis": "جرجيس",
+  "zeda": "زادة",
+  "zona": "منطقة صناعية"
+ },
+ "arabizi_to_canonical": {
+  "3a9d": "contrat",
+  "3andi": "j'ai",
+  "3aslema": "bonjour",
+  "3awenni": "aide-moi",
+  "3aychek": "merci",
+  "3lech": "pourquoi",
+  "3ndi": "j'ai",
+  "5adamet": "services",
+  "5edma": "travail activité",
+  "5ir": "meilleur",
+  "5iyata": "textile confection",
+  "5yata": "textile confection",
+  "7achti": "j'ai besoin",
+  "7adid": "métallurgie mécanique",
+  "7chti": "j'ai besoin",
+  "7out": "agroalimentaire poisson",
+  "9abes": "Gabès",
+  "9addeh": "combien prix",
+  "9adech": "combien prix",
+  "9adeh": "combien prix",
+  "9afsa": "Gafsa",
+  "9ard": "crédit bancaire hypothèque",
+  "9ardh": "crédit bancaire hypothèque",
+  "9aren": "comparer",
+  "9arenli": "comparer",
+  "9asrin": "Kasserine",
+  "9at3a": "lot terrain industriel",
+  "9at3et": "lot terrain industriel",
+  "9ayrawen": "Kairouan",
+  "9bili": "Kébili",
+  "9dh": "combien prix",
+  "9irwen": "Kairouan",
+  "9oddem": "près de",
+  "9oli": "dis-moi",
+  "9olli": "dis-moi",
+  "9rib": "près de",
+  "9riba": "près de",
+  "9t3a": "lot terrain industriel",
+  "a5ess": "moins cher",
+  "a7sen": "meilleur",
+  "aaslema": "bonjour",
+  "ahla": "bonjour",
+  "ajal": "délai",
+  "ama": "mais",
+  "amma": "mais",
+  "andi": "j'ai",
+  "ansa": "oublie plutôt",
+  "ar5as": "moins cher",
+  "ar5es": "moins cher",
+  "ard": "terrain industriel",
+  "ardh": "terrain industriel",
+  "ariana": "Ariana",
+  "arkhas": "moins cher",
+  "arkhes": "moins cher",
+  "aryena": "Ariana",
+  "aslema": "bonjour",
+  "aswem": "prix",
+  "awra9": "documents dossier",
+  "b3id": "loin de",
+  "b3ida": "loin de",
+  "ba7dha": "près de",
+  "banka": "banque hypothèque",
+  "banque": "banque hypothèque",
+  "banzart": "Bizerte",
+  "barcha": "beaucoup",
+  "barsha": "beaucoup",
+  "behi": "bien d'accord",
+  "beja": "Béja",
+  "benarous": "Ben Arous",
+  "benzart": "Bizerte",
+  "beslema": "au revoir",
+  "besslema": "au revoir",
+  "bghit": "je veux",
+  "bizerte": "Bizerte",
+  "bjanb": "près de",
+  "blasa": "terrain zone industrielle",
+  "blassa": "terrain zone industrielle",
+  "blays": "zones industrielles",
+  "blsa": "terrain zone industrielle",
+  "bnka": "banque hypothèque",
+  "bo93a": "lot terrain industriel",
+  "bort": "port",
+  "brabbi": "s'il vous plaît",
+  "brt": "port",
+  "chahad": "attestation",
+  "chahada": "attestation",
+  "chahadet": "attestation",
+  "chfamma": "qu'y a-t-il disponible",
+  "chimik": "chimique",
+  "chkoun": "qui quel organisme",
+  "chmatloub": "pièces requises documents",
+  "chna3mel": "que faire procédure",
+  "chnia": "quelle",
+  "chniya": "quelle",
+  "chnoua": "quoi quel",
+  "chnowa": "quoi quel",
+  "chwaya": "un peu",
+  "chyelzem": "que faut-il documents",
+  "chyelzemni": "que me faut-il documents",
+  "dawla": "État subvention",
+  "depot": "logistique entrepôt",
+  "dhaw": "électricité",
+  "dinar": "DT",
+  "dipo": "logistique entrepôt",
+  "dossi": "dossier",
+  "doussi": "dossier",
+  "délai": "délai",
+  "enfida": "Enfidha",
+  "enti": "toi",
+  "enty": "toi",
+  "fama": "il y a disponible",
+  "famech": "y a-t-il disponible",
+  "famechi": "y a-t-il disponible",
+  "famma": "il y a disponible",
+  "fammachi": "y a-t-il disponible",
+  "fammech": "y a-t-il disponible",
+  "far9": "différence comparer",
+  "fekki": "mainlevée hypothèque",
+  "fela7a": "agricole APIA",
+  "fila7a": "agricole APIA",
+  "flaha": "agricole APIA",
+  "flous": "budget",
+  "fms": "y a-t-il disponible",
+  "frigo": "entrepôt frigorifique",
+  "gabes": "Gabès",
+  "gafour": "Gafour",
+  "gafsa": "Gafsa",
+  "gat3a": "lot terrain industriel",
+  "gaz": "gaz naturel",
+  "gebes": "Gabès",
+  "ghali": "cher",
+  "ghalya": "cher",
+  "ghidhe2i": "agroalimentaire",
+  "ghriba": "Ghriba",
+  "hachti": "j'ai besoin",
+  "hadid": "métallurgie mécanique",
+  "hektar": "10000 m²",
+  "hout": "agroalimentaire poisson",
+  "iliktronik": "électronique",
+  "janb": "près de",
+  "jarjis": "Zarzis",
+  "jendouba": "Jendouba",
+  "kadech": "combien prix",
+  "kadeh": "combien prix",
+  "kairouan": "Kairouan",
+  "kasserine": "Kasserine",
+  "kat3a": "lot terrain industriel",
+  "kbir": "grande surface",
+  "kbira": "grande surface",
+  "kebili": "Kébili",
+  "khadamet": "services",
+  "khedma": "travail activité",
+  "khir": "meilleur",
+  "khiyata": "textile confection",
+  "kifech": "comment",
+  "kifeh": "comment",
+  "kifesh": "comment",
+  "kimiya": "chimique",
+  "kimya2i": "chimique",
+  "kimyawi": "chimique",
+  "kontra": "contrat",
+  "kountra": "contrat",
+  "krdi": "crédit bancaire hypothèque",
+  "krid": "crédit bancaire hypothèque",
+  "kridi": "crédit bancaire hypothèque",
+  "l9itlek": "trouvé",
+  "lizing": "leasing crédit-bail",
+  "lkol": "tous",
+  "lmghira": "Mghira",
+  "lou7": "bois",
+  "m3ml": "usine",
+  "m3sra": "huilerie",
+  "m3srt": "huilerie",
+  "m9assam": "lot industriel",
+  "ma3andich": "je n'ai pas",
+  "ma3mel": "usine",
+  "ma3sra": "huilerie",
+  "ma3sret": "huilerie",
+  "ma9asem": "lots industriels",
+  "ma9sem": "lot industriel",
+  "maamel": "usine",
+  "maasra": "huilerie",
+  "machrou3": "projet industriel",
+  "mafamech": "pas disponible",
+  "mahdia": "Mahdia",
+  "mahdiya": "Mahdia",
+  "mahouch": "n'est pas",
+  "mamnou3": "interdit",
+  "mannouba": "Manouba",
+  "manouba": "Manouba",
+  "mar7ba": "bonjour",
+  "marhba": "bonjour",
+  "masmou7": "autorisé permis",
+  "masna3": "usine",
+  "matar": "aéroport",
+  "mazed": "enchères publiques",
+  "medenine": "Médenine",
+  "mednin": "Médenine",
+  "mekla": "agroalimentaire",
+  "men7a": "subvention incitations",
+  "mer5es": "autorisé permis",
+  "mestir": "Monastir",
+  "mghir": "Mghira",
+  "mghira": "Mghira",
+  "mikanik": "mécanique",
+  "min7": "subvention incitations",
+  "min7a": "subvention incitations",
+  "mina": "port",
+  "mitro": "m²",
+  "mitrou": "m²",
+  "mitrouet": "m²",
+  "mizaniya": "budget",
+  "ml": "de",
+  "moch": "pas",
+  "monastir": "Monastir",
+  "mouch": "pas",
+  "mta3": "de",
+  "mte3": "de",
+  "mzd": "enchères publiques",
+  "n7b": "je veux",
+  "n7eb": "je veux",
+  "n7ot": "installer",
+  "n7ott": "installer",
+  "na3mel": "faire créer",
+  "na3ref": "savoir",
+  "nabeul": "Nabeul",
+  "najara": "menuiserie bois",
+  "najem": "puis-je possible",
+  "najjem": "puis-je possible",
+  "nal9a": "trouver",
+  "nasij": "textile",
+  "ndawer": "je cherche",
+  "ne5ou": "acheter obtenir",
+  "nebda": "commencer",
+  "nebel": "Nabeul",
+  "nechri": "acheter",
+  "nfarkes": "je cherche",
+  "nfidha": "Enfidha",
+  "nheb": "je veux",
+  "nlawaj": "je cherche",
+  "nlawej": "je cherche",
+  "nos5a": "duplicata copie",
+  "noskha": "duplicata copie",
+  "nsej": "textile",
+  "otourout": "autoroute",
+  "outik": "Utique",
+  "ouzina": "usine",
+  "ouzine": "usine",
+  "plastik": "plastique",
+  "plastique": "plastique",
+  "r5is": "moins cher",
+  "r5isa": "moins cher",
+  "rades": "Radès",
+  "rahen": "hypothèque",
+  "rahn": "hypothèque",
+  "rkhis": "moins cher",
+  "rkhisa": "moins cher",
+  "ro5sa": "autorisation permis",
+  "rokhsa": "autorisation permis",
+  "salam": "bonjour",
+  "sardina": "agroalimentaire sardine",
+  "sardine": "agroalimentaire sardine",
+  "sbe5a": "Sbikha",
+  "sbeh": "bonjour",
+  "sbika": "Sbikha",
+  "sbikha": "Sbikha",
+  "sfa9es": "Sfax",
+  "sfax": "Sfax",
+  "sfe9es": "Sfax",
+  "sfeks": "Sfax",
+  "sfks": "Sfax",
+  "sghir": "petit",
+  "sghira": "petite surface",
+  "siliana": "Siliana",
+  "slimen": "Soliman",
+  "slm": "bonjour",
+  "soliman": "Soliman",
+  "soum": "prix",
+  "soussa": "Sousse",
+  "sousse": "Sousse",
+  "stokaj": "logistique stockage",
+  "susa": "Sousse",
+  "t3awenni": "m'aider",
+  "t7eb": "tu veux",
+  "ta3mel": "tu fais",
+  "ta5zin": "logistique stockage",
+  "tabrid": "entrepôt frigorifique",
+  "takhzin": "logistique stockage",
+  "taklfa": "coût estimation",
+  "talba": "demande exige",
+  "taleb": "demande",
+  "tamwil": "financement subvention",
+  "tashilet": "avantages incitations",
+  "taslim": "réception remise",
+  "tataouine": "Tataouine",
+  "tatawin": "Tataouine",
+  "tawa": "maintenant",
+  "temchi": "convient possible",
+  "tetkallef": "coût estimation",
+  "tji": "convient possible",
+  "tnajem": "peux-tu",
+  "tnajjem": "peux-tu",
+  "tounes": "Tunisie",
+  "tounis": "Tunisie",
+  "touzer": "Tozeur",
+  "tozeur": "Tozeur",
+  "tunis": "Tunis",
+  "utique": "Utique",
+  "wa9tech": "quand délai",
+  "wa9teh": "quand délai",
+  "wala": "ou",
+  "walla": "ou",
+  "war9a": "attestation document",
+  "warcha": "atelier",
+  "warsha": "atelier",
+  "win": "où",
+  "wra9": "documents dossier",
+  "y3aweni": "m'aider accompagner",
+  "y3awenni": "m'aider accompagner",
+  "y3aychek": "merci",
+  "yetkallef": "coût estimation",
+  "yetsir": "possible autorisé",
+  "ysir": "possible autorisé",
+  "zaghouan": "Zaghouan",
+  "zaghwen": "Zaghouan",
+  "zarzis": "Zarzis",
+  "zeda": "aussi",
+  "zona": "zone industrielle"
+ },
+ "entries_provenance": {
+  "3a9d": {
+   "allowed_use": "production",
+   "alternatives": [
+    "contrat"
+   ],
+   "ar": "عقد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "3andi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "j'ai"
+   ],
+   "ar": "عندي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "3aslema": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "عسلامة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "3awenni": {
+   "allowed_use": "production",
+   "alternatives": [
+    "aide-moi"
+   ],
+   "ar": "عاونني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "3aychek": {
+   "allowed_use": "production",
+   "alternatives": [
+    "merci"
+   ],
+   "ar": "عيشك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "3lech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "pourquoi"
+   ],
+   "ar": "علاش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "3ndi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "j'ai"
+   ],
+   "ar": "عندي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "5adamet": {
+   "allowed_use": "production",
+   "alternatives": [
+    "services"
+   ],
+   "ar": "خدمات",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "5edma": {
+   "allowed_use": "production",
+   "alternatives": [
+    "travail activité"
+   ],
+   "ar": "خدمة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "5ir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "meilleur"
+   ],
+   "ar": "خير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "5iyata": {
+   "allowed_use": "production",
+   "alternatives": [
+    "textile confection"
+   ],
+   "ar": "خياطة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "5yata": {
+   "allowed_use": "production",
+   "alternatives": [
+    "textile confection"
+   ],
+   "ar": "خياطة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "7achti": {
+   "allowed_use": "production",
+   "alternatives": [
+    "j'ai besoin"
+   ],
+   "ar": "حاجتي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "7adid": {
+   "allowed_use": "production",
+   "alternatives": [
+    "métallurgie mécanique"
+   ],
+   "ar": "حديد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "7chti": {
+   "allowed_use": "production",
+   "alternatives": [
+    "j'ai besoin"
+   ],
+   "ar": "حاجتي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "7out": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agroalimentaire poisson"
+   ],
+   "ar": "حوت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "9abes": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Gabès"
+   ],
+   "ar": "قابس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "9addeh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien prix"
+   ],
+   "ar": "قداش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "9addeh yo93ed": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien de temps délai"
+   ],
+   "ar": "قداش يقعد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "9adech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien prix"
+   ],
+   "ar": "قداش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "9adeh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien prix"
+   ],
+   "ar": "قداش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "9afsa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Gafsa"
+   ],
+   "ar": "قفصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "9ard": {
+   "allowed_use": "production",
+   "alternatives": [
+    "crédit bancaire hypothèque"
+   ],
+   "ar": "قرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "9ardh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "crédit bancaire hypothèque"
+   ],
+   "ar": "قرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "9aren": {
+   "allowed_use": "production",
+   "alternatives": [
+    "comparer"
+   ],
+   "ar": "قارن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "9aren binethom": {
+   "allowed_use": "production",
+   "alternatives": [
+    "comparer les deux"
+   ],
+   "ar": "قارن بيناتهم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "9arenli": {
+   "allowed_use": "production",
+   "alternatives": [
+    "comparer"
+   ],
+   "ar": "قارنلي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "9asrin": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Kasserine"
+   ],
+   "ar": "القصرين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "9at3a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "9at3a ardh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة أرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "9at3et": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "9ayrawen": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Kairouan"
+   ],
+   "ar": "القيروان",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "9bili": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Kébili"
+   ],
+   "ar": "قبلي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "9dh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien prix"
+   ],
+   "ar": "قداش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "9irwen": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Kairouan"
+   ],
+   "ar": "القيروان",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "9oddem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "près de"
+   ],
+   "ar": "قدام",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "9oli": {
+   "allowed_use": "production",
+   "alternatives": [
+    "dis-moi"
+   ],
+   "ar": "قولي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "9olli": {
+   "allowed_use": "production",
+   "alternatives": [
+    "dis-moi"
+   ],
+   "ar": "قولي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "9rib": {
+   "allowed_use": "production",
+   "alternatives": [
+    "près de"
+   ],
+   "ar": "قريب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "9riba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "près de"
+   ],
+   "ar": "قريبة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "9t3a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "a5ess": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "أرخص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "a7sen": {
+   "allowed_use": "production",
+   "alternatives": [
+    "meilleur"
+   ],
+   "ar": "أحسن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "aaslema": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "عسلامة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "ahla": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "أهلا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "ajal": {
+   "allowed_use": "production",
+   "alternatives": [
+    "délai"
+   ],
+   "ar": "أجل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "ama": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mais"
+   ],
+   "ar": "أما",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "amma": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mais"
+   ],
+   "ar": "أما",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "andi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "j'ai"
+   ],
+   "ar": "عندي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "ansa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "oublie plutôt"
+   ],
+   "ar": "أنسى",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "ar5as": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "أرخص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "ar5es": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "أرخص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "ard": {
+   "allowed_use": "production",
+   "alternatives": [
+    "terrain industriel"
+   ],
+   "ar": "أرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "ardh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "terrain industriel"
+   ],
+   "ar": "أرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "ardh sina3iya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "terrain industriel"
+   ],
+   "ar": "أرض صناعية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "ariana": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Ariana"
+   ],
+   "ar": "أريانة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "arkhas": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "أرخص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "arkhes": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "أرخص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "aryena": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Ariana"
+   ],
+   "ar": "أريانة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "aslema": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "عسلامة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "aswem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "prix"
+   ],
+   "ar": "أسوام",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "awra9": {
+   "allowed_use": "production",
+   "alternatives": [
+    "documents dossier"
+   ],
+   "ar": "أوراق",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "b": {
+   "allowed_use": "production",
+   "alternatives": [
+    "avec"
+   ],
+   "ar": "ب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "b1 prix": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bon prix"
+   ],
+   "ar": "بسوم باهي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "b3id": {
+   "allowed_use": "production",
+   "alternatives": [
+    "loin de"
+   ],
+   "ar": "بعيد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "b3ida": {
+   "allowed_use": "production",
+   "alternatives": [
+    "loin de"
+   ],
+   "ar": "بعيدة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "ba7dha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "près de"
+   ],
+   "ar": "بحذا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "banka": {
+   "allowed_use": "production",
+   "alternatives": [
+    "banque hypothèque"
+   ],
+   "ar": "بنكة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "banque": {
+   "allowed_use": "production",
+   "alternatives": [
+    "banque hypothèque"
+   ],
+   "ar": "بنكة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "banzart": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Bizerte"
+   ],
+   "ar": "بنزرت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "baraka allahou fik": {
+   "allowed_use": "production",
+   "alternatives": [
+    "merci"
+   ],
+   "ar": "بارك الله فيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "barcha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "beaucoup"
+   ],
+   "ar": "برشا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "barsha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "beaucoup"
+   ],
+   "ar": "برشا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "behi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bien d'accord"
+   ],
+   "ar": "باهي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "beja": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Béja"
+   ],
+   "ar": "باجة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "ben arous": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Ben Arous"
+   ],
+   "ar": "بن عروس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "benarous": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Ben Arous"
+   ],
+   "ar": "بن عروس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "benzart": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Bizerte"
+   ],
+   "ar": "بنزرت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "beslema": {
+   "allowed_use": "production",
+   "alternatives": [
+    "au revoir"
+   ],
+   "ar": "بالسلامة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "besslema": {
+   "allowed_use": "production",
+   "alternatives": [
+    "au revoir"
+   ],
+   "ar": "بالسلامة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "bghit": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je veux"
+   ],
+   "ar": "بغيت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "bik": {
+   "allowed_use": "production",
+   "alternatives": [
+    "toi"
+   ],
+   "ar": "بيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "bizerte": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Bizerte"
+   ],
+   "ar": "بنزرت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "bjanb": {
+   "allowed_use": "production",
+   "alternatives": [
+    "près de"
+   ],
+   "ar": "بجنب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "blasa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "terrain zone industrielle"
+   ],
+   "ar": "بلاصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "blassa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "terrain zone industrielle"
+   ],
+   "ar": "بلاصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "blays": {
+   "allowed_use": "production",
+   "alternatives": [
+    "zones industrielles"
+   ],
+   "ar": "بلايص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "blsa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "terrain zone industrielle"
+   ],
+   "ar": "بلاصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "bn 3rous": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Ben Arous"
+   ],
+   "ar": "بن عروس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "bnka": {
+   "allowed_use": "production",
+   "alternatives": [
+    "banque hypothèque"
+   ],
+   "ar": "بنكة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "bo93a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "بقعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "borj cedria": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Borj Cédria"
+   ],
+   "ar": "برج السدرية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "borj el amri": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Borj El Amri"
+   ],
+   "ar": "برج العامري",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "bort": {
+   "allowed_use": "production",
+   "alternatives": [
+    "port"
+   ],
+   "ar": "ميناء",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "brabbi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "s'il vous plaît"
+   ],
+   "ar": "بربي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "brt": {
+   "allowed_use": "production",
+   "alternatives": [
+    "port"
+   ],
+   "ar": "ميناء",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "chahad": {
+   "allowed_use": "production",
+   "alternatives": [
+    "attestation"
+   ],
+   "ar": "شهادة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "chahada": {
+   "allowed_use": "production",
+   "alternatives": [
+    "attestation"
+   ],
+   "ar": "شهادة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "chahadet": {
+   "allowed_use": "production",
+   "alternatives": [
+    "attestation"
+   ],
+   "ar": "شهادة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "chahadet rahn": {
+   "allowed_use": "production",
+   "alternatives": [
+    "attestation hypothèque"
+   ],
+   "ar": "شهادة رهن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "chfamma": {
+   "allowed_use": "production",
+   "alternatives": [
+    "qu'y a-t-il disponible"
+   ],
+   "ar": "شفما",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chimik": {
+   "allowed_use": "production",
+   "alternatives": [
+    "chimique"
+   ],
+   "ar": "كيميائي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "chkoun": {
+   "allowed_use": "production",
+   "alternatives": [
+    "qui quel organisme"
+   ],
+   "ar": "شكون",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chmatloub": {
+   "allowed_use": "production",
+   "alternatives": [
+    "pièces requises documents"
+   ],
+   "ar": "شمطلوب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chna3mel": {
+   "allowed_use": "production",
+   "alternatives": [
+    "que faire procédure"
+   ],
+   "ar": "شنعمل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chnia": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quelle"
+   ],
+   "ar": "شنية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chniya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quelle"
+   ],
+   "ar": "شنية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chnoua": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quoi quel"
+   ],
+   "ar": "شنوة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chnowa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quoi quel"
+   ],
+   "ar": "شنوة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chwaya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "un peu"
+   ],
+   "ar": "شوية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "chyelzem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "que faut-il documents"
+   ],
+   "ar": "شيلزم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "chyelzemni": {
+   "allowed_use": "production",
+   "alternatives": [
+    "que me faut-il documents"
+   ],
+   "ar": "شيلزمني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "dawla": {
+   "allowed_use": "production",
+   "alternatives": [
+    "État subvention"
+   ],
+   "ar": "دولة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "incentive",
+   "source": "curated_afi_pack"
+  },
+  "depot": {
+   "allowed_use": "production",
+   "alternatives": [
+    "logistique entrepôt"
+   ],
+   "ar": "ديبو",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "dhaw": {
+   "allowed_use": "production",
+   "alternatives": [
+    "électricité"
+   ],
+   "ar": "ضو",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "dinar": {
+   "allowed_use": "production",
+   "alternatives": [
+    "DT"
+   ],
+   "ar": "دينار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "dipo": {
+   "allowed_use": "production",
+   "alternatives": [
+    "logistique entrepôt"
+   ],
+   "ar": "ديبو",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "djebel oust": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Djebel Oust"
+   ],
+   "ar": "جبل الوسط",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "dossi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "dossier"
+   ],
+   "ar": "دوسي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "doussi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "dossier"
+   ],
+   "ar": "دوسي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "dt": {
+   "allowed_use": "production",
+   "alternatives": [
+    "DT"
+   ],
+   "ar": "دينار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "délai": {
+   "allowed_use": "production",
+   "alternatives": [
+    "délai"
+   ],
+   "ar": "أجل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "el jem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "El Jem"
+   ],
+   "ar": "الجم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "el kef": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Le Kef"
+   ],
+   "ar": "الكاف",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "el ma": {
+   "allowed_use": "production",
+   "alternatives": [
+    "eau"
+   ],
+   "ar": "الماء",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "el mghira": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Mghira"
+   ],
+   "ar": "المغيرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "el oula": {
+   "allowed_use": "production",
+   "alternatives": [
+    "la première"
+   ],
+   "ar": "الأولى",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "el thenya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "la deuxième"
+   ],
+   "ar": "الثانية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "enfida": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Enfidha"
+   ],
+   "ar": "النفيضة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "enti": {
+   "allowed_use": "production",
+   "alternatives": [
+    "toi"
+   ],
+   "ar": "إنتي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "enty": {
+   "allowed_use": "production",
+   "alternatives": [
+    "toi"
+   ],
+   "ar": "إنتي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "f": {
+   "allowed_use": "production",
+   "alternatives": [
+    "dans"
+   ],
+   "ar": "في",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "fak rahn": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "فك الرهن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "fama": {
+   "allowed_use": "production",
+   "alternatives": [
+    "il y a disponible"
+   ],
+   "ar": "فما",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "famech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "y a-t-il disponible"
+   ],
+   "ar": "فماش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "famechi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "y a-t-il disponible"
+   ],
+   "ar": "فماشي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "famma": {
+   "allowed_use": "production",
+   "alternatives": [
+    "il y a disponible"
+   ],
+   "ar": "فما",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "fammachi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "y a-t-il disponible"
+   ],
+   "ar": "فماشي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "fammech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "y a-t-il disponible"
+   ],
+   "ar": "فماش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "far9": {
+   "allowed_use": "production",
+   "alternatives": [
+    "différence comparer"
+   ],
+   "ar": "فرق",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "fekki": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "فك الرهن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "fela7a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agricole APIA"
+   ],
+   "ar": "فلاحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "fi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "dans"
+   ],
+   "ar": "في",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "fila7a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agricole APIA"
+   ],
+   "ar": "فلاحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "flaha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agricole APIA"
+   ],
+   "ar": "فلاحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "flous": {
+   "allowed_use": "production",
+   "alternatives": [
+    "budget"
+   ],
+   "ar": "فلوس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "fms": {
+   "allowed_use": "production",
+   "alternatives": [
+    "y a-t-il disponible"
+   ],
+   "ar": "فماش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "frigo": {
+   "allowed_use": "production",
+   "alternatives": [
+    "entrepôt frigorifique"
+   ],
+   "ar": "فريغو",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "gabes": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Gabès"
+   ],
+   "ar": "قابس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "gafour": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Gafour"
+   ],
+   "ar": "قعفور",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "gafsa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Gafsa"
+   ],
+   "ar": "قفصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "gat3a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "gat3a ardh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة أرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "gaz": {
+   "allowed_use": "production",
+   "alternatives": [
+    "gaz naturel"
+   ],
+   "ar": "غاز",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "gebes": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Gabès"
+   ],
+   "ar": "قابس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "ghali": {
+   "allowed_use": "production",
+   "alternatives": [
+    "cher"
+   ],
+   "ar": "غالي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "ghalya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "cher"
+   ],
+   "ar": "غالية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "ghidhe2i": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agroalimentaire"
+   ],
+   "ar": "غذائي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ghriba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Ghriba"
+   ],
+   "ar": "الغريبة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "hachti": {
+   "allowed_use": "production",
+   "alternatives": [
+    "j'ai besoin"
+   ],
+   "ar": "حاجتي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "hadid": {
+   "allowed_use": "production",
+   "alternatives": [
+    "métallurgie mécanique"
+   ],
+   "ar": "حديد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "hajeb laayoun": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Hajeb Laayoun"
+   ],
+   "ar": "حاجب العيون",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "hektar": {
+   "allowed_use": "production",
+   "alternatives": [
+    "10000 m²"
+   ],
+   "ar": "هكتار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "hout": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agroalimentaire poisson"
+   ],
+   "ar": "حوت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ijar mali": {
+   "allowed_use": "production",
+   "alternatives": [
+    "leasing crédit-bail"
+   ],
+   "ar": "إيجار مالي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "iliktronik": {
+   "allowed_use": "production",
+   "alternatives": [
+    "électronique"
+   ],
+   "ar": "إلكترونيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "janb": {
+   "allowed_use": "production",
+   "alternatives": [
+    "près de"
+   ],
+   "ar": "جنب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "jarjis": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Zarzis"
+   ],
+   "ar": "جرجيس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "jbel el oust": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Djebel Oust"
+   ],
+   "ar": "جبل الوسط",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "jebel oust": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Djebel Oust"
+   ],
+   "ar": "جبل الوسط",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "jendouba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Jendouba"
+   ],
+   "ar": "جندوبة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "kadech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien prix"
+   ],
+   "ar": "قداش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "kadeh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien prix"
+   ],
+   "ar": "قداش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "kairouan": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Kairouan"
+   ],
+   "ar": "القيروان",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "karras chourout": {
+   "allowed_use": "production",
+   "alternatives": [
+    "cahier des charges"
+   ],
+   "ar": "كراس شروط",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "kasserine": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Kasserine"
+   ],
+   "ar": "القصرين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "kat3a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "kbir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "grande surface"
+   ],
+   "ar": "كبير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "kbira": {
+   "allowed_use": "production",
+   "alternatives": [
+    "grande surface"
+   ],
+   "ar": "كبيرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "kebili": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Kébili"
+   ],
+   "ar": "قبلي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "khadamet": {
+   "allowed_use": "production",
+   "alternatives": [
+    "services"
+   ],
+   "ar": "خدمات",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "khedma": {
+   "allowed_use": "production",
+   "alternatives": [
+    "travail activité"
+   ],
+   "ar": "خدمة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "khir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "meilleur"
+   ],
+   "ar": "خير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "khiyata": {
+   "allowed_use": "production",
+   "alternatives": [
+    "textile confection"
+   ],
+   "ar": "خياطة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "kifech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "comment"
+   ],
+   "ar": "كيفاش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "kifeh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "comment"
+   ],
+   "ar": "كيفاش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "kifesh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "comment"
+   ],
+   "ar": "كيفاش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "kimiya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "chimique"
+   ],
+   "ar": "كيمياء",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "kimya2i": {
+   "allowed_use": "production",
+   "alternatives": [
+    "chimique"
+   ],
+   "ar": "كيميائي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "kimyawi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "chimique"
+   ],
+   "ar": "كيميائي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "kontra": {
+   "allowed_use": "production",
+   "alternatives": [
+    "contrat"
+   ],
+   "ar": "كونترا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "kores chourout": {
+   "allowed_use": "production",
+   "alternatives": [
+    "cahier des charges"
+   ],
+   "ar": "كراس شروط",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "kountra": {
+   "allowed_use": "production",
+   "alternatives": [
+    "contrat"
+   ],
+   "ar": "كونترا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "krdi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "crédit bancaire hypothèque"
+   ],
+   "ar": "كريدي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "krid": {
+   "allowed_use": "production",
+   "alternatives": [
+    "crédit bancaire hypothèque"
+   ],
+   "ar": "كريدي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "kridi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "crédit bancaire hypothèque"
+   ],
+   "ar": "كريدي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "l9itlek": {
+   "allowed_use": "production",
+   "alternatives": [
+    "trouvé"
+   ],
+   "ar": "لقيتلك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "lizing": {
+   "allowed_use": "production",
+   "alternatives": [
+    "leasing crédit-bail"
+   ],
+   "ar": "ليزينغ",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "lkol": {
+   "allowed_use": "production",
+   "alternatives": [
+    "tous"
+   ],
+   "ar": "الكل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "lmghira": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Mghira"
+   ],
+   "ar": "المغيرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "lou7": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bois"
+   ],
+   "ar": "لوح",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "m2": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m²"
+   ],
+   "ar": "متر مربع",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "m3ml": {
+   "allowed_use": "production",
+   "alternatives": [
+    "usine"
+   ],
+   "ar": "معمل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "m3sra": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "m3sret zt": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة زيت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "m3srt": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "m9assam": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot industriel"
+   ],
+   "ar": "مقسم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "ma 3andich": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je n'ai pas"
+   ],
+   "ar": "ماعنديش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "ma3andich": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je n'ai pas"
+   ],
+   "ar": "ماعنديش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "ma3mel": {
+   "allowed_use": "production",
+   "alternatives": [
+    "usine"
+   ],
+   "ar": "معمل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ma3sra": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ma3sret": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ma3sret zit": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة زيت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ma3sret zitouna": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة زيتون",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ma9asem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lots industriels"
+   ],
+   "ar": "مقاسم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "ma9sem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot industriel"
+   ],
+   "ar": "مقسم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "maamel": {
+   "allowed_use": "production",
+   "alternatives": [
+    "usine"
+   ],
+   "ar": "معمل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "maasra": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "machrou3": {
+   "allowed_use": "production",
+   "alternatives": [
+    "projet industriel"
+   ],
+   "ar": "مشروع",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "machrou3 sghir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "petit projet industriel"
+   ],
+   "ar": "مشروع صغير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "mafamech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "pas disponible"
+   ],
+   "ar": "مافماش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "mahdia": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Mahdia"
+   ],
+   "ar": "المهدية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mahdiya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Mahdia"
+   ],
+   "ar": "المهدية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mahouch": {
+   "allowed_use": "production",
+   "alternatives": [
+    "n'est pas"
+   ],
+   "ar": "ماهوش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "mamnou3": {
+   "allowed_use": "production",
+   "alternatives": [
+    "interdit"
+   ],
+   "ar": "ممنوع",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "mannouba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Manouba"
+   ],
+   "ar": "منوبة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "manouba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Manouba"
+   ],
+   "ar": "منوبة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "manta9a sina3iya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "zone industrielle"
+   ],
+   "ar": "منطقة صناعية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "mar7ba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "مرحبا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "marhba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "مرحبا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "masmou7": {
+   "allowed_use": "production",
+   "alternatives": [
+    "autorisé permis"
+   ],
+   "ar": "مسموح",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "masna3": {
+   "allowed_use": "production",
+   "alternatives": [
+    "usine"
+   ],
+   "ar": "مصنع",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "matar": {
+   "allowed_use": "production",
+   "alternatives": [
+    "aéroport"
+   ],
+   "ar": "مطار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "mazed": {
+   "allowed_use": "production",
+   "alternatives": [
+    "enchères publiques"
+   ],
+   "ar": "مزاد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "mazed 3alani": {
+   "allowed_use": "production",
+   "alternatives": [
+    "enchères publiques"
+   ],
+   "ar": "مزاد علني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "medenine": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Médenine"
+   ],
+   "ar": "مدنين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mednin": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Médenine"
+   ],
+   "ar": "مدنين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mekla": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agroalimentaire"
+   ],
+   "ar": "ماكلة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "men7a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "subvention incitations"
+   ],
+   "ar": "منحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "incentive",
+   "source": "curated_afi_pack"
+  },
+  "mer5es": {
+   "allowed_use": "production",
+   "alternatives": [
+    "autorisé permis"
+   ],
+   "ar": "مرخص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "mestir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Monastir"
+   ],
+   "ar": "المنستير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mghir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Mghira"
+   ],
+   "ar": "المغيرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mghira": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Mghira"
+   ],
+   "ar": "المغيرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mikanik": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mécanique"
+   ],
+   "ar": "ميكانيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "min7": {
+   "allowed_use": "production",
+   "alternatives": [
+    "subvention incitations"
+   ],
+   "ar": "منحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "incentive",
+   "source": "curated_afi_pack"
+  },
+  "min7a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "subvention incitations"
+   ],
+   "ar": "منحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "incentive",
+   "source": "curated_afi_pack"
+  },
+  "mina": {
+   "allowed_use": "production",
+   "alternatives": [
+    "port"
+   ],
+   "ar": "ميناء",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "mitro": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m²"
+   ],
+   "ar": "متر",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "mitrou": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m²"
+   ],
+   "ar": "متر",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "mitrouet": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m²"
+   ],
+   "ar": "متر",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "mizaniya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "budget"
+   ],
+   "ar": "ميزانية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "ml": {
+   "allowed_use": "production",
+   "alternatives": [
+    "de"
+   ],
+   "ar": "من",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "moch": {
+   "allowed_use": "production",
+   "alternatives": [
+    "pas"
+   ],
+   "ar": "موش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "monastir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Monastir"
+   ],
+   "ar": "المنستير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "mouch": {
+   "allowed_use": "production",
+   "alternatives": [
+    "pas"
+   ],
+   "ar": "موش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "mta3": {
+   "allowed_use": "production",
+   "alternatives": [
+    "de"
+   ],
+   "ar": "متاع",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "mte3": {
+   "allowed_use": "production",
+   "alternatives": [
+    "de"
+   ],
+   "ar": "متاع",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "mzd": {
+   "allowed_use": "production",
+   "alternatives": [
+    "enchères publiques"
+   ],
+   "ar": "مزاد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "mzd 3lni": {
+   "allowed_use": "production",
+   "alternatives": [
+    "enchères publiques"
+   ],
+   "ar": "مزاد علني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "n7b": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je veux"
+   ],
+   "ar": "نحب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "n7eb": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je veux"
+   ],
+   "ar": "نحب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "n7ot": {
+   "allowed_use": "production",
+   "alternatives": [
+    "installer"
+   ],
+   "ar": "نحط",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "n7ott": {
+   "allowed_use": "production",
+   "alternatives": [
+    "installer"
+   ],
+   "ar": "نحط",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "na3mel": {
+   "allowed_use": "production",
+   "alternatives": [
+    "faire créer"
+   ],
+   "ar": "نعمل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "na3ref": {
+   "allowed_use": "production",
+   "alternatives": [
+    "savoir"
+   ],
+   "ar": "نعرف",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nabeul": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Nabeul"
+   ],
+   "ar": "نابل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "najara": {
+   "allowed_use": "production",
+   "alternatives": [
+    "menuiserie bois"
+   ],
+   "ar": "نجارة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "najem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "puis-je possible"
+   ],
+   "ar": "نجم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "najjem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "puis-je possible"
+   ],
+   "ar": "نجم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nal9a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "trouver"
+   ],
+   "ar": "نلقى",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nasij": {
+   "allowed_use": "production",
+   "alternatives": [
+    "textile"
+   ],
+   "ar": "نسيج",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ndawer": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je cherche"
+   ],
+   "ar": "ندور",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "ne5ou": {
+   "allowed_use": "production",
+   "alternatives": [
+    "acheter obtenir"
+   ],
+   "ar": "ناخو",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nebda": {
+   "allowed_use": "production",
+   "alternatives": [
+    "commencer"
+   ],
+   "ar": "نبدأ",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nebel": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Nabeul"
+   ],
+   "ar": "نابل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "nechri": {
+   "allowed_use": "production",
+   "alternatives": [
+    "acheter"
+   ],
+   "ar": "نشري",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nfarkes": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je cherche"
+   ],
+   "ar": "نفركس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nfidha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Enfidha"
+   ],
+   "ar": "النفيضة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "nheb": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je veux"
+   ],
+   "ar": "نحب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nlawaj": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je cherche"
+   ],
+   "ar": "نلوج",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nlawej": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je cherche"
+   ],
+   "ar": "نلوج",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "nos hektar": {
+   "allowed_use": "production",
+   "alternatives": [
+    "5000 m²"
+   ],
+   "ar": "نص هكتار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "nos5a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "duplicata copie"
+   ],
+   "ar": "نسخة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "noskha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "duplicata copie"
+   ],
+   "ar": "نسخة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "noss hektar": {
+   "allowed_use": "production",
+   "alternatives": [
+    "5000 m²"
+   ],
+   "ar": "نص هكتار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "nous hektar": {
+   "allowed_use": "production",
+   "alternatives": [
+    "5000 m²"
+   ],
+   "ar": "نص هكتار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "unit",
+   "source": "curated_afi_pack"
+  },
+  "nsej": {
+   "allowed_use": "production",
+   "alternatives": [
+    "textile"
+   ],
+   "ar": "نسيج",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "otourout": {
+   "allowed_use": "production",
+   "alternatives": [
+    "autoroute"
+   ],
+   "ar": "أوتوروت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "outik": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Utique"
+   ],
+   "ar": "أوتيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "ouzina": {
+   "allowed_use": "production",
+   "alternatives": [
+    "usine"
+   ],
+   "ar": "أوزينة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "ouzine": {
+   "allowed_use": "production",
+   "alternatives": [
+    "usine"
+   ],
+   "ar": "أوزينة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "plastik": {
+   "allowed_use": "production",
+   "alternatives": [
+    "plastique"
+   ],
+   "ar": "بلاستيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "plastique": {
+   "allowed_use": "production",
+   "alternatives": [
+    "plastique"
+   ],
+   "ar": "بلاستيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "r5is": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "رخيص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "r5isa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "رخيصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "rades": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Radès"
+   ],
+   "ar": "رادس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "raf3 el yad": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "رفع اليد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "raf3 lyad": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "رفع اليد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "raf3 yad": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "رفع اليد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "rahen": {
+   "allowed_use": "production",
+   "alternatives": [
+    "hypothèque"
+   ],
+   "ar": "رهن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "rahn": {
+   "allowed_use": "production",
+   "alternatives": [
+    "hypothèque"
+   ],
+   "ar": "رهن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "ras mel": {
+   "allowed_use": "production",
+   "alternatives": [
+    "budget capital"
+   ],
+   "ar": "راس مال",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "rf3 el yd": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "رفع اليد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "rf3 yd": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "رفع اليد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "rkhis": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "رخيص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "rkhisa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "رخيصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "ro5sa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "autorisation permis"
+   ],
+   "ar": "رخصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "rokhsa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "autorisation permis"
+   ],
+   "ar": "رخصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "salam": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "سلام",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "sardina": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agroalimentaire sardine"
+   ],
+   "ar": "سردينة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "sardine": {
+   "allowed_use": "production",
+   "alternatives": [
+    "agroalimentaire sardine"
+   ],
+   "ar": "سردين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "sbe5a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sbikha"
+   ],
+   "ar": "السبيخة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sbeh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "صباح الخير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "sbeh el khir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "صباح الخير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "sbika": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sbikha"
+   ],
+   "ar": "السبيخة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sbikha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sbikha"
+   ],
+   "ar": "السبيخة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sfa9es": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sfax"
+   ],
+   "ar": "صفاقس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sfax": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sfax"
+   ],
+   "ar": "صفاقس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sfe9es": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sfax"
+   ],
+   "ar": "صفاقس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sfeks": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sfax"
+   ],
+   "ar": "صفاقس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sfks": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sfax"
+   ],
+   "ar": "صفاقس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sghir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "petit"
+   ],
+   "ar": "صغير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "sghira": {
+   "allowed_use": "production",
+   "alternatives": [
+    "petite surface"
+   ],
+   "ar": "صغيرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "sidi bouzid": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sidi Bouzid"
+   ],
+   "ar": "سيدي بوزيد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "siliana": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Siliana"
+   ],
+   "ar": "سليانة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "slimen": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Soliman"
+   ],
+   "ar": "سليمان",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "slm": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "سلام",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "soliman": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Soliman"
+   ],
+   "ar": "سليمان",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "soum": {
+   "allowed_use": "production",
+   "alternatives": [
+    "prix"
+   ],
+   "ar": "سوم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "soussa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sousse"
+   ],
+   "ar": "سوسة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "sousse": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sousse"
+   ],
+   "ar": "سوسة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "stokaj": {
+   "allowed_use": "production",
+   "alternatives": [
+    "logistique stockage"
+   ],
+   "ar": "ستوكاج",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "susa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Sousse"
+   ],
+   "ar": "سوسة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "t3awenni": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m'aider"
+   ],
+   "ar": "تعاونني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "t7eb": {
+   "allowed_use": "production",
+   "alternatives": [
+    "tu veux"
+   ],
+   "ar": "تحب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "ta3mel": {
+   "allowed_use": "production",
+   "alternatives": [
+    "tu fais"
+   ],
+   "ar": "تعمل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "ta5zin": {
+   "allowed_use": "production",
+   "alternatives": [
+    "logistique stockage"
+   ],
+   "ar": "تخزين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "tabrid": {
+   "allowed_use": "production",
+   "alternatives": [
+    "entrepôt frigorifique"
+   ],
+   "ar": "تبريد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "takhzin": {
+   "allowed_use": "production",
+   "alternatives": [
+    "logistique stockage"
+   ],
+   "ar": "تخزين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "taklfa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "coût estimation"
+   ],
+   "ar": "تكلفة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "talba": {
+   "allowed_use": "production",
+   "alternatives": [
+    "demande exige"
+   ],
+   "ar": "طالبة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "taleb": {
+   "allowed_use": "production",
+   "alternatives": [
+    "demande"
+   ],
+   "ar": "طالب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "tamwil": {
+   "allowed_use": "production",
+   "alternatives": [
+    "financement subvention"
+   ],
+   "ar": "تمويل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "incentive",
+   "source": "curated_afi_pack"
+  },
+  "tanmiya jihawiya": {
+   "allowed_use": "production",
+   "alternatives": [
+    "développement régional"
+   ],
+   "ar": "تنمية جهوية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "incentive",
+   "source": "curated_afi_pack"
+  },
+  "tashilet": {
+   "allowed_use": "production",
+   "alternatives": [
+    "avantages incitations"
+   ],
+   "ar": "تسهيلات",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "incentive",
+   "source": "curated_afi_pack"
+  },
+  "taslim": {
+   "allowed_use": "production",
+   "alternatives": [
+    "réception remise"
+   ],
+   "ar": "تسليم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "tataouine": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Tataouine"
+   ],
+   "ar": "تطاوين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "tatawin": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Tataouine"
+   ],
+   "ar": "تطاوين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "tawa": {
+   "allowed_use": "production",
+   "alternatives": [
+    "maintenant"
+   ],
+   "ar": "توا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "temchi": {
+   "allowed_use": "production",
+   "alternatives": [
+    "convient possible"
+   ],
+   "ar": "تمشي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "tetkallef": {
+   "allowed_use": "production",
+   "alternatives": [
+    "coût estimation"
+   ],
+   "ar": "تتكلف",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "tji": {
+   "allowed_use": "production",
+   "alternatives": [
+    "convient possible"
+   ],
+   "ar": "تجي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "tnajem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "peux-tu"
+   ],
+   "ar": "تنجم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "tnajjem": {
+   "allowed_use": "production",
+   "alternatives": [
+    "peux-tu"
+   ],
+   "ar": "تنجم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "tounes": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Tunisie"
+   ],
+   "ar": "تونس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "tounis": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Tunisie"
+   ],
+   "ar": "تونس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "touzer": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Tozeur"
+   ],
+   "ar": "توزر",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "tozeur": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Tozeur"
+   ],
+   "ar": "توزر",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "tri9 sayara": {
+   "allowed_use": "production",
+   "alternatives": [
+    "autoroute"
+   ],
+   "ar": "طريق سيارة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "proximity",
+   "source": "curated_afi_pack"
+  },
+  "tunis": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Tunis"
+   ],
+   "ar": "تونس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "utique": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Utique"
+   ],
+   "ar": "أوتيك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "w": {
+   "allowed_use": "production",
+   "alternatives": [
+    "et"
+   ],
+   "ar": "و",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "wa9tech": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quand délai"
+   ],
+   "ar": "وقتاش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "wa9teh": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quand délai"
+   ],
+   "ar": "وقتاش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "wala": {
+   "allowed_use": "production",
+   "alternatives": [
+    "ou"
+   ],
+   "ar": "ولا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "walla": {
+   "allowed_use": "production",
+   "alternatives": [
+    "ou"
+   ],
+   "ar": "ولا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "war9a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "attestation document"
+   ],
+   "ar": "ورقة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "warcha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "atelier"
+   ],
+   "ar": "ورشة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "warsha": {
+   "allowed_use": "production",
+   "alternatives": [
+    "atelier"
+   ],
+   "ar": "ورشة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "win": {
+   "allowed_use": "production",
+   "alternatives": [
+    "où"
+   ],
+   "ar": "وين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "question",
+   "source": "curated_afi_pack"
+  },
+  "wra9": {
+   "allowed_use": "production",
+   "alternatives": [
+    "documents dossier"
+   ],
+   "ar": "أوراق",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "service",
+   "source": "curated_afi_pack"
+  },
+  "y3aweni": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m'aider accompagner"
+   ],
+   "ar": "يعاوني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "y3awenni": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m'aider accompagner"
+   ],
+   "ar": "يعاونني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "y3aychek": {
+   "allowed_use": "production",
+   "alternatives": [
+    "merci"
+   ],
+   "ar": "يعيشك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "ya3tik essa7a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "merci"
+   ],
+   "ar": "يعطيك الصحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "ya3tik sa7a": {
+   "allowed_use": "production",
+   "alternatives": [
+    "merci"
+   ],
+   "ar": "يعطيك الصحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "greeting",
+   "source": "curated_afi_pack"
+  },
+  "yetkallef": {
+   "allowed_use": "production",
+   "alternatives": [
+    "coût estimation"
+   ],
+   "ar": "يتكلف",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "price",
+   "source": "curated_afi_pack"
+  },
+  "yetsir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "possible autorisé"
+   ],
+   "ar": "يصير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "ysir": {
+   "allowed_use": "production",
+   "alternatives": [
+    "possible autorisé"
+   ],
+   "ar": "يصير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "verb",
+   "source": "curated_afi_pack"
+  },
+  "zaghouan": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Zaghouan"
+   ],
+   "ar": "زغوان",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "zaghwen": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Zaghouan"
+   ],
+   "ar": "زغوان",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "zarzis": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Zarzis"
+   ],
+   "ar": "جرجيس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "place",
+   "source": "curated_afi_pack"
+  },
+  "zeda": {
+   "allowed_use": "production",
+   "alternatives": [
+    "aussi"
+   ],
+   "ar": "زادة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "connector",
+   "source": "curated_afi_pack"
+  },
+  "zit zitouna": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "زيت زيتون",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "sector",
+   "source": "curated_afi_pack"
+  },
+  "zona": {
+   "allowed_use": "production",
+   "alternatives": [
+    "zone industrielle"
+   ],
+   "ar": "منطقة صناعية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "land",
+   "source": "curated_afi_pack"
+  },
+  "أرخص": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "أرخص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "أوراق": {
+   "allowed_use": "production",
+   "alternatives": [
+    "documents dossier"
+   ],
+   "ar": "أوراق",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "باهي": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bien"
+   ],
+   "ar": "باهي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "بحذا": {
+   "allowed_use": "production",
+   "alternatives": [
+    "près de"
+   ],
+   "ar": "بحذا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "بربي": {
+   "allowed_use": "production",
+   "alternatives": [
+    "s'il vous plaît"
+   ],
+   "ar": "بربي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "برشا": {
+   "allowed_use": "production",
+   "alternatives": [
+    "beaucoup"
+   ],
+   "ar": "برشا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "برشة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "beaucoup"
+   ],
+   "ar": "برشة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "بقعة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "بقعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "بلاصة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "terrain zone industrielle"
+   ],
+   "ar": "بلاصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "بنكة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "banque hypothèque"
+   ],
+   "ar": "بنكة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "تمويل": {
+   "allowed_use": "production",
+   "alternatives": [
+    "financement subvention"
+   ],
+   "ar": "تمويل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "توا": {
+   "allowed_use": "production",
+   "alternatives": [
+    "maintenant"
+   ],
+   "ar": "توا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "حاجتي": {
+   "allowed_use": "production",
+   "alternatives": [
+    "j'ai besoin"
+   ],
+   "ar": "حاجتي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "دوسي": {
+   "allowed_use": "production",
+   "alternatives": [
+    "dossier"
+   ],
+   "ar": "دوسي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "رخيص": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "رخيص",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "رخيصة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "moins cher"
+   ],
+   "ar": "رخيصة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "رفع اليد": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "رفع اليد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "زادة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "aussi"
+   ],
+   "ar": "زادة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "سوم": {
+   "allowed_use": "production",
+   "alternatives": [
+    "prix"
+   ],
+   "ar": "سوم",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "شكون": {
+   "allowed_use": "production",
+   "alternatives": [
+    "qui quel organisme"
+   ],
+   "ar": "شكون",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "شنوة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quoi"
+   ],
+   "ar": "شنوة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "شنية": {
+   "allowed_use": "production",
+   "alternatives": [
+    "quelle"
+   ],
+   "ar": "شنية",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "شهادة رهن": {
+   "allowed_use": "production",
+   "alternatives": [
+    "attestation hypothèque"
+   ],
+   "ar": "شهادة رهن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "عسلامة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "عسلامة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "فك الرهن": {
+   "allowed_use": "production",
+   "alternatives": [
+    "mainlevée hypothèque"
+   ],
+   "ar": "فك الرهن",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "فلوس": {
+   "allowed_use": "production",
+   "alternatives": [
+    "budget"
+   ],
+   "ar": "فلوس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "فما": {
+   "allowed_use": "production",
+   "alternatives": [
+    "il y a disponible"
+   ],
+   "ar": "فما",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "فماش": {
+   "allowed_use": "production",
+   "alternatives": [
+    "y a-t-il disponible"
+   ],
+   "ar": "فماش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "فماشي": {
+   "allowed_use": "production",
+   "alternatives": [
+    "y a-t-il disponible"
+   ],
+   "ar": "فماشي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "قداش": {
+   "allowed_use": "production",
+   "alternatives": [
+    "combien prix"
+   ],
+   "ar": "قداش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "قرض": {
+   "allowed_use": "production",
+   "alternatives": [
+    "crédit bancaire hypothèque"
+   ],
+   "ar": "قرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "قطعة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain"
+   ],
+   "ar": "قطعة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "قطعة أرض": {
+   "allowed_use": "production",
+   "alternatives": [
+    "lot terrain industriel"
+   ],
+   "ar": "قطعة أرض",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "كريدي": {
+   "allowed_use": "production",
+   "alternatives": [
+    "crédit bancaire hypothèque"
+   ],
+   "ar": "كريدي",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "كيفاش": {
+   "allowed_use": "production",
+   "alternatives": [
+    "comment"
+   ],
+   "ar": "كيفاش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "مافماش": {
+   "allowed_use": "production",
+   "alternatives": [
+    "pas disponible"
+   ],
+   "ar": "مافماش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "مرحبا": {
+   "allowed_use": "production",
+   "alternatives": [
+    "bonjour"
+   ],
+   "ar": "مرحبا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "مزاد": {
+   "allowed_use": "production",
+   "alternatives": [
+    "enchères publiques"
+   ],
+   "ar": "مزاد",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "مزاد علني": {
+   "allowed_use": "production",
+   "alternatives": [
+    "enchères publiques"
+   ],
+   "ar": "مزاد علني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "مشروع صغير": {
+   "allowed_use": "production",
+   "alternatives": [
+    "petit projet industriel"
+   ],
+   "ar": "مشروع صغير",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "معصرة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "معصرة زيت": {
+   "allowed_use": "production",
+   "alternatives": [
+    "huilerie"
+   ],
+   "ar": "معصرة زيت",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "معمل": {
+   "allowed_use": "production",
+   "alternatives": [
+    "usine"
+   ],
+   "ar": "معمل",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "مغرة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "Mghira"
+   ],
+   "ar": "مغرة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "منحة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "subvention incitations"
+   ],
+   "ar": "منحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "موش": {
+   "allowed_use": "production",
+   "alternatives": [
+    "pas"
+   ],
+   "ar": "موش",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "نبدأ": {
+   "allowed_use": "production",
+   "alternatives": [
+    "commencer"
+   ],
+   "ar": "نبدأ",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "نحب": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je veux"
+   ],
+   "ar": "نحب",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "نص هكتار": {
+   "allowed_use": "production",
+   "alternatives": [
+    "5000 m²"
+   ],
+   "ar": "نص هكتار",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "نفركس": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je cherche"
+   ],
+   "ar": "نفركس",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "نلقى": {
+   "allowed_use": "production",
+   "alternatives": [
+    "trouver"
+   ],
+   "ar": "نلقى",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "نلوج": {
+   "allowed_use": "production",
+   "alternatives": [
+    "je cherche"
+   ],
+   "ar": "نلوج",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "ورقة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "attestation document"
+   ],
+   "ar": "ورقة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "ولا": {
+   "allowed_use": "production",
+   "alternatives": [
+    "ou"
+   ],
+   "ar": "ولا",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "وين": {
+   "allowed_use": "production",
+   "alternatives": [
+    "où"
+   ],
+   "ar": "وين",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "يعاونني": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m'aider accompagner"
+   ],
+   "ar": "يعاونني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "يعاوني": {
+   "allowed_use": "production",
+   "alternatives": [
+    "m'aider accompagner"
+   ],
+   "ar": "يعاوني",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "يعطيك الصحة": {
+   "allowed_use": "production",
+   "alternatives": [
+    "merci"
+   ],
+   "ar": "يعطيك الصحة",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  },
+  "يعيشك": {
+   "allowed_use": "production",
+   "alternatives": [
+    "merci"
+   ],
+   "ar": "يعيشك",
+   "context": "afi_investor_domain",
+   "license": "first_party_afi_dalila",
+   "revision": "afi-curated-2026.11.28-r2",
+   "sense": "arabic_derja",
+   "source": "curated_afi_pack"
+  }
+ },
+ "markers_arabic": [
+  "أرخص",
+  "أوراق",
+  "باهي",
+  "بحذا",
+  "بربي",
+  "برشا",
+  "برشة",
+  "بقعة",
+  "بلاصة",
+  "بنكة",
+  "تمويل",
+  "توا",
+  "حاجتي",
+  "دوسي",
+  "رخيص",
+  "رخيصة",
+  "رفع اليد",
+  "زادة",
+  "سوم",
+  "شكون",
+  "شنوة",
+  "شنية",
+  "شهادة رهن",
+  "عسلامة",
+  "فك الرهن",
+  "فلوس",
+  "فما",
+  "فماش",
+  "فماشي",
+  "قداش",
+  "قرض",
+  "قطعة",
+  "قطعة أرض",
+  "كريدي",
+  "كيفاش",
+  "مافماش",
+  "مرحبا",
+  "مزاد",
+  "مزاد علني",
+  "مشروع صغير",
+  "معصرة",
+  "معصرة زيت",
+  "معمل",
+  "مغرة",
+  "منحة",
+  "موش",
+  "نبدأ",
+  "نحب",
+  "نص هكتار",
+  "نفركس",
+  "نلقى",
+  "نلوج",
+  "ورقة",
+  "ولا",
+  "وين",
+  "يعاونني",
+  "يعاوني",
+  "يعطيك الصحة",
+  "يعيشك"
+ ],
+ "markers_arabizi": [
+  "3a9d",
+  "3andi",
+  "3aslema",
+  "3awenni",
+  "3aychek",
+  "3lech",
+  "3ndi",
+  "5adamet",
+  "5edma",
+  "5ir",
+  "5iyata",
+  "5yata",
+  "7achti",
+  "7adid",
+  "7chti",
+  "7out",
+  "9addeh",
+  "9adech",
+  "9adeh",
+  "9ard",
+  "9ardh",
+  "9aren",
+  "9arenli",
+  "9at3a",
+  "9at3et",
+  "9dh",
+  "9oli",
+  "9olli",
+  "9t3a",
+  "a5ess",
+  "a7sen",
+  "aaslema",
+  "ahla",
+  "ajal",
+  "ama",
+  "amma",
+  "andi",
+  "ansa",
+  "ar5as",
+  "ar5es",
+  "ard",
+  "ardh",
+  "arkhas",
+  "arkhes",
+  "aslema",
+  "aswem",
+  "awra9",
+  "b",
+  "banka",
+  "barcha",
+  "barsha",
+  "behi",
+  "beslema",
+  "besslema",
+  "bghit",
+  "bik",
+  "blasa",
+  "blassa",
+  "blays",
+  "blsa",
+  "bnka",
+  "bo93a",
+  "brabbi",
+  "chahad",
+  "chahada",
+  "chahadet",
+  "chfamma",
+  "chimik",
+  "chkoun",
+  "chmatloub",
+  "chna3mel",
+  "chnia",
+  "chniya",
+  "chnoua",
+  "chnowa",
+  "chwaya",
+  "chyelzem",
+  "chyelzemni",
+  "dawla",
+  "dipo",
+  "dossi",
+  "doussi",
+  "enti",
+  "enty",
+  "f",
+  "fama",
+  "famech",
+  "famechi",
+  "famma",
+  "fammachi",
+  "fammech",
+  "far9",
+  "fekki",
+  "fela7a",
+  "fi",
+  "fila7a",
+  "flaha",
+  "flous",
+  "fms",
+  "gat3a",
+  "ghali",
+  "ghalya",
+  "ghidhe2i",
+  "hachti",
+  "hadid",
+  "hout",
+  "iliktronik",
+  "kadech",
+  "kadeh",
+  "kat3a",
+  "kbir",
+  "kbira",
+  "khadamet",
+  "khedma",
+  "khir",
+  "khiyata",
+  "kifech",
+  "kifeh",
+  "kifesh",
+  "kimiya",
+  "kimya2i",
+  "kimyawi",
+  "kontra",
+  "kountra",
+  "krdi",
+  "krid",
+  "kridi",
+  "l9itlek",
+  "lizing",
+  "lkol",
+  "lou7",
+  "m3ml",
+  "m3sra",
+  "m3srt",
+  "m9assam",
+  "ma3andich",
+  "ma3mel",
+  "ma3sra",
+  "ma3sret",
+  "ma9asem",
+  "ma9sem",
+  "maamel",
+  "maasra",
+  "machrou3",
+  "mafamech",
+  "mahouch",
+  "mamnou3",
+  "mar7ba",
+  "marhba",
+  "masmou7",
+  "masna3",
+  "mazed",
+  "mekla",
+  "men7a",
+  "mer5es",
+  "mikanik",
+  "min7",
+  "min7a",
+  "mizaniya",
+  "ml",
+  "moch",
+  "mouch",
+  "mta3",
+  "mte3",
+  "mzd",
+  "n7b",
+  "n7eb",
+  "n7ot",
+  "n7ott",
+  "na3mel",
+  "na3ref",
+  "najara",
+  "najem",
+  "najjem",
+  "nal9a",
+  "nasij",
+  "ndawer",
+  "ne5ou",
+  "nebda",
+  "nechri",
+  "nfarkes",
+  "nheb",
+  "nlawaj",
+  "nlawej",
+  "nos5a",
+  "noskha",
+  "nsej",
+  "ouzina",
+  "ouzine",
+  "plastik",
+  "r5is",
+  "r5isa",
+  "rahen",
+  "rahn",
+  "rkhis",
+  "rkhisa",
+  "ro5sa",
+  "rokhsa",
+  "salam",
+  "sardina",
+  "sbeh",
+  "sghir",
+  "sghira",
+  "slm",
+  "soum",
+  "stokaj",
+  "t3awenni",
+  "t7eb",
+  "ta3mel",
+  "ta5zin",
+  "tabrid",
+  "takhzin",
+  "taklfa",
+  "talba",
+  "taleb",
+  "tamwil",
+  "tashilet",
+  "taslim",
+  "tawa",
+  "temchi",
+  "tetkallef",
+  "tji",
+  "tnajem",
+  "tnajjem",
+  "w",
+  "wa9tech",
+  "wa9teh",
+  "wala",
+  "walla",
+  "war9a",
+  "warcha",
+  "warsha",
+  "win",
+  "wra9",
+  "y3aweni",
+  "y3awenni",
+  "y3aychek",
+  "yetkallef",
+  "yetsir",
+  "ysir",
+  "zeda",
+  "zona"
+ ],
+ "metadata": {
+  "built_at": "2026-11-28T10:49:58.737814+00:00",
+  "content_hash": "a1daa6fb99cf96cccb01163b009735e85c2ec81b6abc19870e9b4a6c1275cdca",
+  "counts": {
+   "arabic_derja_to_canonical": 198,
+   "arabizi_to_ar": 335,
+   "arabizi_to_canonical": 328,
+   "phrases": 50,
+   "placeholders": 3,
+   "provenance_entries": 444,
+   "total_entries": 583
+  },
+  "dataset_audit": {
+   "Dhiadev-tn/tunisian-darija-english": {
+    "allowed_use": "none",
+    "license": "CC-BY-NC-SA-4.0",
+    "reason": "Non-commercial share-alike license; all prior entries purged.",
+    "revision": "excluded",
+    "status": "rejected"
+   },
+   "curated_afi_pack": {
+    "allowed_use": "production",
+    "license": "first_party_afi_dalila",
+    "reason": "First-party curated AFI industrial real-estate & investor Derja lexicon.",
+    "revision": "afi-curated-2026.11.28-r2",
+    "status": "approved"
+   },
+   "eligugliotta/tarc": {
+    "allowed_use": "research_only_excluded_from_production",
+    "license": "CC-BY-NC-SA-4.0",
+    "reason": "Non-commercial share-alike license; kept out of production artifact.",
+    "revision": "excluded",
+    "status": "restricted_nc_pending_review"
+   },
+   "jlassi1/Machine_Translation_Derjja_English": {
+    "allowed_use": "none",
+    "license": "unverified_upstream_scrape",
+    "reason": "Scraped from Derja.Ninja without verified upstream reuse permissions.",
+    "revision": "excluded",
+    "status": "rejected"
+   },
+   "rabeeeehh/arabizi-kit-corpus": {
+    "allowed_use": "none",
+    "license": "unverified_upstream",
+    "reason": "Unverified upstream provenance and noisy alignment.",
+    "revision": "excluded",
+    "status": "rejected"
+   }
+  },
+  "previous_snapshot": "D:\\dev\\hackatons\\agentic_ai_AFI\\data\\lexicon_versions\\derja_lexicon_20261128T104958_736989Z.json",
+  "profile": "production_curated",
+  "revision": "afi-curated-2026.11.28-r2",
+  "sources": {
+   "curated_afi_pack": 385
+  },
+  "version": "2.0.0"
+ },
+ "phrases": {
+  "9addeh yo93ed": {
+   "ar": "قداش يقعد",
+   "canonical": "combien de temps délai",
+   "category": "service"
+  },
+  "9aren binethom": {
+   "ar": "قارن بيناتهم",
+   "canonical": "comparer les deux",
+   "category": "verb"
+  },
+  "9at3a ardh": {
+   "ar": "قطعة أرض",
+   "canonical": "lot terrain industriel",
+   "category": "land"
+  },
+  "ardh sina3iya": {
+   "ar": "أرض صناعية",
+   "canonical": "terrain industriel",
+   "category": "land"
+  },
+  "b1 prix": {
+   "ar": "بسوم باهي",
+   "canonical": "bon prix",
+   "category": "price"
+  },
+  "baraka allahou fik": {
+   "ar": "بارك الله فيك",
+   "canonical": "merci",
+   "category": "greeting"
+  },
+  "ben arous": {
+   "ar": "بن عروس",
+   "canonical": "Ben Arous",
+   "category": "place"
+  },
+  "bn 3rous": {
+   "ar": "بن عروس",
+   "canonical": "Ben Arous",
+   "category": "place"
+  },
+  "borj cedria": {
+   "ar": "برج السدرية",
+   "canonical": "Borj Cédria",
+   "category": "place"
+  },
+  "borj el amri": {
+   "ar": "برج العامري",
+   "canonical": "Borj El Amri",
+   "category": "place"
+  },
+  "chahadet rahn": {
+   "ar": "شهادة رهن",
+   "canonical": "attestation hypothèque",
+   "category": "service"
+  },
+  "djebel oust": {
+   "ar": "جبل الوسط",
+   "canonical": "Djebel Oust",
+   "category": "place"
+  },
+  "el jem": {
+   "ar": "الجم",
+   "canonical": "El Jem",
+   "category": "place"
+  },
+  "el kef": {
+   "ar": "الكاف",
+   "canonical": "Le Kef",
+   "category": "place"
+  },
+  "el ma": {
+   "ar": "الماء",
+   "canonical": "eau",
+   "category": "proximity"
+  },
+  "el mghira": {
+   "ar": "المغيرة",
+   "canonical": "Mghira",
+   "category": "place"
+  },
+  "el oula": {
+   "ar": "الأولى",
+   "canonical": "la première",
+   "category": "connector"
+  },
+  "el thenya": {
+   "ar": "الثانية",
+   "canonical": "la deuxième",
+   "category": "connector"
+  },
+  "fak rahn": {
+   "ar": "فك الرهن",
+   "canonical": "mainlevée hypothèque",
+   "category": "service"
+  },
+  "gat3a ardh": {
+   "ar": "قطعة أرض",
+   "canonical": "lot terrain industriel",
+   "category": "land"
+  },
+  "hajeb laayoun": {
+   "ar": "حاجب العيون",
+   "canonical": "Hajeb Laayoun",
+   "category": "place"
+  },
+  "ijar mali": {
+   "ar": "إيجار مالي",
+   "canonical": "leasing crédit-bail",
+   "category": "service"
+  },
+  "jbel el oust": {
+   "ar": "جبل الوسط",
+   "canonical": "Djebel Oust",
+   "category": "place"
+  },
+  "jebel oust": {
+   "ar": "جبل الوسط",
+   "canonical": "Djebel Oust",
+   "category": "place"
+  },
+  "karras chourout": {
+   "ar": "كراس شروط",
+   "canonical": "cahier des charges",
+   "category": "service"
+  },
+  "kores chourout": {
+   "ar": "كراس شروط",
+   "canonical": "cahier des charges",
+   "category": "service"
+  },
+  "m3sret zt": {
+   "ar": "معصرة زيت",
+   "canonical": "huilerie",
+   "category": "sector"
+  },
+  "ma 3andich": {
+   "ar": "ماعنديش",
+   "canonical": "je n'ai pas",
+   "category": "verb"
+  },
+  "ma3sret zit": {
+   "ar": "معصرة زيت",
+   "canonical": "huilerie",
+   "category": "sector"
+  },
+  "ma3sret zitouna": {
+   "ar": "معصرة زيتون",
+   "canonical": "huilerie",
+   "category": "sector"
+  },
+  "machrou3 sghir": {
+   "ar": "مشروع صغير",
+   "canonical": "petit projet industriel",
+   "category": "sector"
+  },
+  "manta9a sina3iya": {
+   "ar": "منطقة صناعية",
+   "canonical": "zone industrielle",
+   "category": "land"
+  },
+  "mazed 3alani": {
+   "ar": "مزاد علني",
+   "canonical": "enchères publiques",
+   "category": "service"
+  },
+  "mzd 3lni": {
+   "ar": "مزاد علني",
+   "canonical": "enchères publiques",
+   "category": "service"
+  },
+  "nos hektar": {
+   "ar": "نص هكتار",
+   "canonical": "5000 m²",
+   "category": "unit"
+  },
+  "noss hektar": {
+   "ar": "نص هكتار",
+   "canonical": "5000 m²",
+   "category": "unit"
+  },
+  "nous hektar": {
+   "ar": "نص هكتار",
+   "canonical": "5000 m²",
+   "category": "unit"
+  },
+  "raf3 el yad": {
+   "ar": "رفع اليد",
+   "canonical": "mainlevée hypothèque",
+   "category": "service"
+  },
+  "raf3 lyad": {
+   "ar": "رفع اليد",
+   "canonical": "mainlevée hypothèque",
+   "category": "service"
+  },
+  "raf3 yad": {
+   "ar": "رفع اليد",
+   "canonical": "mainlevée hypothèque",
+   "category": "service"
+  },
+  "ras mel": {
+   "ar": "راس مال",
+   "canonical": "budget capital",
+   "category": "price"
+  },
+  "rf3 el yd": {
+   "ar": "رفع اليد",
+   "canonical": "mainlevée hypothèque",
+   "category": "service"
+  },
+  "rf3 yd": {
+   "ar": "رفع اليد",
+   "canonical": "mainlevée hypothèque",
+   "category": "service"
+  },
+  "sbeh el khir": {
+   "ar": "صباح الخير",
+   "canonical": "bonjour",
+   "category": "greeting"
+  },
+  "sidi bouzid": {
+   "ar": "سيدي بوزيد",
+   "canonical": "Sidi Bouzid",
+   "category": "place"
+  },
+  "tanmiya jihawiya": {
+   "ar": "تنمية جهوية",
+   "canonical": "développement régional",
+   "category": "incentive"
+  },
+  "tri9 sayara": {
+   "ar": "طريق سيارة",
+   "canonical": "autoroute",
+   "category": "proximity"
+  },
+  "ya3tik essa7a": {
+   "ar": "يعطيك الصحة",
+   "canonical": "merci",
+   "category": "greeting"
+  },
+  "ya3tik sa7a": {
+   "ar": "يعطيك الصحة",
+   "canonical": "merci",
+   "category": "greeting"
+  },
+  "zit zitouna": {
+   "ar": "زيت زيتون",
+   "canonical": "huilerie",
+   "category": "sector"
+  }
+ },
+ "placeholders": [
+  {
+   "ar": "الفلانية",
+   "arabizi": "lfoulaneya",
+   "context": "clarify_location",
+   "sense": "unspecified_location_placeholder"
+  },
+  {
+   "ar": "الفلانية",
+   "arabizi": "el foulaneya",
+   "context": "clarify_location",
+   "sense": "unspecified_location_placeholder"
+  },
+  {
+   "ar": "البلاصة الفلانية",
+   "arabizi": "blasa lfoulaneya",
+   "context": "clarify_location",
+   "sense": "unspecified_location_placeholder"
+  }
+ ]
+}

@@ -1,0 +1,14 @@
+fastapi
+uvicorn[standard]
+pydantic
+pydantic-settings
+python-dotenv
+httpx
+openai
+anthropic
+pytest
+langdetect==1.0.9
+python-multipart
+faster-whisper
+av<19  # faster-whisper 1.2.1 passes metadata_errors to av.open(), removed in PyAV 19
+edge-tts

@@ -4,3 +4,13 @@ __pycache__/
 node_modules/
 frontend/dist/
 lloyd-backend/media/
+
+# Assistant (service chatbot de Hadded)
+*.pyc
+.pytest_cache/
+assistant-ui/dist/
+data/*.tmp
+data/cache/*.tmp
+data/cache/
+data/seed/*.tmp
+logs/
