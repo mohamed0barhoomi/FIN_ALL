@@ -31,6 +31,13 @@ the tests.
 
 ### Capturing the offline seed (one manual step)
 
+On the machine where the platform runs, with Django up, from the root of this repo:
+
+    python capture_seed.py
+    git add data/seed/ && git commit -m "Offline seed captured from the platform"
+
+The same thing through the running assistant instead:
+
 1. Start the platform (Django) and then the assistant. The startup preload fetches the demo profiles × governorates ×
    8 categories, with and without the micro filter, plus the agencies and the reference values.
 2. Optionally rehearse the demo conversation once, so its exact calls are in the cache too.
