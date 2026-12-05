@@ -211,9 +211,64 @@ class CatalogueApiTests(TestCase):
         self.assertEqual(self.client.post("/api/offers/", {}).status_code, 405)
         self.assertEqual(self.client.delete("/api/offers/enda-mawssem/").status_code, 405)
 
+    # Montant demande et tri par montant
+    @staticmethod
+    def covers(item, amount):
+        lo, hi = item["montant_min_dt"], item["montant_max_dt"]
+        return (lo is None or lo <= amount) and (hi is None or hi >= amount)
+
+    def test_filter_amount(self):
+        for amount in (300, 5000, 25000, 100000):
+            self.assertEqual(sorted(self.all_slugs(amount=amount)), self.expected(lambda i: self.covers(i, amount)), amount)
+        # Offres sans aucun montant publie : toujours incluses (inconnu != non eligible).
+        no_amount = self.expected(lambda i: i["montant_min_dt"] is None and i["montant_max_dt"] is None)
+        self.assertTrue(no_amount)
+        self.assertTrue(set(no_amount) <= set(self.all_slugs(amount=100000)))
+
+    def test_filter_amount_combines_with_type(self):
+        self.assertEqual(
+            sorted(self.all_slugs(amount=300, offer_type="credit")),
+            self.expected(lambda i: i["type"] == "credit" and self.covers(i, 300)),
+        )
+
+    def test_invalid_amount_is_rejected(self):
+        self.assertEqual(self.client.get("/api/offers/", {"amount": "-1"}).status_code, 400)
+        self.assertEqual(self.client.get("/api/offers/", {"amount": "beaucoup"}).status_code, 400)
+
+    def ordered(self, field, **params):
+        results = []
+        data = self.get("/api/offers/", ordering=field, **params)
+        while True:
+            results += data["results"]
+            if not data["next"]:
+                return results
+            data = self.client.get(data["next"]).json()
+
+    def test_ordering_by_amount_max_descending(self):
+        values = [o["amount_max"] for o in self.ordered("-amount_max")]
+        known = [float(v) for v in values if v is not None]
+        self.assertEqual(known, sorted(known, reverse=True))
+        self.assertEqual(known[0], max(i["montant_max_dt"] for i in self.items if i["montant_max_dt"] is not None))
+        # Les offres sans montant viennent apres en tri decroissant.
+        self.assertEqual(values[len(known):], [None] * (len(values) - len(known)))
+        self.assertEqual(len(values), len(self.items))
+
+    def test_ordering_by_amount_min_ascending(self):
+        values = [o["amount_min"] for o in self.ordered("amount_min", offer_type="credit")]
+        nulls = values.count(None)
+        self.assertEqual(values[:nulls], [None] * nulls)
+        known = [float(v) for v in values[nulls:]]
+        self.assertEqual(known, sorted(known))
+        self.assertEqual(known[0], min(i["montant_min_dt"] for i in self.items if i["montant_min_dt"] is not None))
+
+    def test_ordering_is_stable_across_pages(self):
+        slugs = [o["slug"] for o in self.ordered("amount_max")]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        self.assertEqual(slugs, [o["slug"] for o in self.ordered("amount_max")])
+
     def test_filters_are_documented_with_examples(self):
         schema = self.client.get("/api/schema/").content.decode()
-        for name in ("offer_type", "provider", "target_audience", "search", "page"):
+        for name in ("offer_type", "provider", "target_audience", "amount", "ordering", "search", "page"):
             self.assertIn(f"name: {name}", schema)
         self.assertIn("enda-tamweel", schema)
         self.assertIn("/api/offers/{slug}/", schema)
