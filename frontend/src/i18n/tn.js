@@ -692,6 +692,13 @@ const TN = {
   "Mode sécurisé": "الوضع المحمي",
   "Copie locale de la plateforme": "نسخة محلية من المنصّة",
   "Réponses proposées": "أجوبة مقترحة",
+  "Voir les agences sur la carte": "شوف الوكالات على الخريطة",
+  "Sur la carte, et les plus proches de vous.": "على الخريطة، والأقرب ليك.",
+  "Siège :": "المقر :",
+  "Voir le siège sur la carte": "شوف المقر على الخريطة",
+  "{n} agence sur la carte": "{n} وكالة على الخريطة",
+  "les plus proches du chef-lieu de {gov}": "الأقرب لمركز ولاية {gov}",
+  "Agences les plus proches": "أقرب الوكالات",
 }
 
 export default TN

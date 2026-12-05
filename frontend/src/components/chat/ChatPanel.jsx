@@ -1,14 +1,21 @@
-import { Lock, Mic, MicOff, SendHorizontal, Volume2, VolumeX } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Lock, MapPin, Mic, MicOff, SendHorizontal, Volume2, VolumeX } from 'lucide-react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useI18n } from '../../i18n'
+import { governorateOfConversation } from '../../lib/governorates'
 import KashyBadge from '../KashyBadge'
+import Modal from '../Modal'
+import { SkeletonList } from '../ui'
 import RobotAvatar from '../avatar/RobotAvatar'
 import { createAvatarController } from '../avatar/avatarController'
 import { askAssistant, assistantHealth } from './assistantClient'
 import { emotionFromText } from './emotion'
 import { createListener, isEcho, playAudio, speak, speechSupport, warmUpVoices } from './speech'
 import { canRecord, recordUtterance, synthesize, transcribe, watchBargeIn } from './voiceServer'
+
+// La carte (Leaflet) n'est chargée qu'au premier clic sur « Voir les agences sur la carte ».
+const AgencyFinder = lazy(() => import('../AgencyFinder'))
 
 const READ_KEY = 'finall.assistant.read'
 let nextId = 1
@@ -22,20 +29,29 @@ function MessageText({ text }) {
 }
 
 /** Carte d'un produit renvoyé par la plateforme (jamais construit à partir du texte). */
-function ProductMini({ p }) {
+function ProductMini({ p, onMap }) {
   const { t } = useI18n()
   const id = p.product_id || p.id
   if (!id) return null
+  const company = p.company_id || p.company?.id
   return (
-    <Link to={`/produits/${encodeURIComponent(id)}`} className="block rounded-xl border border-line bg-white px-3 py-2 text-sm hover:border-indigo-600/60">
-      <span className="block font-semibold leading-snug text-ink" dir="auto">{p.name}</span>
-      <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-        <bdi>{p.company_name || p.company?.name}</bdi>
-        {p.category_label && <span>{t(p.category_label)}</span>}
-        {p.is_microinsurance && <span className="rounded bg-saffron-50 px-1.5 py-0.5 font-semibold text-saffron-600">{t('Micro-assurance')}</span>}
-        {p.kashy_compatible && <KashyBadge className="!h-6 !px-1.5 !text-[11px]" />}
-      </span>
-    </Link>
+    <div className="rounded-xl border border-line bg-white text-sm hover:border-indigo-600/60">
+      <Link to={`/produits/${encodeURIComponent(id)}`} className="block px-3 pt-2 pb-1.5">
+        <span className="block font-semibold leading-snug text-ink" dir="auto">{p.name}</span>
+        <span className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
+          <bdi>{p.company_name || p.company?.name}</bdi>
+          {p.category_label && <span>{t(p.category_label)}</span>}
+          {p.is_microinsurance && <span className="rounded bg-saffron-50 px-1.5 py-0.5 font-semibold text-saffron-600">{t('Micro-assurance')}</span>}
+          {p.kashy_compatible && <KashyBadge className="!h-6 !px-1.5 !text-[11px]" />}
+        </span>
+      </Link>
+      {company && (
+        <button type="button" onClick={() => onMap({ id: company, name: p.company_name || p.company?.name || company })}
+          className="flex w-full items-center gap-1.5 border-t border-line px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50">
+          <MapPin className="h-3.5 w-3.5" aria-hidden />{t('Voir les agences sur la carte')}
+        </button>
+      )}
+    </div>
   )
 }
 
@@ -49,6 +65,7 @@ export default function ChatPanel() {
   const controller = useMemo(() => createAvatarController(), [])
   const support = useMemo(() => ({ ...speechSupport(), record: canRecord() }), [])
   const [messages, setMessages] = useState(() => [{ id: nextId++, role: 'assistant', text: t('Salem ! Je suis Salima, votre assistante. Posez-moi une question sur une assurance, à l\'écrit ou à voix haute.') }])
+  const [mapCompany, setMapCompany] = useState(null)
   const [input, setInput] = useState('')
   const [phase, setPhase] = useState('idle') // idle | thinking | speaking | listening | transcribing
   const [voiceMode, setVoiceMode] = useState(false)
@@ -292,7 +309,7 @@ export default function ChatPanel() {
               : `max-w-[90%] whitespace-pre-line rounded-2xl rounded-es-md px-3.5 py-2 text-sm ${m.error ? 'bg-brick-50 text-brick-600' : 'bg-canvas text-ink'}`}>
               <MessageText text={m.text} />
             </p>
-            {m.products?.length > 0 && <div className="w-[90%] space-y-1.5">{m.products.slice(0, 5).map((p) => <ProductMini key={p.product_id || p.id} p={p} />)}</div>}
+            {m.products?.length > 0 && <div className="w-[90%] space-y-1.5">{m.products.slice(0, 5).map((p) => <ProductMini key={p.product_id || p.id} p={p} onMap={setMapCompany} />)}</div>}
             {m.dataSource === 'cache' && <p className="text-[11px] text-muted">{t('Copie locale de la plateforme')}{m.snapshotAt ? ` (${new Date(m.snapshotAt).toLocaleDateString()})` : ''}</p>}
             {m.note && <p className="max-w-[90%] text-[11px] italic text-muted" role="status">{m.note}</p>}
             {m === last && m.choices?.length > 0 && phase !== 'thinking' && (
@@ -336,6 +353,16 @@ export default function ChatPanel() {
           <SendHorizontal className="h-5 w-5 rtl:-scale-x-100" aria-hidden />
         </button>
       </form>
+
+      {/* Rendu dans <body> : le panneau de Salima est animé (transform), un « fixed » à l'intérieur serait rogné. */}
+      {mapCompany && createPortal(
+        <Modal title={t('Agences {company}', { company: mapCompany.name })} description={t('Sur la carte, et les plus proches de vous.')} onClose={() => setMapCompany(null)}>
+          <Suspense fallback={<SkeletonList rows={2} />}>
+            <AgencyFinder company={mapCompany} governorate={governorateOfConversation(messages)} />
+          </Suspense>
+        </Modal>,
+        document.body,
+      )}
     </div>
   )
 }
