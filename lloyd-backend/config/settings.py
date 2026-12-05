@@ -1,6 +1,5 @@
 """Django settings for the Lloyd backend (FinAll hackathon)."""
 import os
-from datetime import timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -33,7 +32,6 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     # Tiers
     "rest_framework",
-    "rest_framework_simplejwt",
     "drf_spectacular",
     "django_filters",
     "corsheaders",
@@ -128,21 +126,14 @@ CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
 
 # Django REST Framework
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": (
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
-        "rest_framework.authentication.SessionAuthentication",
-    ),
+    # Demo sans authentification : l'API est publique. Aucune classe
+    # d'authentification, donc pas de controle CSRF sur les POST de l'API.
+    # Django Admin garde sa propre connexion par session (modele User).
+    "DEFAULT_AUTHENTICATION_CLASSES": (),
     "DEFAULT_PERMISSION_CLASSES": (
-        "rest_framework.permissions.IsAuthenticated",
+        "rest_framework.permissions.AllowAny",
     ),
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
-}
-
-
-# JWT
-SIMPLE_JWT = {
-    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
-    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
 }
 
 
