@@ -8,4 +8,5 @@ frontend/dist/
 data/*.tmp
 data/cache/*.tmp
 data/cache/
+data/seed/*.tmp
 logs/

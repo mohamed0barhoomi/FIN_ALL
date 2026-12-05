@@ -95,6 +95,15 @@ def cache_dir() -> Path:
     return p if p.is_absolute() else PROJECT_ROOT / p
 
 
+def seed_dir() -> Path:
+    """data/seed/: the demo's captured offline seed (tracked). Read after the live cache; the app never writes it."""
+    p = Path(settings.finall_seed_dir)
+    return p if p.is_absolute() else PROJECT_ROOT / p
+
+
+Origin = Literal["cache", "seed"]
+
+
 def _key(tool: str, args: dict) -> str:
     canon = json.dumps(args, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
     return f"{tool}-{hashlib.sha1(canon.encode('utf-8')).hexdigest()[:16]}"
@@ -112,11 +121,10 @@ def _write(tool: str, args: dict, data: Any) -> None:
         log.warning("finall cache write failed: %s", e)
 
 
-def _entries(tool: Optional[str] = None) -> list[dict]:
-    d = cache_dir()
+def _dir_entries(d: Path, origin: Origin, tool: Optional[str]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
     if not d.is_dir():
-        return []
-    out = []
+        return out
     for f in sorted(d.glob("*.json")):
         if f.name.startswith("_"):
             continue  # the learned activity -> segment table, not a snapshot entry
@@ -124,17 +132,32 @@ def _entries(tool: Optional[str] = None) -> list[dict]:
             e = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             continue
-        if tool is None or e.get("tool") == tool:
-            out.append(e)
+        if isinstance(e, dict) and (tool is None or e.get("tool") == tool):
+            e["_origin"] = origin  # in memory only: where this entry was read from
+            out[f.name] = e
     return out
 
 
+def _entries(tool: Optional[str] = None) -> list[dict]:
+    """The live cache merged over the seed: the same key in both -> the cache entry (fresher by definition).
+    Cache entries come first, so a derivation that takes the first match prefers them too."""
+    cache = _dir_entries(cache_dir(), "cache", tool)
+    seed = _dir_entries(seed_dir(), "seed", tool)
+    return list(cache.values()) + [e for name, e in seed.items() if name not in cache]
+
+
 def _read(tool: str, args: dict) -> Optional[dict]:
-    f = cache_dir() / (_key(tool, args) + ".json")
-    try:
-        return json.loads(f.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
+    """The exact entry: live cache first, then the seed."""
+    name = _key(tool, args) + ".json"
+    for d, origin in ((cache_dir(), "cache"), (seed_dir(), "seed")):
+        try:
+            e = json.loads((d / name).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(e, dict):
+            e["_origin"] = origin
+            return e
+    return None
 
 
 def _derive(tool: str, args: dict) -> Optional[tuple[Any, str]]:
@@ -196,17 +219,24 @@ def _reco_args(segment: Optional[str], body: dict) -> dict:
             "microinsurance": bool(body.get("microinsurance"))}
 
 
-def _learned() -> dict:
+def _table(d: Path) -> dict:
     try:
-        return json.loads((cache_dir() / _LEARNED_FILE).read_text(encoding="utf-8"))
+        t = json.loads((d / _LEARNED_FILE).read_text(encoding="utf-8"))
+        return t if isinstance(t, dict) else {}
     except (OSError, ValueError):
         return {}
+
+
+def _learned() -> dict:
+    """The seed's activity -> segment table with the live one merged over it: a machine that never reached the API
+    still resolves the demo profiles' activities."""
+    return {**_table(seed_dir()), **_table(cache_dir())}
 
 
 def _learn(activity: Optional[str], segment: str) -> None:
     key = _fold(activity or NO_ACTIVITY).strip()
     with _LOCK:
-        table = _learned()
+        table = _table(cache_dir())  # the live table only: the seed is never written by the app
         if table.get(key) == segment:
             return
         table[key] = segment
@@ -267,16 +297,32 @@ def _read_reco(body: dict) -> Optional[tuple[Any, str, str]]:
 
 
 def snapshot_info() -> dict:
+    """What the offline path has behind it: per tool, how many entries come from the live cache and how many from
+    the seed (after the merge), with the oldest fetched_at of each; plus the learned table sizes."""
     entries = _entries()
+    per_tool: dict[str, dict] = {}
+    for e in entries:
+        t = per_tool.setdefault(e.get("tool", "?"), {"cache": 0, "seed": 0, "cache_oldest": None,
+                                                      "seed_oldest": None})
+        o = e.get("_origin", "cache")
+        t[o] += 1
+        f = e.get("fetched_at")
+        if f and (t[f"{o}_oldest"] is None or f < t[f"{o}_oldest"]):
+            t[f"{o}_oldest"] = f
+    learned = {"cache": len(_table(cache_dir())), "seed": len(_table(seed_dir()))}
+    base = {"cache_dir": str(cache_dir()), "seed_dir": str(seed_dir()), "per_tool": per_tool,
+            "learned_segments": learned,
+            "cache_files": sum(1 for e in entries if e.get("_origin") == "cache"),
+            "seed_files": sum(1 for e in entries if e.get("_origin") == "seed")}
     if not entries:
-        return {"files": 0, "fetched_at": None, "age_s": None}
+        return {"files": 0, "fetched_at": None, "age_s": None, **base}
     oldest = min(e.get("fetched_at", "") for e in entries)
     newest = max(e.get("fetched_at", "") for e in entries)
     try:
         age = int((datetime.now(timezone.utc) - datetime.fromisoformat(newest)).total_seconds())
     except ValueError:
         age = None
-    return {"files": len(entries), "fetched_at": newest, "oldest": oldest, "age_s": age}
+    return {"files": len(entries), "fetched_at": newest, "oldest": oldest, "age_s": age, **base}
 
 
 # ------------------------------------------------------------------ HTTP

@@ -33,6 +33,7 @@ def _isolated(tmp_path, monkeypatch):
     # The FinAll platform API: never the real one (no Django needed), never the real snapshot in data/cache/.
     monkeypatch.setattr(settings, "finall_prefetch", False)
     monkeypatch.setattr(settings, "finall_cache_dir", str(tmp_path / "finall_cache"))
+    monkeypatch.setattr(settings, "finall_seed_dir", str(tmp_path / "finall_seed"))  # never the committed seed
     monkeypatch.setattr(settings, "finall_api_base", "http://finall.test/api/tools/")
     monkeypatch.setattr(finall_client, "STATE", finall_client._State())
     # Every test talks to a stand-in that answers with the contract's REAL captured responses (no Django needed);
