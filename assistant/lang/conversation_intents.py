@@ -46,7 +46,8 @@ THANKS_WORDS = _lex("merci", "mersi", "mrc", "thanks", "thank", "thx", "ty", "y3
 GREET_WORDS = _lex("ahla", "ahlan", "marhba", "mar7ba", "marhbe", "salem", "salam", "slm", "salut", "bonjour", "bjr", "bonsoir",
                    "hello", "hi", "hey", "aslema", "3aslema", "asslema", "عسلامه", "اهلا", "مرحبا", "السلام", "سلام", "dalila", "دليله", "bik", "بيك",
                    # The assistant's own name in a greeting ("Bonjour Salima", "عسلامة سليمة"), Whisper's spellings
-                   "salima", "slima", "سليمه", "سليمة", "اسلامه", "عليكم", "aleykum", "alaykum", "aslamu", "assalamu")
+                   "salima", "slima", "سليمه", "سليمة", "اسلامه", "عليكم", "aleykum", "alaykum", "aslamu", "assalamu",
+                   "السلامه", "عالسلامه", "سلامه")  # عسلامة heard "السلامة السلامة" (measured, Tunisian female voice)
 QUESTION_WORDS = _lex("comment", "what", "quel", "quoi", "koi", "wach", "chnoua", "chnowa", "chniya", "chnia", "شنوه", "شنيه",
                       "واش", "ايش", "شنو", "should", "how", "c", "est", "is", "s")
 

@@ -94,3 +94,13 @@ def test_offers_question_with_a_misheard_verb_is_still_a_request(client):
 def test_derja_with_french_words_and_glued_articles_is_understood(client, message):
     text = say(client, message)["reply_text"]
     assert "ما يتماشى" not in text and "ما فهمتكش" not in text and "شنوة تحب تحمي" not in text
+
+
+@pytest.mark.parametrize("message", ["عندي فوتور ونحب assurance tous risques", "نحب assurance santé في سوسة"])
+def test_derja_with_more_french_letters_is_answered_in_derja(client, message):
+    body = say(client, message)
+    assert body["lang"] == "tn" and body["script"] == "arabic"
+
+
+def test_whispers_salama_salama_is_a_greeting(client):
+    assert say(client, "السلامة السلامة")["reply_text"].startswith("أهلا!")

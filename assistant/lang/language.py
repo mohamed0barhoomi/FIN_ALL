@@ -216,6 +216,12 @@ def detect_language_and_script(text: str, forced_lang: str | None = None) -> dic
     ar_chars = len(ARABIC_CHAR_RE.findall(raw))
     lat_chars = len(LATIN_CHAR_RE.findall(raw))
 
+    if ar_chars > 0 and ar_chars < lat_chars:
+        # Derja with French words in Latin letters ("عندي فوتور ونحب assurance tous risques", measured from Whisper):
+        # a Derja word in Arabic script makes it Derja, whatever the share of Latin letters.
+        ar_tokens = set(re.findall(r"[\u0600-\u06FF]+", raw))
+        if any(m in ar_tokens for m in TUNISIAN_ARABIC_MARKERS):
+            return {"lang": "tn", "script": "arabic", "rtl": True, "confidence": 0.85}
     if forced_lang and forced_lang not in ("", "auto"):
         fl = forced_lang.lower().strip()
         if ar_chars > lat_chars:
