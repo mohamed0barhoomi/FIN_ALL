@@ -105,9 +105,9 @@ def test_choice_buttons_drive_the_flow(client):
     t1 = say(client, "ana 7rayfi")  # a profile but no product family -> the type question
     assert "naw3 el khedma" in t1["reply_text"] and t1["choices"] == ["kridi", "tawfir", "ta2min", "wallet"]
     t2 = say(client, "ta2min", t1["session_id"])  # the button: a need, not the insurance definition
-    assert t2["notion_ids"] == [] and t2["choices"] == ["sa77a"]  # only protections the catalogue has
-    t3 = say(client, "sa77a", t1["session_id"])
-    assert t3["offer_ids"] == ["OFF-001"]  # artisan profile kept from turn 1
+    # The samples have one kind of insurance: "what do you want to protect?" would have a single button, so it is
+    # not asked (Part B); the artisan profile is kept from turn 1.
+    assert t2["notion_ids"] == [] and t2["offer_ids"] == ["OFF-001"]
 
 
 def test_unknown_message_offers_buttons_that_work(client):
@@ -234,7 +234,7 @@ def test_amount_buttons_parse_back_and_match_an_offer(client):
 
 
 def test_one_thing_per_question(client):
-    for msg in ("n7eb kridi", "n7eb ta2min", "Je voudrais un crédit", "I want insurance"):
+    for msg in ("n7eb kridi", "Je voudrais un crédit", "I want a loan"):
         text = say(client, msg)["reply_text"]
         assert text.count("?") == 1 and " wala " not in text and " ou " not in text and " or " not in text, text
 
@@ -280,7 +280,8 @@ def test_affirm_picks_the_first_reading(client):
     first = say(client, "n7eb kridi b 50.000 DT")
     assert first["choices"] == ["50 000 dinar", "50 dinar"] and not first["offer_ids"]
     second = say(client, "ey", first["session_id"])
-    assert not second["offer_ids"] and second["choices"]  # 50 000 DT: no fiche, honest answer, no invention
+    # 50 000 DT: no fiche covers it. Honest: name the amount, then show what exists without it.
+    assert "50 000 dinar" in second["reply_text"] and second["offer_ids"] == ["OFF-002"]
 
 
 @pytest.mark.parametrize("ask,answer", [("n7eb kridi", "khamsa miya dinar"), ("نحب كريدي", "خمسة مية دينار"),

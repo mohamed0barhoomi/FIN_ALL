@@ -24,7 +24,8 @@ log = logging.getLogger("finall.metrics")
 # Rejection reasons, in the order the turn can meet them. "transport" and "http_error" are the network failures
 # that are not a timeout or a 429; "not_configured" never reaches a counter (no provider means no call).
 REASONS = ("invalid_json", "bad_id", "unknown_number", "wrong_script", "commitment_wording",
-           "timeout", "rate_limit", "transport", "http_error", "all_keys_exhausted")
+           "timeout", "rate_limit", "transport", "http_error", "all_keys_exhausted",
+           "pressure_wording")
 
 
 class Metrics:

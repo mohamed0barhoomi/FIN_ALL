@@ -7,6 +7,8 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
+**Part B (B1-B5) — DONE, 429 passed** (rollback before it: e7209cc). SPEC.md not yet updated (needs the user's approval); 13 unapproved choices listed in DECISIONS await yes/no. Known limits: English avantage gain / cost texts are French (no en field, as for summaries); offer pieces are French inside Arabic / Arabizi next steps.
+
 **Local prompt + anti-echo, auto language for fr/en voice, full second pass — DONE, 349 passed** (rollback before it: 7ccf6c4). Measured "نحب كريدي": see DECISIONS (prompt fixes 3 of 4 synthetic clips; the short female-voice clip stays wrong: "نفكريدي").
 
 **Whisper settings + two-model switch + Groq prompt — DONE, 327 passed** (rollback before it: 624a2de). WHISPER_* in .env, applied on backend restart. Local latency (this machine, synthetic clips): beam 1 1.9-2.2 s, beam 5 2.2-3.1 s (word timestamps on), 1.9-2.6 s (off). WHISPER_MODEL_TN empty: the hook exists.

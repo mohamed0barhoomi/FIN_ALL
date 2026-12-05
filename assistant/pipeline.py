@@ -24,7 +24,9 @@ from pydantic import BaseModel, Field
 from assistant import generation
 from assistant.guard.pii import anonymize_text
 from assistant.knowledge import discovery
-from assistant.knowledge.store import Categorie, Need, build_facts, load_notions, load_offres
+from assistant.knowledge.amounts import bare_amount
+from assistant.knowledge.store import (Categorie, Need, blocking_criteria, build_facts, filter_offres, load_notions,
+                                       load_offres, search_notions)
 from assistant.lang.language import detect_language_and_script
 from assistant.providers import template
 from assistant.providers.openai_compat import groq_provider
@@ -81,6 +83,7 @@ class Session:
     script: Optional[str] = None
     pending: Optional[str] = None  # the discovery question awaiting an answer
     alternatives: list = field(default_factory=list)  # readings offered while pending is confirm_<slot>
+    asked_as: Optional[str] = None  # "ask" | "reask": how the pending question was worded (never twice the same)
     questions: int = 0  # discriminator questions asked in the current need flow
     topic: Optional[Categorie] = None  # product family of the last notion explained
     history: deque = field(default_factory=lambda: deque(maxlen=2 * HISTORY_TURNS))
@@ -123,8 +126,18 @@ def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, s
             return ("ar", "tn", "arabic") if script == "arabic" else ("arabizi", "tn", "arabizi")
         return {"fr": ("fr", "fr", "latin"), "en": ("en", "en", "latin"), "ar": ("ar", "ar", "arabic")}[forced]  # type: ignore[return-value]
     short = len(message.split()) <= 2
-    if session.style and not any(ch.isalpha() for ch in message):
-        return session.style, session.lang or "fr", session.script or "latin"  # "٣٠٠٠", "3000": no language in it
+    if script != "arabic" and discovery.GREET_LATIN_RE.search(discovery._fold(message)):
+        # "Salam aleikoum", "slm, n7eb kridi": a Tunisian greeting with no 3/7/9 is still Tunisian (our own marker
+        # list; assistant/lang untouched). Unless the rest of the message is confidently French or English.
+        rest = discovery.strip_greeting(message)
+        if not any(ch.isalpha() for ch in rest):
+            return "arabizi", "tn", "arabizi"
+        r = detect_language_and_script(rest)
+        if not (r.get("lang") in ("fr", "en") and float(r.get("confidence", 0.0)) > 0.8):
+            return "arabizi", "tn", "arabizi"
+    if session.style and (not any(ch.isalpha() for ch in message) or bare_amount(message) is not None):
+        # "3000", "٣٠٠٠", "خمسة مية دينار", "five hundred": an amount says nothing about the language
+        return session.style, session.lang or "fr", session.script or "latin"
     if script == "arabic":
         if session.style == "ar" and session.lang == "tn" and short:
             return "ar", "tn", "arabic"  # "3000 دينار" inside a Derja conversation stays Derja
@@ -228,9 +241,19 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
     show = settings.show_fictitious
 
     ex = discovery.extract(message)
-    discovery.consume_answer(message, ex, session.pending, session.alternatives)
+    # A bare amount means the question asked; with none pending, the natural amount of the product being discussed
+    # (after an insurance answer, "500" is a monthly budget; after a credit answer, a total).
+    discovery.consume_answer(message, ex, session.pending or discovery.natural_question(session.need.type),
+                             session.alternatives)
     notions = discovery.find_notions(message, show)
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
+    if session.pending == "assurance_quoi" and kind in ("inconnu", "hors_sujet") and any(c.isalpha() for c in message):
+        # "pc", "nheb nehmi l pc": a free-text answer to "what do you want to protect?" IS the answer. If the
+        # catalogue has nothing for it, the honest no-match path says so; never "I did not understand".
+        ex.sous_type = discovery.free_answer(message) or message.strip()[:40]
+        kind = "besoin"
+    elif session.pending and kind == "inconnu":
+        kind = "besoin"  # an answer we could not read: ask again, in other words, with the buttons
 
     reply: Reply
     provider = template.NAME
@@ -247,19 +270,39 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             # Not counted as a discovery question: it checks what the visitor already said.
             session.pending, session.alternatives = discovery.confirm_pending(ex.confirm_slot), list(ex.alternatives)
             reply = template.confirm_amount(ex.alternatives, style)
-        elif q := discovery.missing(session.need, periodicite_autre=ex.periodicite_autre, questions_asked=session.questions):
+        elif q := _next_question(session, ex, style, show):
             if q != "type":
                 session.questions += 1
+            if q == session.pending and session.asked_as == "ask":
+                session.asked_as = "reask"  # never the same question twice in a row
+                reply = template.reask(q, style, periodicite=ex.periodicite_autre, show_fictitious=show)
+            else:
+                session.asked_as = "ask"
+                reply = template.question(q, style, periodicite=ex.periodicite_autre, show_fictitious=show)
             session.pending = q
-            reply = template.question(q, style, periodicite=ex.periodicite_autre, show_fictitious=show)
         else:
-            session.pending, session.questions = None, 0
+            session.pending, session.questions, session.asked_as = None, 0, None
             pack = build_facts("besoin", session.need, lang=lang, script=script, show_fictitious=show)
             if pack.empty:
                 log_unanswered(message, session_id, "besoin_sans_fiche", lang)
-                reply = template.simple("sans_source", style, with_type_choices=True)
+                blocking, alternatives = blocking_criteria(session.need, show_fictitious=show)
+                reply = template.no_match(session.need, blocking, alternatives, style)
             else:
                 reply, provider = _generate(pack, style, secure=req.secure)
+    elif kind == "avantage":
+        # Gain, cost, next step, then at most one offer: written by the template only, so the cost can never be
+        # dropped by a model.
+        session.pending, session.asked_as = None, None
+        hits = search_notions(message, show_fictitious=show, kind="avantage")
+        av = hits[0] if hits else None
+        if av is None:
+            log_unanswered(message, session_id, "avantage_sans_fiche", lang)
+            reply = template.simple("avantage_sans_fiche", style, with_type_choices=True)
+        else:
+            cat = discovery.notion_categorie(av)
+            offers = filter_offres(Need(type=cat), show_fictitious=show) if cat else []
+            session.topic = cat or session.topic
+            reply = template.avantage_reply(av, offers[0] if offers else None, style, cash_first=bool(ex.cash))
     elif kind == "notion":
         pack = build_facts("notion", session.need, lang=lang, script=script, query=message, show_fictitious=show)
         session.topic = next((c for n in pack.notions if (c := discovery.notion_categorie(n))), session.topic)
@@ -283,6 +326,13 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
     session.history.append(("user", message))
     session.history.append(("assistant", reply.reply_text))
     return ChatResponse(session_id=session_id, lang=lang, script=script, provider=provider, **reply.model_dump())
+
+
+def _next_question(session: Session, ex, style: Style, show: bool) -> Optional[str]:
+    q = discovery.missing(session.need, periodicite_autre=ex.periodicite_autre, questions_asked=session.questions)
+    if q == "assurance_quoi" and len(template.assurance_choices(style, show)) <= 1:
+        return None  # a choice with one possible answer is not a question: show what exists
+    return q
 
 
 def _generate(pack, style: Style, categorie: Optional[Categorie] = None, secure: bool = False) -> tuple[Reply, str]:

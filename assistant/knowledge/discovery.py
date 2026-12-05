@@ -40,6 +40,8 @@ NEED_VERBS = _lex("""veux voudrais voudrai souhaite souhaiterais aimerais cherch
     want need looking like get apply
     n7eb nheb n7ib nhab n7ebb yalzemni lazemni ylzemni n7taj nest7a9 nest7a9ou nlawej nlawaj na5ou nakhou nekhou
     نحب نحتاج يلزمني لازمني نستحق أريد اريد احتاج أحتاج نلوج ناخو ناخذ""")
+# "Protect X" names an insurance need and its object: "nheb nehmi l pc" -> assurance, sous_type "pc".
+PROTECT_VERBS = _lex("""nehmi n7mi nahmi t7mi ne7mi proteger protege protect assurer insure نحمي تحمي يحمي""")
 QUESTION_WORDS = _lex("""chnowa chnoua chnou chnia chniya chneya chnya quoi quest what explain explique expliquer
     definition signifie veut ya3ni kifech kifeh comment how
     شنوة شنوه شنية شنيه ما ماهو ماهي يعني كيفاش""")
@@ -75,6 +77,46 @@ _AGE_RE = re.compile(
     re.I,
 )
 
+def _phrases(*words: str) -> re.Pattern:
+    """Whole-word phrases matched on folded text (accents dropped, lower case). Inside a phrase, a space, an
+    apostrophe (' or ’) or a hyphen all match any run of those: "qu'est-ce", "qu’est ce", "qu est-ce"."""
+    sep = r"[\s'’\-]+"
+    alts = sorted((sep.join(re.escape(part) for part in re.split(r"[\s'’\-]+", _fold(w)) if part) for w in words),
+                  key=len, reverse=True)
+    return re.compile(r"(?<!\w)(?:" + "|".join(alts) + r")(?!\w)")
+
+
+# "What do I gain / why should I / cash or ...": an avantage question, classified before besoin (user list).
+AVANTAGE_RE = _phrases(
+    "chnowa nestafed", "chnoua nestafed", "ch3andi feha", "3lech", "3alech", "3lach", "7achti", "khir wala",
+    "cash wala", "wa9tech lezem",
+    "شنوة نستفيد", "شنوه نستفيد", "علاش", "خير ولا", "كاش ولا", "شنية الفايدة", "شنيه الفايدة",
+    "pourquoi", "quel interet", "qu'est-ce que ca m'apporte", "ca m'apporte quoi", "ca sert a quoi", "cash ou",
+    "especes ou", "liquide ou",
+    "why should i", "what do i gain", "what's the point", "whats the point", "cash or")
+# Paying in cash, as a stated need ("nkhalles bel cash", "payer en espèces", "بالكاش").
+CASH_RE = _phrases("cash", "bel cash", "kech", "kach", "especes", "en liquide", "كاش", "بالكاش", "نقدا", "نقدي",
+                   "in cash")
+# "Is there / do you have X?": a request, like a need verb (Arabizi famma, Arabic فما).
+REQUEST_RE = _phrases("famma", "fama", "fema", "فما", "فمة", "فمّا", "3andkom", "عندكم",
+                      "est-ce qu'il y a", "y a-t-il", "il y a", "existe-t-il", "avez-vous", "vous avez",
+                      "is there", "are there", "do you have")
+# Greetings our own layer recognises (assistant/lang is not touched): Tunisian and Arabic forms.
+GREET_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum", "alikoum",
+                    "3aslema", "aslema", "salam alaykoum", "salam aleikoum", "سلام", "السلام", "سلام عليكم",
+                    "السلام عليكم", "عسلامة")
+GREET_LATIN_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum",
+                          "alikoum", "3aslema", "aslema")
+
+
+def is_greeting(text: str) -> bool:
+    return bool(GREET_RE.search(_fold(text or "")))
+
+
+def strip_greeting(text: str) -> str:
+    return GREET_RE.sub(" ", _fold(text or "")).strip(" ,.!؟?;:")
+
+
 _QUESTION_RE = re.compile(r"\bqu['’ ]?est[- ]ce\b|\bc['’ ]?est\s+quoi\b|\bca\s+veut\s+dire\b|\bwhat\s+(?:is|does)\b", re.I)
 
 Discriminator = Literal["type", "montant_credit", "assurance_quoi", "montant_epargne", "par_mois"]
@@ -97,9 +139,12 @@ class Extraction:
     needs_confirmation: bool = False  # the parser could not tell: ask before recommending
     confirm_slot: Optional[str] = None
     alternatives: list[float] = field(default_factory=list)
+    cash: Optional[bool] = None
     need_verb: bool = False
     question_word: bool = False
     affirm: bool = False
+    avantage: bool = False  # "why should I / what do I gain / cash or wallet"
+    greeting: bool = False
 
     @property
     def has_amount(self) -> bool:
@@ -107,7 +152,8 @@ class Extraction:
 
     @property
     def has_slot(self) -> bool:
-        return self.has_amount or any(v is not None for v in (self.type, self.sous_type, self.profil, self.region, self.age))
+        return self.has_amount or any(v is not None for v in (self.type, self.sous_type, self.profil, self.region, self.age,
+                                                              self.cash))
 
 
 def _first(lexicons: dict[str, frozenset[str]], tokens: set[str]) -> Optional[str]:
@@ -138,12 +184,19 @@ def extract(text: str) -> Extraction:
     ex.confirm_slot, ex.alternatives = a.confirm_slot, list(a.alternatives)
     ex.type = _first(TYPE_WORDS, ex.tokens)  # type: ignore[assignment]
     ex.sous_type = _first(SOUS_TYPES, ex.tokens)
+    if ex.tokens & PROTECT_VERBS:
+        ex.type = ex.type or "assurance"  # type: ignore[assignment]
+        if ex.sous_type is None:
+            ex.sous_type = free_answer(text) or None  # the object, quoted back if no fiche covers it
     ex.profil = _first(PROFILS, ex.tokens)
     for key, names in GOUVERNORATS.items():
         if any(re.search(r"(?<!\w)" + re.escape(_fold(n)) + r"(?!\w)", folded) for n in names):
             ex.region = key
             break
-    ex.need_verb = bool(ex.tokens & NEED_VERBS)
+    ex.need_verb = bool(ex.tokens & NEED_VERBS) or bool(REQUEST_RE.search(folded))
+    ex.cash = True if CASH_RE.search(folded) else None
+    ex.avantage = bool(AVANTAGE_RE.search(folded))
+    ex.greeting = bool(GREET_RE.search(folded))
     ex.question_word = bool(ex.tokens & QUESTION_WORDS) or "?" in text or "؟" in text or bool(_QUESTION_RE.search(folded))
     ex.affirm = bool(ex.tokens & AFFIRM)
     return ex
@@ -154,6 +207,26 @@ _BARE_MEANS = {"montant_credit": "montant_total_dt", "montant_epargne": "montant
                "assurance_quoi": "montant_mensuel_dt", "par_mois": "montant_mensuel_dt",
                # Confirming an ambiguous amount: the slot it was going into.
                "confirm_montant_total_dt": "montant_total_dt", "confirm_montant_mensuel_dt": "montant_mensuel_dt"}
+
+
+_NATURAL = {"credit": "montant_credit", "epargne": "montant_epargne", "assurance": "assurance_quoi"}
+
+
+def natural_question(categorie: Optional[str]) -> Optional[str]:
+    """The amount question a product family implies, for a bare amount with no question pending."""
+    return _NATURAL.get(categorie or "")
+
+
+# Words around the thing to protect in a free answer: "nheb nehmi l pc" -> "pc".
+_FILLER = _lex("""nheb n7eb n7ib nhab t7eb nehmi n7mi nahmi t7mi ne7mi protect protege proteger assurer assure insure
+    je veux voudrais j aimerais i want would like to my mon ma mes le la les l el e de du des un une a an the for pour
+    bech bach ta2min assurance insurance نحب نحمي تحمي باش ال تأمين""")
+
+
+def free_answer(text: str) -> str:
+    """The object of a free-text answer, short, to quote back to the visitor ("" when only filler words)."""
+    words = [w for w in re.findall(r"[^\W_]+", text or "") if _fold(w) not in _FILLER]
+    return " ".join(words)[:40]
 
 
 def confirm_pending(slot: str) -> str:
@@ -198,13 +271,15 @@ def notion_categorie(notion: Notion) -> Optional[Categorie]:
 
 # ------------------------------------------------------------------ intent
 
-TurnKind = Literal["besoin", "notion", "hors_sujet", "greet", "thanks", "wellbeing", "meta", "inconnu"]
+TurnKind = Literal["avantage", "besoin", "notion", "hors_sujet", "greet", "thanks", "wellbeing", "meta", "inconnu"]
 
 
 def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: Optional[Categorie],
                   notions: list[Notion]) -> TurnKind:
-    """besoin beats notion when the message states a need (an amount, or a type with a need verb):
-    "chnowa el kridi eli yalzemni?" is a request, not a definition question."""
+    """avantage first ("3lech", "pourquoi", "cash wala"...), then besoin, which beats notion when the message states a
+    need (an amount, or a type with a need verb): "chnowa el kridi eli yalzemni?" is a request, not a definition."""
+    if ex.avantage:
+        return "avantage"
     if ex.has_amount or (ex.type and ex.need_verb):
         return "besoin"
     if pending and ex.has_slot:
@@ -217,6 +292,8 @@ def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: O
         return "besoin"  # "n7eb wa7ed" right after the microcredit notion
     if pending and topic and ex.affirm:
         return "besoin"
+    if ex.greeting and not strip_greeting(text).strip():
+        return "greet"  # "salam aleikoum", "slm", "سلام عليكم": our own list, assistant/lang untouched
     small = small_talk_classify(text)
     if small == "off_topic":
         return "hors_sujet"
@@ -235,7 +312,7 @@ def merge(need: Need, ex: Extraction, topic: Optional[Categorie] = None) -> Need
         for k in ("montant_total_dt", "montant_mensuel_dt", "duree_mois", "sous_type"):
             data[k] = None
     data["type"] = new_type
-    for k in ("montant_total_dt", "montant_mensuel_dt", "duree_mois", "sous_type", "profil", "region", "age"):
+    for k in ("montant_total_dt", "montant_mensuel_dt", "duree_mois", "sous_type", "profil", "region", "age", "cash"):
         v = getattr(ex, k)
         if v is not None:
             data[k] = v

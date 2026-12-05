@@ -99,6 +99,13 @@ _COMMITMENT_RE = re.compile(
     r"|\bmadhmoun\w*|\bmadmoun\w*|مضمون\w*|مقبول\w*|موافق عليه",
     re.I,
 )
+# Part B3: no pressure. The visitor decides; no "you should", no "don't miss out", no urgency.
+_PRESSURE_RE = re.compile(
+    r"\bvous devriez\b|\btu devrais\b|\bil faut absolument\b|\bne (?:ratez|manquez) pas\b|\bd[ée]p[êe]chez[- ]vous\b|\bvite\b|\bimm[ée]diatement\b|\bsans attendre\b|\bderni[èe]re chance\b"
+    r"|\byou should\b|\byou must\b|\bdon'?t miss\b|\bhurry\b|\bact now\b|\blast chance\b|\bright away\b"
+    r"|\blazem t\w*\b|\bas3a\b|\bfissa3\b|\bbel ghosba\b|لازمك|لازم تـ?\w*|فيسع|بالغصبة|أسرع",
+    re.I,
+)
 _ARABIC_LETTER = re.compile(r"[ء-يٱ-ۓ]")
 _ANY_LATIN = re.compile(r"[A-Za-z]")
 
@@ -139,6 +146,9 @@ def validate(out: ModelOutput, *, style: str, offers: list[Offre], notions: list
     m = _COMMITMENT_RE.search(out.reply_text)
     if m:
         raise Rejected("commitment_wording", m.group(0))
+    m = _PRESSURE_RE.search(out.reply_text)
+    if m:
+        raise Rejected("pressure_wording", m.group(0))
     check_script(out.reply_text, style, [*offers, *notions])
     allowed = allowed_numbers([*offers, *notions], need, extra_numbers)
     unknown = [n for n in numbers_in(out.reply_text) if n not in allowed]

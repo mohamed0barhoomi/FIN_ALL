@@ -37,7 +37,7 @@ MAX_OFFERS = 8
 MAX_NOTIONS = 2
 
 Categorie = Literal["paiement", "epargne", "credit", "assurance"]
-Intent = Literal["notion", "besoin", "hors_sujet"]
+Intent = Literal["notion", "besoin", "hors_sujet", "avantage"]
 
 
 # --------------------------------------------------------------------------- models
@@ -67,6 +67,13 @@ class _Fiche(_Strict):
     resume_fr: str = Field(min_length=1)
 
 
+class Texte(_Strict):
+    """A short text in the three scripts the fiches are written in (English readers get fr, as for the summaries)."""
+    fr: str = Field(min_length=1)
+    derja_ar: str = Field(min_length=1)
+    arabizi: str = Field(min_length=1)
+
+
 class Offre(_Fiche):
     id: str = Field(pattern=r"^OFF-\d{3,}$")
     institution: str = Field(min_length=1)
@@ -84,6 +91,8 @@ class Offre(_Fiche):
     garanties: list[str] = []
     exclusions: list[str] = []
     pieces: list[str] = []
+    # Can it be paid in cash (at an agent, an office)? null = not stated: never excludes, never shown.
+    paiement_cash: Optional[bool] = None
 
     @model_validator(mode="after")
     def _bands_are_ordered(self) -> "Offre":
@@ -99,10 +108,33 @@ class Offre(_Fiche):
 
 
 class Notion(_Fiche):
-    id: str = Field(pattern=r"^NOT-\d{3,}$")
-    type: Literal["notion"] = "notion"
+    """type "notion" answers "what is X"; type "avantage" answers "what do I gain", "why should I", "cash or wallet".
+
+    An avantage fiche MUST name its cost: gain and cout are both required, so a one-sided fiche can neither be
+    written nor displayed (it is rejected at load like any invalid fiche). pour_qui says who it is worth it for.
+    etape (optional, both types) is the concrete next step: which papers, where to go."""
+    id: str = Field(pattern=r"^(NOT|AVA)-\d{3,}$")
+    type: Literal["notion", "avantage"] = "notion"
     titre: str = Field(min_length=1)
     mots_cles: list[str] = Field(min_length=1)
+    gain: Optional[Texte] = None  # what the person gains in their life, not in finance language
+    cout: Optional[Texte] = None  # the cost, the condition, or what they give up
+    pour_qui: Optional[Texte] = None
+    etape: Optional[Texte] = None
+
+    @model_validator(mode="after")
+    def _avantage_names_its_cost(self) -> "Notion":
+        if self.type == "avantage":
+            if self.gain is None or self.cout is None:
+                raise ValueError("an avantage fiche needs both gain and cout (a benefit with no cost is not shown)")
+            if not self.id.startswith("AVA-"):
+                raise ValueError("an avantage fiche id starts with AVA-")
+        else:
+            if self.gain is not None or self.cout is not None or self.pour_qui is not None:
+                raise ValueError("gain / cout / pour_qui belong to an avantage fiche (type \"avantage\")")
+            if not self.id.startswith("NOT-"):
+                raise ValueError("a notion fiche id starts with NOT-")
+        return self
 
 
 class Need(BaseModel):
@@ -115,6 +147,7 @@ class Need(BaseModel):
     region: Optional[str] = None
     age: Optional[int] = None
     sous_type: Optional[str] = None  # what to protect/finance ("sante", "agricole"...): substring of Offre.type
+    cash: Optional[bool] = None  # wants to pay in cash: excludes only offers that say paiement_cash = false
 
 
 class FactsPack(BaseModel):
@@ -267,7 +300,30 @@ def _score(offre: Offre, need: Need) -> Optional[int]:
         if _fold(need.sous_type) not in _fold(offre.type):
             return None
         score += 1
+    if need.cash and offre.paiement_cash is not None:
+        if not offre.paiement_cash:
+            return None
+        score += 1
     return score
+
+
+# The criteria a visitor can state, in the order an honest "nothing covers that" names them.
+CRITERIA = ("sous_type", "profil", "region", "age", "montant_total_dt", "montant_mensuel_dt", "cash")
+
+
+def blocking_criteria(need: Need, show_fictitious: Optional[bool] = None) -> tuple[list[str], list[Offre]]:
+    """When no offer matches: which single stated criterion, once dropped, lets offers through, and those offers.
+    -> ([criteria that each alone block], offers matching without the first of them). ([], []) when even the
+    product family has nothing, or when no single criterion explains it."""
+    blocking, alternatives = [], []
+    for k in CRITERIA:
+        if getattr(need, k) in (None, False):
+            continue
+        relaxed = filter_offres(need.model_copy(update={k: None}), show_fictitious=show_fictitious)
+        if relaxed:
+            blocking.append(k)
+            alternatives = alternatives or relaxed
+    return blocking, alternatives
 
 
 def _band_width(offre: Offre, need: Need) -> float:
@@ -340,8 +396,9 @@ def _keyword_forms(keyword: str) -> tuple[frozenset[str], ...]:
 
 
 def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ...]] = None,
-                   show_fictitious: Optional[bool] = None) -> list[Notion]:
-    """Notions whose keywords appear in the query, both normalised through the language layer."""
+                   show_fictitious: Optional[bool] = None, kind: str = "notion") -> list[Notion]:
+    """Fiches of type `kind` (notion | avantage) whose keywords appear in the query, both normalised through the
+    language layer."""
     pool = load_notions() if notions is None else notions
     show = _show_fictitious(show_fictitious)
     q = query_tokens(query)
@@ -349,7 +406,7 @@ def search_notions(query: str, notions: Optional[list[Notion] | tuple[Notion, ..
         return []
     hits = []
     for n in pool:
-        if n.fictif and not show:
+        if (n.fictif and not show) or n.type != kind:
             continue
         score = sum(1 for kw in n.mots_cles if any(form <= q for form in _keyword_forms(kw)))
         if score:

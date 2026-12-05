@@ -83,7 +83,8 @@ def test_month_name_is_not_a_periodicity():
 
 def test_samples_load_and_are_fictitious():
     offres, notions = load_offres(), load_notions()
-    assert len(offres) == 3 and len(notions) == 3
+    assert len(offres) == 3 and len([n for n in notions if n.type == "notion"]) == 3
+    assert {n.id for n in notions if n.type == "avantage"} == {"AVA-001", "AVA-002"}
     for f in (*offres, *notions):
         assert f.fictif is True, f.id
         assert f.source.titre and f.source.date, f.id

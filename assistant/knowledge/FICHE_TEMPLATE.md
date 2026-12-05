@@ -1,9 +1,15 @@
-# Saisir une fiche (offre ou notion)
+# Saisir une fiche (offre, notion ou avantage)
+
+**À quoi sert le bot.** Il explique la finance, montre ce qu'une personne gagne à utiliser un service
+financier, et dit où aller — pour des gens qui vivent hors du système financier, avec du liquide. Le
+catalogue d'offres est la dernière étape d'une réponse, pas le but. Les fiches **notion** et **avantage**
+sont donc le cœur du contenu ; voir les listes à saisir en fin de document.
 
 Les fiches vivent dans deux fichiers JSON, chacun étant une **liste** de fiches :
 
 - `assistant/knowledge/offres.json` : les offres (assurance, crédit, épargne, paiement)
-- `assistant/knowledge/notions.json` : les notions expliquées (crédit, prime, wallet…)
+- `assistant/knowledge/notions.json` : les notions expliquées (crédit, prime, wallet…) **et** les fiches
+  avantage (« qu'est-ce que j'y gagne ? », « pourquoi ? », « cash ou wallet ? »)
 
 Après chaque modification, vérifier les fichiers (depuis la racine du projet) :
 
@@ -50,7 +56,8 @@ Deux fiches avec le même `id` sont **toutes les deux** rejetées.
 | `prime_dt_mois` | non | Prime **mensuelle** d'assurance en dinars. `null` si sans objet. |
 | `mensualite_min_dt` | non | Plus petit paiement **mensuel** (mensualité de crédit, versement d'épargne). `null` si sans objet. |
 | `duree_min_mois`, `duree_max_mois` | non | Durée possible **en mois** (durée du crédit, blocage de l'épargne). 2 ans = 24. `null` si sans objet. Remplissez-les dès maintenant même si l'assistant ne filtre pas encore dessus. |
-| `garanties`, `exclusions`, `pieces` | non | Listes de phrases courtes (pièces = documents à fournir) |
+| `garanties`, `exclusions`, `pieces` | non | Listes de phrases courtes (pièces = documents à fournir). **Remplissez `pieces`** : la réponse se termine toujours par « Prochaine étape : allez voir <institution> avec : <pièces> ». |
+| `paiement_cash` | non | `true` si l'offre se paie en espèces (chez un agent, au guichet), `false` sinon, `null` si on ne sait pas. Le visiteur qui demande « je peux payer en cash ? » ne verra jamais une offre à `false`. |
 | `source.titre`, `source.date` | **oui** | Titre du document et date (`"2026-11"`) |
 | `source.url` | non | Lien vers le document officiel. `null` pour une fiche fictive. |
 | `resume_derja_ar` | oui | Résumé en derja, écriture arabe |
@@ -83,16 +90,42 @@ directement dessus. Deux ou trois phrases simples, en langage courant, avec les 
 |---|---|---|
 | `id` | oui | `NOT-` suivi d'au moins 3 chiffres, unique : `NOT-004` |
 | `fictif` | non (défaut `false`) | `true` seulement pour une fiche de démonstration |
-| `type` | non | Toujours `"notion"` |
+| `type` | non | `"notion"` (défaut) ; voir plus bas pour `"avantage"` |
 | `titre` | oui | Titre court en français |
 | `mots_cles` | oui (au moins 1) | Mots qui déclenchent la notion, **dans les trois écritures** : français, arabizi, arabe |
 | `source` | **oui** | Document officiel ou institutionnel (`titre`, `date`, `url`) |
 | `resume_derja_ar`, `resume_arabizi`, `resume_fr` | oui | L'explication dans les trois écritures |
+| `etape` | non | La prochaine étape concrète : quels papiers, où aller, combien ça coûte. Objet `{"fr": "", "derja_ar": "", "arabizi": ""}`. |
 
 Les mots-clés passent par le normaliseur derja, comme la question du visiteur : inutile d'écrire
 toutes les variantes d'orthographe arabizi (`kridi`, `kridiii`…), mais mettez au moins une forme
 française, une arabizi et une en écriture arabe. Un mot-clé de plusieurs mots ne déclenche la
 notion que si **tous** ses mots sont dans la question.
+
+## Les champs d'une fiche avantage
+
+Une fiche **avantage** répond à « qu'est-ce que j'y gagne ? », « pourquoi je devrais ? », « cash ou
+wallet ? ». Elle vit dans `notions.json`, avec `"type": "avantage"` et un `id` en `AVA-` (`AVA-003`).
+Elle a les mêmes champs qu'une notion, plus :
+
+| Champ | Obligatoire | Contenu |
+|---|---|---|
+| `gain` | **oui** | Ce que la personne gagne **dans sa vie**, pas en langage financier (« votre argent ne peut plus être volé »). |
+| `cout` | **oui** | Le coût, la condition, ou ce qu'on abandonne (« des frais, il faut un téléphone »). |
+| `pour_qui` | non | Pour qui ça vaut la peine (« utile si vous envoyez de l'argent chaque mois »). |
+| `etape` | non | La prochaine étape concrète. Sans elle, l'assistant prend les pièces de l'offre liée. |
+
+`gain`, `cout`, `pour_qui` et `etape` sont des objets dans les trois écritures :
+`{"fr": "...", "derja_ar": "...", "arabizi": "..."}`, chaque texte non vide.
+
+**`cout` est obligatoire, exprès.** Une fiche qui ne montre que le bon côté ne peut ni être saisie ni
+être affichée : sans `cout`, elle est rejetée au chargement. S'il n'y a aucun coût à nommer, ce n'est
+pas une fiche avantage. L'assistant affiche toujours, dans cet ordre : le gain, puis le coût, puis la
+prochaine étape, puis au plus une offre — jamais une offre seule.
+
+**Ton.** Ne jamais dire à quelqu'un qu'il a tort d'utiliser le liquide : dites d'abord ce que le liquide
+a de bon. Pas de « vous devriez », pas d'urgence : le visiteur décide. Phrases courtes, aucun jargon
+(un mot technique est expliqué dans la même phrase). Jamais de promesse d'accord, de taux ou d'éligibilité.
 
 ## Exemple d'offre complète (fictive)
 
@@ -138,6 +171,31 @@ notion que si **tous** ses mots sont dans la question.
 }
 ```
 
+## Exemple de fiche avantage complète (fictive)
+
+```json
+{
+  "id": "AVA-001",
+  "fictif": true,
+  "type": "avantage",
+  "titre": "Garder son argent dans un wallet plutôt qu'en liquide",
+  "mots_cles": ["cash", "espèces", "liquide", "kech", "كاش", "فلوس", "wallet", "محفظة"],
+  "source": {"titre": "Fiche de démonstration — données fictives", "date": "2026-12", "url": null},
+  "resume_derja_ar": "الكاش ساهل وتشوفو بعينك، أما ينجم يتسرق ولا يتحرق. الواليت يخلّي فلوسك في التليفون. (مثال وهمي)",
+  "resume_arabizi": "El cash sahel w tchoufou b 3inek, ama ynajjem yetsra9 wala yet7ra9. El wallet ykhalli flousek fel telifoun. (mithel wahmi)",
+  "resume_fr": "Le liquide est simple et se voit, mais il peut être volé ou brûler. Un wallet garde l'argent sur le téléphone. (exemple fictif)",
+  "gain": {"fr": "Votre argent ne peut plus être volé dans la poche ni brûler à la maison, et vous payez ou envoyez sans vous déplacer.",
+           "derja_ar": "فلوسك ما عادش تتسرق من جيبك ولا تتحرق في الدار، وتخلّص ولا تبعث من غير ما تتنقّل.",
+           "arabizi": "Flousek ma 3adech tetsra9 men jibek wala tet7ra9 fel dar, w tkhalles wala tab3ath men ghir ma tetna99el."},
+  "cout": {"fr": "Des frais pour envoyer ou retirer, il faut un téléphone, et l'agent n'est ouvert qu'à certaines heures.",
+           "derja_ar": "فما مصاريف كي تبعث ولا تسحب، يلزمك تليفون، والوكيل يحل في أوقات معيّنة برك.",
+           "arabizi": "Famma masarif ki tab3ath wala tes7ab, yelzmek telifoun, w el agent y7ell f aw9at m3ayna bark."},
+  "pour_qui": {"fr": "Utile surtout si vous envoyez ou recevez de l'argent chaque mois.",
+               "derja_ar": "تنفعك خاصة كي تبعث ولا تقبل فلوس كل شهر.",
+               "arabizi": "Tenfa3ek khassatan ki tab3ath wala t9abel flous kol chhar."}
+}
+```
+
 ## Modèle vierge d'offre (à copier)
 
 ```json
@@ -159,6 +217,7 @@ notion que si **tous** ses mots sont dans la question.
   "garanties": [],
   "exclusions": [],
   "pieces": [],
+  "paiement_cash": null,
   "source": {"titre": "", "date": "", "url": ""},
   "resume_derja_ar": "",
   "resume_arabizi": "",
@@ -181,6 +240,57 @@ notion que si **tous** ses mots sont dans la question.
   "resume_fr": ""
 }
 ```
+
+## Modèle vierge de fiche avantage (à copier)
+
+```json
+{
+  "id": "AVA-0XX",
+  "fictif": false,
+  "type": "avantage",
+  "titre": "",
+  "mots_cles": [],
+  "source": {"titre": "", "date": "", "url": ""},
+  "resume_derja_ar": "",
+  "resume_arabizi": "",
+  "resume_fr": "",
+  "gain": {"fr": "", "derja_ar": "", "arabizi": ""},
+  "cout": {"fr": "", "derja_ar": "", "arabizi": ""},
+  "pour_qui": {"fr": "", "derja_ar": "", "arabizi": ""},
+  "etape": {"fr": "", "derja_ar": "", "arabizi": ""}
+}
+```
+
+`pour_qui` et `etape` sont facultatifs : supprimez la ligne entière plutôt que de la laisser vide.
+
+## Contenu à saisir
+
+### Notions (« c'est quoi ? »)
+
+- Le wallet, comment le liquide entre et sort, et où est l'agent le plus proche
+- Ouvrir un compte ou un wallet sans fiche de paie, et avec quels papiers
+- Prouver ses revenus quand on travaille de manière informelle
+- Le microcrédit, et ce qui se passe si on rate un remboursement
+- Ce à quoi s'engage un garant
+- La prime et la franchise
+- Épargner sans banque
+- L'intérêt, et comment comparer deux offres
+- Les frais pour envoyer ou recevoir de l'argent
+- Reconnaître une arnaque
+
+### Avantages (gain + coût, les deux obligatoires)
+
+| Gain | Coût (à écrire dans `cout`) |
+|---|---|
+| De l'argent qui ne peut être ni volé ni brûler | Des frais, il faut un téléphone |
+| Payer ou envoyer sans se déplacer | Des frais, les horaires de l'agent |
+| Se construire un historique de paiements qui ouvre plus tard l'accès au crédit | Des mois de patience, votre activité est enregistrée |
+| Une assurance contre la maladie ou une mauvaise récolte | Une prime payée même quand rien n'arrive, et les exclusions |
+| Épargner un peu, automatiquement | Moins de liquide sous la main |
+| Recevoir de l'argent de la famille (transferts) moins cher | Les papiers, les horaires de l'agent |
+
+Pour chaque fiche : des `mots_cles` dans les trois écritures (ex. « cash », « كاش », « flous »), une
+`source` réelle, et si possible une `etape` (papiers, lieu, coût).
 
 Dans un fichier JSON, les fiches sont séparées par une virgule et entourées de `[ ]`. Pas de
 virgule après la dernière fiche. Un champ obligatoire laissé vide (`""`) fait rejeter la fiche :

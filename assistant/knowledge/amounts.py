@@ -92,18 +92,18 @@ def _words(table: dict[int, str]) -> dict[str, int]:
 
 _UNIT_WORDS = _words({
     1: "wahed wa7ed wehed we7ed waahed واحد",
-    2: "zouz zouj thnin thnine tnin ithnin deux زوز اثنين إثنين اثنان",
-    3: "tlatha tletha thletha thlatha tlath trois ثلاثة ثلاث ثلاثه",
-    4: "arb3a arba3a arb3aa rab3a quatre أربعة اربعة أربع اربعه",
-    5: "khamsa 5amsa khamssa cinq خمسة خمس خمسه",
+    2: "zouz zouj thnin thnine tnin ithnin deux two زوز اثنين إثنين اثنان",
+    3: "tlatha tletha thletha thlatha tlath trois three ثلاثة ثلاث ثلاثه",
+    4: "arb3a arba3a arb3aa rab3a quatre four أربعة اربعة أربع اربعه",
+    5: "khamsa 5amsa khamssa cinq five خمسة خمس خمسه",
     6: "setta sitta seta six ستة ست سته",
-    7: "sab3a seb3a sab3aa sept سبعة سبع سبعه",
-    8: "thmanya thmenya tmanya thmania huit ثمانية ثمنية ثمانيه",
-    9: "tes3a tis3a tes3aa neuf تسعة تسع تسعه",
-    10: "3achra achra 3ashra dix عشرة عشره",
+    7: "sab3a seb3a sab3aa sept seven سبعة سبع سبعه",
+    8: "thmanya thmenya tmanya thmania huit eight ثمانية ثمنية ثمانيه",
+    9: "tes3a tis3a tes3aa neuf nine تسعة تسع تسعه",
+    10: "3achra achra 3ashra dix ten عشرة عشره",
 })
-_HUNDRED_WORDS = _words({100: "miya mya mia meya cent cents مية مئة ميه مائة"})
-_THOUSAND_WORDS = _words({1000: "alef alf alaf ellef mille milles ألف الف آلاف الاف ألاف الآف"})
+_HUNDRED_WORDS = _words({100: "miya mya mia meya cent cents hundred hundreds مية مئة ميه مائة"})
+_THOUSAND_WORDS = _words({1000: "alef alf alaf ellef mille milles thousand thousands ألف الف آلاف الاف ألاف الآف"})
 _FIXED_WORDS = _words({
     200: "mitin mitine mitein ميتين مئتين مائتين",
     # Glued spoken hundreds, as Whisper writes them: خمسمية, khamsmiya...
@@ -116,7 +116,7 @@ _FIXED_WORDS = _words({
     900: "tes3amiya tis3amiya تسعمية تسعمائة",
     2000: "alfin alfine elfin ألفين الفين",
 })
-_CONNECTORS = {"w", "wa", "و", "et"}
+_CONNECTORS = {"w", "wa", "و", "et", "and"}  # English "one" is left out: "I would like one" is not 1
 _TOKEN_RE = re.compile(r"[^\s.,;:!?؟،()]+")
 _DIGIT_TOKEN_RE = re.compile(r"\d+(?:[.,]\d+)?")
 _BARE_BIG_RE = re.compile(r"(?<!\w)(melyoun|malyoun|مليون|malyar|مليار)(?!\w)", re.I)
