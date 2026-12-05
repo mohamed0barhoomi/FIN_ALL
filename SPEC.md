@@ -18,6 +18,9 @@ Change log:
 - 2026-12-05: post-Phase-3 review (requested by user): a bare amount answers the pending amount
   question; one thing per question; amount buttons; unsupported languages answered in English with
   no recommendation; amounts <= 0 ignored.
+- 2026-12-05: Phase 4 (requested by user): MODEL_TIMEOUT_SECONDS, MODEL_STYLES, GROQ_BASE_URL,
+  USAGE_LOG_PATH; /health gains force_provider, model_styles, model_timeout_seconds and `model`
+  counters. Roadmap reordered by user: frontend + voice next; golden tests cut.
 
 ## Objective
 
@@ -235,11 +238,14 @@ paths; keys and user-chosen models stay legitimately empty.
   (moved up from Phase 5: the unanswered log needs it), tests/test_demo_script.py.
   The demo must work end to end with no model at all. This is the safety net; it cannot be cut.
 - Phase 4 — providers/base.py and openai_compat.py on Groq, prompts/system.md, guard/validate.py
-- Phase 5 — Ollama through the same adapter, guard/sensitivity.py, policy.py, pii.py before cloud calls.
-  Must survive the network being switched off. Cannot be cut.
-- Phase 6 — tests/golden.jsonl, 20 questions across the three scripts, run on every provider
-- Phase 7 — providers/claude.py, native SDK, one paid smoke run
-- Phase 8 — React chat UI
+  (built and tested offline; the measurement on Groq waits for the key)
+- Order from here (changed by the user, 2026-12-05):
+  - Phase 4' — React chat UI with voice in and out (frontend/, POST /api/voice/stt and /api/voice/tts);
+    in secure mode no audio or text leaves the machine (no browser recognizer, no edge-tts)
+  - Phase 5 — Ollama through the same adapter, guard/sensitivity.py, policy.py, pii.py before cloud
+    calls. Must survive the network being switched off. Cannot be cut.
+  - then the Groq measurement, then Phase 7 — providers/claude.py, native SDK, one paid smoke run
+  - golden tests (old Phase 6) are cut
 
 If time runs short we cut from the bottom. Phases 3 and 5 are not negotiable, because they are
 what we demonstrate when the network or the tokens fail.

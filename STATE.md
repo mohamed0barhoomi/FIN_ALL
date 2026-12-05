@@ -3,11 +3,13 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, post-Phase-3 review fixes (Phase 3 accepted).
+Last updated: 2026-12-05, Groq model step built (not yet measured); plan changed by user: frontend + voice next.
 
 ## Current phase
 
-**Phase 0–3 — DONE (accepted). Post-Phase-3 review fixes — DONE.** Next: **Phase 4** (Groq provider) — agree its scope with the user first.
+**Phase 0–3 — DONE (accepted). Groq model step — BUILT, tested offline, NOT measured on Groq** (no key yet). **Order changed by the user:** Phase 4' frontend chat with voice (in progress) → local model + router + secure mode → Groq measurement → Claude. Golden tests are cut.
+
+Groq, when the key is filled: run `.\.venv\Scripts\python.exe -m assistant.measure_groq`, write the per-style result here (Arabizi especially), and drop a failing style from MODEL_STYLES in .env — a measured result, not a defect. Until GROQ_API_KEY and GROQ_MODEL are both set, chain() is empty and every reply is the template.
 
 **Rollback point (last green commit, no model at all):** a09b84f. If anything after it breaks the demo: `git checkout a09b84f -- assistant/` and rerun `pytest -q`.
 
@@ -17,6 +19,7 @@ Before the real demo (user): fill the real fiches, run the pre-flight check, the
 
 ## Known limits (accepted, not tonight)
 
+- "deux mille" / "trois mille dinars" (number words) are not read as amounts; digits, "3 mille", "3k", "3 alef", "٣ آلاف" are. Accepted by the user.
 - **No `resume_en`.** English visitors get English framing sentences + the French summary, with one line saying the detail is in French. Adding resume_en = 30 more hand-written fields.
 - **Duration filter not implemented:** `Need.duree_mois` vs `Offre.duree_min_mois` / `duree_max_mois` (the fiche fields exist; the filter does not).
 - `3 snin` (years in Derja) is not parsed as a duration by quantities.py.
@@ -96,6 +99,16 @@ Post-Phase-3 review (user adversarial pass; Phase 3 accepted):
 - MAJOR unsupported language: `pipeline.foreign_language` — language.py's verdict trusted for a named list (de tr es it pt nl ru ...; never so/tl/id/cy, which short Arabizi gets), plus word cues when language.py falls back to fr with no French cue. Reply in English naming Derja (Arabic script or Arabizi), Arabic, French, English; no slot extracted, nothing recommended; logged (scrubbed) as `langue_non_supportee`. langdetect rejected as a second opinion: "oui merci" → pt 0.86.
 - MAJOR negative amounts: an amount ≤ 0, or preceded by a minus sign (not a range dash), is ignored as not stated.
 - Verified: `pytest -q` → 164 passed. `test_demo_script.py` now 4 languages × 3 ways to play turn 3 (with unit / bare number — "3000", "٣٠٠٠", "3 mille" / the amount button's own label). New tests: 9 bare answers, the question decides total vs monthly, a bare number with no pending question is not an amount, every amount button leads to an offer, one question mark per discovery question, 5 unsupported sentences → English + no offer + logged, 8 supported short messages not taken for foreign, -500 ignored, bare_amount accept/reject tables, thousands words and signs in full sentences, a range dash is not a minus.
+
+Phase 4 (Groq model step; scope agreed with the user, six additions):
+- `assistant/providers/base.py` (Provider protocol: complete(system, user, timeout) -> Completion; ProviderError(reason); ModelOutput JSON), `assistant/providers/openai_compat.py` (openai 3.63 SDK, checked with inspect; max_retries=0; 429 -> rate_limit, timeout -> timeout, connection/5xx -> transport, other 4xx -> http_error), `assistant/prompts/system.md`, `assistant/generation.py` (prompt, retry policy, deadline, counters), `assistant/guard/validate.py`, `assistant/metrics.py`, `assistant/measure_groq.py`.
+- Code still decides: `template.plan()` picks the shown offers (tie rule included) for template AND model; `template.compose()` wraps the model's body in the code-owned frame (ids, source line + fictitious marker per fiche, disclaimer, buttons).
+- Validator: ids exactly the shown ones (bad_id); commitment wording; script (ar: >= 70% Arabic letters; fr/en/arabizi: language.py must read fr/en/tn) — never loosened; numbers whitelisted = every number in the fiches sent + the visitor's stated amounts + integers <= 10 + the current year; Arabizi letter-digits (n7eb, 3ardh) are not numbers.
+- Prompt minimum: only the shown fiches (<= 3); per offer id, nom, institution, categorie, non-null amount fields, the one summary in the visitor's script; resume_arabizi as `exemple_de_style` for Arabizi. MODEL_TIMEOUT_SECONDS=8 bounds the whole step, retry included.
+- Retry once only for invalid JSON or transport; content failure, 429, timeout, 4xx -> template at once.
+- Observability: GET /health `model` (calls, retries, accepted, rejected by reason, by style, tokens today), `providers`, `force_provider`, `model_styles`; logs/usage.jsonl one row per call (provider, model, prompt/completion tokens, latency, outcome); pytest prints a one-line model-step summary.
+- Guarantees: FORCE_PROVIDER=template -> chain() empty (exact no-model demo); conftest forces it for every test, so no test reaches the network. MODEL_STYLES lists the styles the model may write.
+- Verified: `pytest -q` -> 205 passed (41 new in test_model.py, incl. the real SDK through an httpx2 MockTransport for 200/429/5xx/4xx/timeout). Mutation check: removing the script check fails 3 tests, removing the small-integer whitelist fails 2.
 
 ## Commands
 

@@ -1,5 +1,6 @@
-"""One conversation turn (SPEC "One turn"). Code decides; a provider would only phrase. Phase 3: no provider yet,
-so every reply comes from the template and carries provider="template".
+"""One conversation turn (SPEC "One turn"). Code decides; a provider only phrases. Recommendations and notion
+explanations go through chain() (Phase 4: Groq when configured); questions, small talk and refusals are always
+the template. ChatResponse.provider names whoever actually wrote the reply.
 
 safe_turn() is the always-reply boundary: whatever goes wrong inside a turn, the visitor gets a short apology
 in their own language with HTTP 200, and the traceback goes to the server log. Never a 500 on stage.
@@ -20,11 +21,13 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
+from assistant import generation
 from assistant.guard.pii import anonymize_text
 from assistant.knowledge import discovery
 from assistant.knowledge.store import Categorie, Need, build_facts, load_notions, load_offres
 from assistant.lang.language import detect_language_and_script
 from assistant.providers import template
+from assistant.providers.openai_compat import groq_provider
 from assistant.providers.template import Reply, Style
 from assistant.settings import settings
 
@@ -173,7 +176,18 @@ def log_unanswered(message: str, session_id: str, kind: str, lang: str) -> None:
 
 # ------------------------------------------------------------------ the turn
 
-PROVIDERS: list = []  # Phase 4+: policy.chain(...). Empty: the template answers everything.
+def chain() -> list:
+    """Providers to try, in order, before the template (always the last resort, outside the chain).
+
+    FORCE_PROVIDER=template -> none: exactly the no-model demo. Empty or groq -> Groq when key and model are
+    set. local / claude arrive in Phases 5 and 7 (Phase 5's policy.py replaces this function).
+    """
+    if settings.force_provider == "template":
+        return []
+    if settings.force_provider in ("", "groq"):
+        groq = groq_provider()
+        return [groq] if groq else []
+    return []
 
 
 def handle_turn(req: ChatRequest) -> ChatResponse:
@@ -198,6 +212,7 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
 
     reply: Reply
+    provider = template.NAME
     if kind == "besoin":
         prev_type = session.need.type
         session.need = discovery.merge(session.need, ex, topic=session.topic)
@@ -216,13 +231,15 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
                 log_unanswered(message, session_id, "besoin_sans_fiche", lang)
                 reply = template.simple("sans_source", style, with_type_choices=True)
             else:
-                reply = _generate(pack, style)
+                reply, provider = _generate(pack, style)
     elif kind == "notion":
         pack = build_facts("notion", session.need, lang=lang, script=script, query=message, show_fictitious=show)
         session.topic = next((c for n in pack.notions if (c := discovery.notion_categorie(n))), session.topic)
         session.pending = None
-        reply = template.notion_reply(pack.notions, style, categorie=session.topic) if not pack.empty \
-            else template.simple("inconnu", style, with_type_choices=True)
+        if pack.empty:
+            reply = template.simple("inconnu", style, with_type_choices=True)
+        else:
+            reply, provider = _generate(pack, style, categorie=session.topic)
     elif kind == "hors_sujet":
         reply = template.simple("refus", style, with_type_choices=True)
     elif kind in ("greet", "thanks", "wellbeing", "meta"):
@@ -237,18 +254,23 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
 
     session.history.append(("user", message))
     session.history.append(("assistant", reply.reply_text))
-    return ChatResponse(session_id=session_id, lang=lang, script=script, **reply.model_dump())
+    return ChatResponse(session_id=session_id, lang=lang, script=script, provider=provider, **reply.model_dump())
 
 
-def _generate(pack, style: Style) -> Reply:
-    for provider in PROVIDERS:  # SPEC loop; empty until Phase 4
-        try:
-            out = provider.generate(pack, style)
+def _generate(pack, style: Style, categorie: Optional[Categorie] = None) -> tuple[Reply, str]:
+    """(reply, provider name). The first provider whose reply passes the validator wins; else the template."""
+    if style in settings.model_style_set:
+        for p in chain():
+            try:
+                out = generation.generate(p, pack, style, timeout=settings.model_timeout_seconds, categorie=categorie)
+            except Exception:
+                log.exception("model step crashed (%s); falling back", getattr(p, "name", p))
+                out = None
             if out is not None:
-                return out
-        except Exception:
-            log.exception("provider %s failed", getattr(provider, "name", provider))
-    return template.from_facts(pack, style)
+                return out, p.name
+    if pack.notions:
+        return template.notion_reply(pack.notions, style, categorie=categorie), template.NAME
+    return template.from_facts(pack, style), template.NAME
 
 
 def _context_offer(contexte: Optional[str], show: bool):

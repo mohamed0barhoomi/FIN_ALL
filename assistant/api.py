@@ -13,13 +13,14 @@ from fastapi.responses import JSONResponse
 
 from assistant import pipeline
 from assistant.knowledge.store import fiches_report
+from assistant.metrics import METRICS
 from assistant.pipeline import ChatRequest, ChatResponse
 from assistant.providers import template
 from assistant.settings import settings
 
 log = logging.getLogger("finall.api")
 
-app = FastAPI(title="FinAll — assistant d'inclusion financière", version="0.3.0")
+app = FastAPI(title="FinAll — assistant d'inclusion financière", version="0.4.0")
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origin_list, allow_methods=["GET", "POST"],
                    allow_headers=["*"])
 
@@ -41,7 +42,11 @@ def health() -> dict:
         "llm_mode": settings.llm_mode,
         "secure_mode": settings.secure_mode,
         "show_fictitious": settings.show_fictitious,
-        "providers": [getattr(p, "name", str(p)) for p in pipeline.PROVIDERS] + [template.NAME],
+        "force_provider": settings.force_provider,
+        "providers": [p.name for p in pipeline.chain()] + [template.NAME],
+        "model_styles": sorted(settings.model_style_set),
+        "model_timeout_seconds": settings.model_timeout_seconds,
+        "model": METRICS.snapshot(),  # calls, retries, accepted, rejected by reason, per style, tokens today
         "fiches": fiches_report(),
     }
 

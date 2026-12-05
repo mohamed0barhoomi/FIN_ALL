@@ -26,11 +26,16 @@ class Settings(BaseSettings):
     # Providers (empty strings are legitimate: "not configured")
     groq_api_key: str = ""
     groq_model: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
     anthropic_api_key: str = ""
     claude_model: str = "claude-haiku-5-5"
     ollama_base_url: str = "http://127.0.0.1:11434/v1"
     ollama_model: str = ""
     daily_token_budget: int = 200000
+    model_timeout_seconds: float = 8.0  # whole model step of one turn (retry included); then the template answers
+    # Reply styles the model may write. A style left out always gets the template (e.g. drop arabizi if the
+    # measurement in STATE.md shows the model cannot write it and the validator rejects it).
+    model_styles: str = "fr,en,ar,arabizi"
 
     # Fiches: sample fiches ("fictif": true) are shown while true. Flip to false once the real fiches are in.
     show_fictitious: bool = True
@@ -39,6 +44,7 @@ class Settings(BaseSettings):
     derja_lexicon_path: str = "data/derja_lexicon.json"
     tunisian_lexicon_path: str = "data/tunisian_lexicon.json"
     unanswered_log_path: str = "logs/unanswered.jsonl"  # scrubbed by guard/pii.py; logs/ is git-ignored
+    usage_log_path: str = "logs/usage.jsonl"  # one row per model call: provider, model, tokens, latency, outcome
 
     # API
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
@@ -46,6 +52,7 @@ class Settings(BaseSettings):
     @field_validator(
         "llm_mode", "secure_mode", "force_provider",
         "ollama_base_url", "claude_model", "daily_token_budget",
+        "groq_base_url", "model_timeout_seconds", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
         "show_fictitious", "unanswered_log_path", "cors_origins",
         mode="before",
@@ -80,6 +87,15 @@ class Settings(BaseSettings):
     def unanswered_log_file(self) -> Path:
         p = Path(self.unanswered_log_path)
         return p if p.is_absolute() else PROJECT_ROOT / p
+
+    @property
+    def usage_log_file(self) -> Path:
+        p = Path(self.usage_log_path)
+        return p if p.is_absolute() else PROJECT_ROOT / p
+
+    @property
+    def model_style_set(self) -> frozenset[str]:
+        return frozenset(s.strip() for s in self.model_styles.split(",") if s.strip())
 
     @property
     def cors_origin_list(self) -> list[str]:

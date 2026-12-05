@@ -211,25 +211,55 @@ def _narrow_hints(tied: list[Offre], need: Need) -> list[str]:
 
 # ------------------------------------------------------------------ replies
 
+class Plan(BaseModel):
+    """What a reply shows, decided by code — identical for the template and for a model reply."""
+    shown: list[Offre]
+    tie: int = 0  # 3+ offers tied at the top: two shown "sans ordre de préférence"
+    hints: list[str] = Field(default_factory=list)  # HINT_LABELS keys that would separate a tie
+    others: int = 0  # weaker matches not shown
+
+
+def plan(pack: FactsPack) -> Plan:
+    offers = pack.offers
+    if pack.ex_aequo >= 3:
+        return Plan(shown=offers[:2], tie=pack.ex_aequo, hints=_narrow_hints(offers[:pack.ex_aequo], pack.need))
+    shown = offers[:2] if pack.ex_aequo == 2 else offers[:1]
+    return Plan(shown=shown, others=len(offers) - len(shown))
+
+
 def from_facts(pack: FactsPack, style: Style) -> Reply:
     if pack.notions:
         return notion_reply(pack.notions, style, categorie=None)
-    offers = pack.offers
+    p = plan(pack)
     lines: list[str] = []
     if style == "en":
         lines.append(t("en_note", style))
-    if pack.ex_aequo >= 3:
-        shown = offers[:2]
-        lines.append(t("intro_tie", style, n=pack.ex_aequo))
-        lines += [_offer_block(o, style) for o in shown]
-        hints = [HINT_LABELS[style][h] for h in _narrow_hints(offers[:pack.ex_aequo], pack.need)]
-        lines.append(t("narrow", style, hints=", ".join(hints)))
+    if p.tie:
+        lines.append(t("intro_tie", style, n=p.tie))
+        lines += [_offer_block(o, style) for o in p.shown]
+        lines.append(t("narrow", style, hints=", ".join(HINT_LABELS[style][h] for h in p.hints)))
     else:
-        shown = offers[:2] if pack.ex_aequo == 2 else offers[:1]
-        lines.append(t("intro_2" if len(shown) == 2 else "intro_1", style))
-        lines += [_offer_block(o, style) for o in shown]
-        if len(offers) > len(shown):
-            lines.append(t("others", style, n=len(offers) - len(shown)))
+        lines.append(t("intro_2" if len(p.shown) == 2 else "intro_1", style))
+        lines += [_offer_block(o, style) for o in p.shown]
+        if p.others:
+            lines.append(t("others", style, n=p.others))
+    lines.append(t("disclaimer", style))
+    return Reply(reply_text="\n\n".join(lines), offer_ids=[o.id for o in p.shown], fictif_ids=_fictif_ids(p.shown))
+
+
+def compose(pack: FactsPack, style: Style, body: str, categorie: Optional[Categorie] = None) -> Reply:
+    """A model-written body inside the code-owned frame: the ids, a source line per fiche (with the fictitious
+    marker), the disclaimer and the buttons never depend on what the model wrote."""
+    if pack.notions:
+        lines = [body.strip()] + [_source_line(n, style) for n in pack.notions]
+        choices: list[str] = []
+        if categorie:
+            lines.append(t("notion_follow", style))
+            choices = [TYPE_LABELS[style][categorie]]
+        return Reply(reply_text="\n\n".join(lines), notion_ids=[n.id for n in pack.notions], choices=choices,
+                     fictif_ids=_fictif_ids(pack.notions))
+    shown = plan(pack).shown
+    lines = [body.strip()] + [f"• {o.nom} — {o.institution}\n  {_source_line(o, style)}" for o in shown]
     lines.append(t("disclaimer", style))
     return Reply(reply_text="\n\n".join(lines), offer_ids=[o.id for o in shown], fictif_ids=_fictif_ids(shown))
 
