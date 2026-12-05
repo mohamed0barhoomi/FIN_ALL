@@ -138,6 +138,8 @@ def resolve_style(message: str, forced: str, session: Session) -> tuple[Style, s
         r = detect_language_and_script(rest)
         if not (r.get("lang") in ("fr", "en") and float(r.get("confidence", 0.0)) > 0.8):
             return "arabizi", "tn", "arabizi"
+    if script != "arabic" and discovery.EXPLAIN_ARABIZI_RE.search(discovery._fold(message)):
+        return "arabizi", "tn", "arabizi"  # "fasarli tawa les micro_assurances": a Tunisian explain-verb decides
     if session.style and (not any(ch.isalpha() for ch in message) or bare_amount(message) is not None):
         # "3000", "٣٠٠٠", "خمسة مية دينار", "five hundred": an amount says nothing about the language
         return session.style, session.lang or "fr", session.script or "latin"

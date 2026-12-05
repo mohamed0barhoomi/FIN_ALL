@@ -76,6 +76,12 @@ def test_explain_verb_with_a_product_word_is_a_notion(client, message, notion):
     assert body["notion_ids"] == [notion] and body["offer_ids"] == []
 
 
+@pytest.mark.parametrize("message", ["fasarli tawa les micro_assurances", "chnowa les micro credits"])
+def test_arabizi_explain_verb_is_answered_in_arabizi(client, message):
+    body = say(client, message)
+    assert (body["lang"], body["script"]) == ("tn", "arabizi") and body["notion_ids"]
+
+
 def test_a_need_without_an_explain_verb_is_still_a_need(client):
     assert "9addeh" in say(client, "n7eb kridi")["reply_text"]
 

@@ -112,6 +112,10 @@ EXPLAIN_RE = _phrases(
     "explique", "explique-moi", "expliquez", "expliquez-moi", "c'est quoi", "qu'est-ce que", "qu'est-ce qu'un",
     "qu'est-ce qu'une", "je veux savoir", "parle-moi de", "parlez-moi de",
     "explain", "what is", "what are", "tell me about", "i want to know")
+# The Arabizi explain-verbs are Tunisian whatever else the sentence holds: "fasarli tawa les micro_assurances" reads as
+# French to language.py (no digit, "les"); our own marker list decides (assistant/lang untouched).
+EXPLAIN_ARABIZI_RE = _phrases("fasarli", "fasser", "fassarli", "fasserli", "na3ref", "n3ref", "chnowa", "chniya",
+                              "ya3ni", "ma3neha", "a3tini ma3loumat")
 # Greetings our own layer recognises (assistant/lang is not touched): Tunisian and Arabic forms.
 GREET_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum", "alikoum",
                     "3aslema", "aslema", "salam alaykoum", "salam aleikoum", "سلام", "السلام", "سلام عليكم",
