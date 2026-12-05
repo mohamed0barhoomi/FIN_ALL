@@ -66,7 +66,8 @@ class Settings(BaseSettings):
     whisper_device: str = "cpu"
     whisper_compute_type: str = "int8"
     whisper_beam_size: int = 5  # clamped to 1..5 where it is used
-    whisper_word_timestamps: bool = True
+    whisper_word_timestamps: bool = False  # our code reads segment scores, never words: 0.3-0.5 s for nothing
+    whisper_prompt: bool = True  # finance vocabulary initial_prompt on the local path, guarded by the anti-echo retry
     whisper_second_pass: bool = True  # auto language only: one re-decode in the runner-up language if pass 1 is poor
     whisper_retry_budget_seconds: float = 5.0
     # Load faster-whisper in the background at startup (off = load on the first local transcription)
@@ -80,7 +81,7 @@ class Settings(BaseSettings):
         "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",
         "stt_provider", "groq_stt_model", "stt_timeout_seconds", "groq_wait_max_s", "groq_stt_prompt",
         "whisper_model", "whisper_model_tn", "whisper_device", "whisper_compute_type", "whisper_beam_size",
-        "whisper_word_timestamps", "whisper_second_pass", "whisper_retry_budget_seconds",
+        "whisper_word_timestamps", "whisper_second_pass", "whisper_retry_budget_seconds", "whisper_prompt",
         mode="before",
     )
     @classmethod

@@ -87,6 +87,15 @@ export function recognizerFor(secure) {
   return !secure && SR ? 'browser' : null;
 }
 
+// Language sent to the recognizer (user rule): tn / ar -> forced Arabic (a short Derja utterance gives detection too
+// little signal); fr / en -> 'auto', because a Tunisian with a French interface speaks Derja more often than French
+// and the backend's restricted fr/ar/en probe (+ second pass) decides better than the selector. An explicit user
+// action ("transcribe this as French") can still force a language through forceSttLang.
+export function sttLang(uiLang, forced = null) {
+  if (forced) return forced;
+  return uiLang === 'tn' || uiLang === 'ar' ? uiLang : 'auto';
+}
+
 export function useVoice({ lang, onFinal, secure = false }) {
   const [listening, setListening] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
@@ -109,6 +118,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
   const speechGenRef = useRef(0);
   const queueRef = useRef([]); // [{ id, text, opts }]
   const playingQueueRef = useRef(false);
+  const forceSttLangRef = useRef(null); // set by an explicit user action only
   const finalRef = useRef(onFinal);
   finalRef.current = onFinal;
 
@@ -192,7 +202,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
         try {
           const controller = new AbortController();
           recognitionAbortRef.current = controller;
-          const res = await transcribe(new Blob(chunks, { type: mr.mimeType }), lang, { signal: controller.signal, secure });
+          const res = await transcribe(new Blob(chunks, { type: mr.mimeType }), sttLang(lang, forceSttLangRef.current), { signal: controller.signal, secure });
           if (gen !== recognitionGenRef.current) return;
           setLastSttPath(res?.stt_path || null);
           if (res?.ok && res.text) {
@@ -444,6 +454,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
   return {
     listening, transcribing, interim, error, setError, startListening, stopListening, cancelListening,
     speak, stopSpeaking, speakingId, autoplayBlocked, dialectNotice, noLocalVoice, recognizer, lastSttPath,
+    forceSttLang: (code) => { forceSttLangRef.current = code || null; },
     sttSupported: sttSupported && secureContext,
     ttsSupported: !!window.speechSynthesis || !secure,
   };

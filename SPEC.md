@@ -230,7 +230,8 @@ commitment wording (garanti, مضمون, accepté).
     WHISPER_MODEL=small      WHISPER_MODEL_TN=      # TN: optional Derja CTranslate2 model, used when the language is "ar"
     WHISPER_DEVICE=cpu       WHISPER_COMPUTE_TYPE=int8
     WHISPER_BEAM_SIZE=5      # clamped 1..5; 5 because local whisper is the fallback (Dalila: 1, primary path)
-    WHISPER_WORD_TIMESTAMPS=true   WHISPER_SECOND_PASS=true   WHISPER_RETRY_BUDGET_SECONDS=5
+    WHISPER_WORD_TIMESTAMPS=false  WHISPER_PROMPT=true  WHISPER_SECOND_PASS=true  WHISPER_RETRY_BUDGET_SECONDS=5
+    # voice language sent by the UI: tn / ar -> forced "ar"; fr / en -> "auto" (probe fr/ar/en + second pass)
     ANTHROPIC_API_KEY=       CLAUDE_MODEL=claude-haiku-5-5
     OLLAMA_BASE_URL=http://127.0.0.1:11434/v1   OLLAMA_MODEL=
     DAILY_TOKEN_BUDGET=

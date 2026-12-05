@@ -293,7 +293,8 @@ def test_whisper_settings_defaults_and_empty_means_default():
                  whisper_retry_budget_seconds="", groq_stt_model="")
     assert (s.whisper_model, s.whisper_model_tn, s.whisper_device, s.whisper_compute_type) == ("small", "", "cpu", "int8")
     assert s.whisper_beam_size == 5  # ours is the fallback: accuracy over speed (Dalila ships 1)
-    assert s.whisper_word_timestamps and s.whisper_second_pass and s.whisper_retry_budget_seconds == 5.0
+    assert not s.whisper_word_timestamps  # segment scores only: words cost 0.3-0.5 s for nothing
+    assert s.whisper_prompt and s.whisper_second_pass and s.whisper_retry_budget_seconds == 5.0
     assert s.groq_stt_model == "whisper-large-v3"
     assert Settings(_env_file=None, whisper_beam_size="2", whisper_model="medium").whisper_beam_size == 2
 
@@ -302,6 +303,14 @@ def test_whisper_settings_defaults_and_empty_means_default():
 def test_beam_size_is_clamped_like_dalila(monkeypatch, value, used):
     monkeypatch.setattr(settings, "whisper_beam_size", value)
     assert voice.beam_size() == used
+
+
+PHRASE = {"ar": "نحب كريدي باش نبدا", "fr": "je veux un crédit", "en": "i want a loan"}
+
+
+def said(model, language):
+    """What the fake model 'hears': a phrase in the decode language, tagged with the model's name."""
+    return f"{PHRASE[language]} {model}"
 
 
 class FakeWhisper:
@@ -319,7 +328,7 @@ class FakeWhisper:
     def transcribe(self, audio, language=None, **kw):
         self.calls.append((language, kw))
         quality = self.quality.get(language, -0.2) if hasattr(self, "quality") else -0.2
-        return iter([SimpleNamespace(text=f"{self.name}:{language}", avg_logprob=quality, no_speech_prob=0.1)]), None
+        return iter([SimpleNamespace(text=said(self.name, language), avg_logprob=quality, no_speech_prob=0.1)]), None
 
 
 @pytest.fixture
@@ -338,46 +347,47 @@ def fake_whisper(monkeypatch):
 def test_general_model_settings_and_cpu_threads(fake_whisper):
     import os
     text, lang, prob = voice.transcribe_local(AUDIO, "fr")
-    assert (text, lang, prob) == ("small:fr", "fr", None)
+    assert (text, lang, prob) == (said("small", "fr"), "fr", None)
     name, kw = fake_whisper.loads[0]
     assert name == "small" and kw["cpu_threads"] == min(8, os.cpu_count() or 4)
-    assert voice._model.calls[0][1]["beam_size"] == 5 and voice._model.calls[0][1]["word_timestamps"] is True
+    kw = voice._model.calls[0][1]
+    assert kw["beam_size"] == 5 and kw["word_timestamps"] is False and kw["initial_prompt"] == voice.STT_PROMPTS["fr"]
 
 
 def test_tunisian_model_when_language_is_locked_to_ar(fake_whisper, monkeypatch):
     monkeypatch.setattr(settings, "whisper_model_tn", "derja-ct2")
-    assert voice.transcribe_local(AUDIO, "ar")[0] == "derja-ct2:ar"
-    assert voice.transcribe_local(AUDIO, "fr")[0] == "small:fr"
-    assert voice.transcribe_local(AUDIO, None)[0] == "derja-ct2:ar"  # stage-1 probe locked "ar"
+    assert voice.transcribe_local(AUDIO, "ar")[0] == said("derja-ct2", "ar")
+    assert voice.transcribe_local(AUDIO, "fr")[0] == said("small", "fr")
+    assert voice.transcribe_local(AUDIO, None)[0] == said("derja-ct2", "ar")  # stage-1 probe locked "ar"
     assert [n for n, _ in fake_whisper.loads] == ["small", "derja-ct2"]
     assert "cpu_threads" not in fake_whisper.loads[1][1]  # as in Dalila: only the general model sets it
 
 
 def test_no_tunisian_model_configured_means_the_general_one(fake_whisper):
-    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"
+    assert voice.transcribe_local(AUDIO, "ar")[0] == said("small", "ar")
     assert [n for n, _ in fake_whisper.loads] == ["small"]
 
 
 def test_failed_tunisian_model_is_never_retried_and_speech_still_works(fake_whisper, monkeypatch, caplog):
     monkeypatch.setattr(settings, "whisper_model_tn", "broken-tn")
     caplog.set_level(logging.WARNING, logger="finall.voice")
-    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"
+    assert voice.transcribe_local(AUDIO, "ar")[0] == said("small", "ar")
     assert voice._model_tn is False and "Failed to load WHISPER_MODEL_TN='broken-tn'" in caplog.text
     caplog.clear()
-    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"
+    assert voice.transcribe_local(AUDIO, "ar")[0] == said("small", "ar")
     assert "Failed to load" not in caplog.text  # the False sentinel: no second attempt
 
 
 def test_second_pass_only_for_auto_language_and_keeps_the_better_decode(fake_whisper, monkeypatch):
     voice.whisper()
     voice._model.quality = {"ar": -1.2, "fr": -0.3}  # the probe says ar, but the ar decode is poor
-    assert voice.transcribe_local(AUDIO, None)[:2] == ("small:fr", "fr")
+    assert voice.transcribe_local(AUDIO, None)[:2] == (said("small", "fr"), "fr")
     voice._model.calls.clear()
-    assert voice.transcribe_local(AUDIO, "ar")[0] == "small:ar"  # forced language: one decode, no second pass
+    assert voice.transcribe_local(AUDIO, "ar")[0] == said("small", "ar")  # forced language: one decode, no second pass
     assert len(voice._model.calls) == 1
     monkeypatch.setattr(settings, "whisper_second_pass", False)
     voice._model.calls.clear()
-    assert voice.transcribe_local(AUDIO, None)[0] == "small:ar" and len(voice._model.calls) == 1
+    assert voice.transcribe_local(AUDIO, None)[0] == said("small", "ar") and len(voice._model.calls) == 1
 
 
 def test_groq_gets_the_language_and_the_finance_prompt(groq_on, groq_mock, local_mock, monkeypatch):
@@ -391,3 +401,105 @@ def test_groq_gets_the_language_and_the_finance_prompt(groq_on, groq_mock, local
     monkeypatch.setattr(settings, "groq_stt_prompt", True)
     voice.transcribe(AUDIO, None)
     assert b'name="prompt"' not in _form(groq_mock["requests"][2])  # no language, no prompt to bias with
+
+
+class ScriptedWhisper:
+    """answers[(language, prompted)] = (text, avg_logprob, no_speech_prob); probs = detect_language's list."""
+
+    def __init__(self, answers, probs=(("ar", 0.7), ("fr", 0.2), ("en", 0.1))):
+        self.answers, self.probs, self.calls = answers, list(probs), []
+
+    def detect_language(self, audio):
+        return self.probs[0][0], self.probs[0][1], self.probs
+
+    def transcribe(self, audio, language=None, initial_prompt=None, **kw):
+        self.calls.append((language, initial_prompt is not None))
+        text, lp, nsp = self.answers[(language, initial_prompt is not None)]
+        return iter([SimpleNamespace(text=text, avg_logprob=lp, no_speech_prob=nsp)]), None
+
+
+@pytest.fixture
+def scripted(fake_whisper, monkeypatch):
+    def plug(answers, **kw):
+        model = ScriptedWhisper(answers, **kw)
+        monkeypatch.setattr(voice, "_model", model)
+        return model
+    return plug
+
+
+ECHO = voice.STT_PROMPTS["ar"]
+
+
+def test_prompt_echo_on_a_poor_decode_is_redecoded_without_the_prompt(scripted):
+    m = scripted({("ar", True): (ECHO, -1.1, 0.7), ("ar", False): ("نحب كريدي", -0.4, 0.1)})
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "نحب كريدي"
+    assert m.calls == [("ar", True), ("ar", False)]
+
+
+def test_prompt_echo_on_a_confident_decode_is_kept(scripted):
+    m = scripted({("ar", True): (ECHO, -0.2, 0.1)})
+    assert voice.transcribe_local(AUDIO, "ar")[0] == ECHO and m.calls == [("ar", True)]
+
+
+def test_the_prompt_is_sent_on_every_local_pass_and_has_a_kill_switch(scripted, monkeypatch):
+    m = scripted({("ar", True): ("نحب كريدي", -0.2, 0.1), ("ar", False): ("نحب كريتي", -0.2, 0.1)})
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "نحب كريدي"
+    monkeypatch.setattr(settings, "whisper_prompt", False)
+    assert voice.transcribe_local(AUDIO, "ar")[0] == "نحب كريتي"
+    assert m.calls == [("ar", True), ("ar", False)]
+
+
+@pytest.mark.parametrize("text, lang, garbled", [
+    ("نحب كريدي", "ar", False), ("On l'aime crie-de", "ar", True), ("نحب كريدي", "fr", True),
+    ("je veux un crédit", "fr", False), ("Привет", "fr", True), ("اللہ او", "ar", True), ("", "fr", True),
+    ("3000", "fr", True), ("kridi 3000 dinar", "en", False),
+])
+def test_looks_garbled(text, lang, garbled):
+    assert voice.looks_garbled(text, lang) is garbled
+
+
+def test_french_lock_on_derja_speech_is_redecoded_in_arabic(scripted):
+    """The "On l'aime" bug: the probe says fr, the fr decode of Derja speech is poor -> the ar decode wins."""
+    m = scripted({("fr", True): ("On l'aime crie-de", -0.9, 0.1), ("ar", True): ("نحب كريدي", -0.6, 0.1)},
+                 probs=[("fr", 0.6), ("ar", 0.3), ("en", 0.1)])
+    assert voice.transcribe_local(AUDIO, None)[:2] == ("نحب كريدي", "ar")
+    assert m.calls == [("fr", True), ("ar", True)]
+
+
+def test_a_confident_latin_decode_is_not_garbled_for_french(scripted):
+    """Limit, as in Dalila: Latin text from a fr decode is not "garbled"; only the logprob comparison decides."""
+    scripted({("fr", True): ("On l'aime crie-de", -0.5, 0.1), ("ar", True): ("نحب كريدي", -0.6, 0.1)},
+             probs=[("fr", 0.6), ("ar", 0.3), ("en", 0.1)])
+    assert voice.transcribe_local(AUDIO, None)[1] == "fr"
+
+
+def test_code_switch_margin_triggers_the_runner_up_even_on_a_good_decode(scripted):
+    m = scripted({("fr", True): ("je veux un crédit", -0.3, 0.1), ("ar", True): ("نحب كريدي", -0.5, 0.1)},
+                 probs=[("fr", 0.7), ("ar", 0.25), ("en", 0.05)])
+    assert voice.transcribe_local(AUDIO, None)[0] == "je veux un crédit"  # tried ar, kept the better fr
+    assert m.calls == [("fr", True), ("ar", True)]
+    m = scripted({("fr", True): ("je veux un crédit", -0.3, 0.1)}, probs=[("fr", 0.9), ("ar", 0.08), ("en", 0.02)])
+    voice.transcribe_local(AUDIO, None)
+    assert m.calls == [("fr", True)]  # a clear French margin: one decode
+
+
+def test_garbled_penalty_decides_the_winner(scripted):
+    # pass 1 ar is in Latin script (garbled, -0.4 - 1.0 = -1.4); fr is clean at -0.9 -> fr wins.
+    m = scripted({("ar", True): ("je veux kridi", -0.4, 0.1), ("fr", True): ("je veux un crédit", -0.9, 0.1)},
+                 probs=[("ar", 0.6), ("fr", 0.3), ("en", 0.1)])
+    assert voice.transcribe_local(AUDIO, None)[:2] == ("je veux un crédit", "fr")
+
+
+def test_at_most_two_decodes(scripted):
+    m = scripted({("fr", True): (voice.STT_PROMPTS["fr"], -1.2, 0.8), ("fr", False): ("bof", -1.2, 0.8),
+                  ("ar", True): ("نحب كريدي", -0.2, 0.1)}, probs=[("fr", 0.5), ("ar", 0.45), ("en", 0.05)])
+    voice.transcribe_local(AUDIO, None)
+    assert len(m.calls) == 2  # the anti-echo retry used the second decode: no third
+
+
+@pytest.mark.parametrize("hint, sent", [("auto", None), ("tn", "ar"), ("ar", "ar"), ("fr", "fr"), (None, None)])
+def test_auto_from_the_frontend_means_probe_not_a_forced_language(local_mock, hint, sent):
+    """The UI sends 'auto' for fr / en (useVoice.sttLang); tn / ar stay forced to Arabic; fr is still accepted as an
+    explicit force."""
+    r = voice.transcribe(AUDIO, hint, secure=True)
+    assert local_mock == [sent] and r["language_forced"] == sent

@@ -92,10 +92,13 @@ _model_tn = None
 _model_lock = threading.Lock()
 _stt_slot = threading.Semaphore(1)
 
-_PROBE_LANGS = ("fr", "ar", "en")
+_PROBE_LANGS = ("fr", "ar", "en")  # automatic detection only chooses among the languages we serve
 LOW_LOGPROB = -0.75
 HIGH_NO_SPEECH = 0.65
-_RUNNER_UP = {"fr": "ar", "ar": "fr", "en": "ar"}
+CODE_SWITCH_RUNNER_UP_P = 0.18  # Dalila: runner-up probability that triggers the fr <-> ar second pass
+# Dalila's _FOREIGN_SCRIPT_RE: Cyrillic, Hebrew, Devanagari, kana, CJK, Hangul, Thai, Urdu-only letters.
+_FOREIGN_SCRIPT_RE = re.compile(r"[Ѐ-ӿ֐-׿ऀ-ॿ぀-ヿ一-鿿가-힯฀-๿ٹڈڑںہھےۓ]")
+_PROMPT_TOKEN_RE = re.compile(r"[A-Za-zÀ-ÖØ-öø-ÿ؀-ۿ]+")
 
 
 def beam_size() -> int:
@@ -148,23 +151,62 @@ class SttBusy(Exception):
     pass
 
 
-def _probe_language(model, audio_np) -> tuple[str, float]:
-    """Stage 1 (Dalila): lock the language to fr / ar / en on the first 6 s, no prompt."""
+def _restricted_probs(all_probs) -> dict[str, float]:
+    """Dalila: keep only fr / ar / en and renormalize, so margins are comparable."""
+    probs = {str(code).lower().strip(): float(p) for code, p in (all_probs or [])}
+    kept = {code: probs.get(code, 0.0) for code in _PROBE_LANGS}
+    total = sum(kept.values())
+    return {code: round(p / total, 4) for code, p in kept.items()} if total > 0 else {}
+
+
+def _probe_language(model, audio_np) -> tuple[str, float, dict[str, float]]:
+    """Stage 1 (Dalila): lock the language to fr / ar / en on the first 6 s, no prompt.
+    -> (language, its absolute probability, renormalized fr/ar/en map for the margin trigger)."""
     try:
         _lang, _p, all_probs = model.detect_language(audio_np[: 16000 * 6])
-        probs = {code: p for code, p in all_probs if code in _PROBE_LANGS}
+        probs = _restricted_probs(all_probs)
         if probs:
             best = max(probs, key=probs.get)
-            return best, float(probs[best])
+            return best, float(dict(all_probs or []).get(best, 0.0)), probs
     except Exception:
         log.debug("language probe failed; defaulting to fr", exc_info=True)
-    return "fr", 0.0
+    return "fr", 0.0, {"fr": 0.0}
 
 
-def _decode(model, audio_np, language: str):
+def looks_garbled(text: str, lang: str) -> bool:
+    """Dalila's _looks_garbled (voice.py 193-207): a decode in the wrong language. Foreign script, no letters, or
+    the wrong script for the decode language. (Dalila's last clause, its hallucination-phrase list, is not ported.)"""
+    if not text.strip() or _FOREIGN_SCRIPT_RE.search(text):
+        return True
+    letters = [c for c in text if c.isalpha()]
+    if not letters:
+        return True
+    arabic_share = sum(1 for c in letters if "؀" <= c <= "ۿ") / len(letters)
+    if lang == "ar" and arabic_share < 0.35:
+        return True
+    return lang in ("fr", "en") and arabic_share > 0.5
+
+
+def is_prompt_echo(text: str, prompt: Optional[str]) -> bool:
+    """Dalila's _is_prompt_echo (voice.py 458-467), as its code does it: at least 5 words in the output and 72 % or
+    more of them are prompt words (its docstring says "4+ consecutive tokens"; the code is a share, ported as is)."""
+    if not text or not prompt:
+        return False
+    t_tokens = _PROMPT_TOKEN_RE.findall(text.lower())
+    p_tokens = set(_PROMPT_TOKEN_RE.findall(prompt.lower()))
+    if len(t_tokens) < 5:
+        return False
+    return sum(1 for tok in t_tokens if tok in p_tokens) / len(t_tokens) >= 0.72
+
+
+def local_prompt(language: str) -> Optional[str]:
+    return STT_PROMPTS.get(language) if settings.whisper_prompt else None
+
+
+def _decode(model, audio_np, language: str, prompt: Optional[str] = None):
     segments, info = model.transcribe(audio_np, language=language, beam_size=beam_size(), best_of=1,
                                       word_timestamps=settings.whisper_word_timestamps, vad_filter=True,
-                                      condition_on_previous_text=False)
+                                      condition_on_previous_text=False, initial_prompt=prompt)
     segs = list(segments)  # lazy: decoding happens here
     text = " ".join(s.text.strip() for s in segs if s.text.strip()).strip()
     lps = [float(s.avg_logprob) for s in segs if getattr(s, "avg_logprob", None) is not None]
@@ -175,10 +217,15 @@ def _decode(model, audio_np, language: str):
 def transcribe_local(audio: bytes, language: Optional[str]) -> tuple[str, Optional[str], Optional[float]]:
     """-> (raw text, language decoded, probe probability or None when the language was forced).
 
-    language forced (tn/ar -> "ar", fr, en): one decode. None: stage-1 probe locks fr/ar/en; if pass 1 is poor
-    (mean logprob < -0.75 or no-speech > 0.65), WHISPER_SECOND_PASS re-decodes once in the runner-up language
-    inside WHISPER_RETRY_BUDGET_SECONDS and keeps the more confident one. Locked "ar" + WHISPER_MODEL_TN set
-    -> the Tunisian model (or the general one if it failed to load)."""
+    Forced language (tn / ar -> "ar"): one decode. None (the UI sends "auto" for fr / en): the stage-1 probe locks
+    fr / ar / en. Locked "ar" + WHISPER_MODEL_TN -> the Tunisian model (or the general one if it failed to load).
+    Every pass carries the finance initial_prompt (WHISPER_PROMPT). At most two decodes in all, as in Dalila:
+      - anti-echo: pass 1 repeats the prompt AND is poor (logprob < -0.75 or no-speech > 0.65) -> re-decode
+        without the prompt;
+      - second pass (auto only, WHISPER_SECOND_PASS): fr -> ar when ar's share >= 0.18 or pass 1 is poor (or
+        garbled), ar -> fr likewise, en -> ar when poor and ar >= 0.10; the winner is the higher mean logprob,
+        minus 1.0 for a decode that looks garbled.
+    Both retries only if WHISPER_RETRY_BUDGET_SECONDS leaves 1.15x the first decode."""
     if not _stt_slot.acquire(timeout=STT_WAIT_SECONDS):
         raise SttBusy()
     try:
@@ -186,25 +233,46 @@ def transcribe_local(audio: bytes, language: Optional[str]) -> tuple[str, Option
         t0 = time.perf_counter()
         audio_np = decode_audio(io.BytesIO(audio), sampling_rate=16000)
         model, name = whisper()
-        prob = None
+        prob, probs = None, {}
         locked = language
         if locked is None:
-            locked, prob = _probe_language(model, audio_np)
+            locked, prob, probs = _probe_language(model, audio_np)
         if locked == "ar" and (settings.whisper_model_tn or "").strip():
             model, name = whisper(lang_hint="tn")
+        prompt = local_prompt(locked)
         t1 = time.perf_counter()
-        text, lp, nsp = _decode(model, audio_np, locked)
+        text, lp, nsp = _decode(model, audio_np, locked, prompt)
         first = time.perf_counter() - t1
-        if (language is None and settings.whisper_second_pass and (lp < LOW_LOGPROB or nsp > HIGH_NO_SPEECH)
-                and settings.whisper_retry_budget_seconds - (time.perf_counter() - t0) > first * 1.15 + 0.1):
-            alt_lang = _RUNNER_UP[locked]
-            try:
-                alt_text, alt_lp, _ = _decode(model, audio_np, alt_lang)
-                if alt_text and alt_lp > lp:
-                    text, locked = alt_text, alt_lang
-            except Exception:
-                log.debug("second pass (%s) failed; keeping pass 1", alt_lang, exc_info=True)
-        log.info("local STT %s, lang %s, beam %d: %d ms", name, locked, beam_size(),
+        passes = 1
+
+        def can_retry() -> bool:
+            return passes < 2 and settings.whisper_retry_budget_seconds - (time.perf_counter() - t0) > first * 1.15 + 0.1
+
+        echo = is_prompt_echo(text, prompt)
+        if echo and (lp < LOW_LOGPROB or nsp > HIGH_NO_SPEECH) and can_retry():
+            text, lp, nsp = _decode(model, audio_np, locked, None)
+            passes, echo = passes + 1, False
+            log.info("local STT: prompt echo, re-decoded without the prompt")
+        if language is None and settings.whisper_second_pass and can_retry():
+            garbled = looks_garbled(text, locked)
+            low = lp < LOW_LOGPROB or nsp > HIGH_NO_SPEECH or garbled
+            runner = None
+            if locked == "fr" and (probs.get("ar", 0.0) >= CODE_SWITCH_RUNNER_UP_P or low):
+                runner = "ar"
+            elif locked == "ar" and (probs.get("fr", 0.0) >= CODE_SWITCH_RUNNER_UP_P or low):
+                runner = "fr"
+            elif locked == "en" and (low or echo) and probs.get("ar", 0.0) >= 0.10:
+                runner = "ar"
+            if runner:
+                try:
+                    alt_text, alt_lp, _ = _decode(model, audio_np, runner, local_prompt(runner))
+                    passes += 1
+                    alt_score = alt_lp - (1.0 if looks_garbled(alt_text, runner) else 0.0)
+                    if alt_text and alt_score > lp - (1.0 if garbled else 0.0):
+                        text, locked = alt_text, runner
+                except Exception:
+                    log.debug("second pass (%s) failed; keeping pass 1", runner, exc_info=True)
+        log.info("local STT %s, lang %s, beam %d, %d pass(es): %d ms", name, locked, beam_size(), passes,
                  int((time.perf_counter() - t0) * 1000))
     finally:
         _stt_slot.release()
@@ -221,7 +289,7 @@ class GroqSttError(Exception):
 
 _LANG_NAMES = {"arabic": "ar", "french": "fr", "english": "en"}
 
-# T1.1: with the language, a short prompt in the visitor's words biases Whisper toward the finance vocabulary it
+# T1.1 (Groq and local): with the language, a short prompt in the visitor's words biases Whisper toward the finance vocabulary it
 # otherwise mishears (كريدي heard كريد / كريجي, دينار heard دينارن). Vocabulary only, no sentence to echo back.
 STT_PROMPTS = {
     "ar": "كريدي، قرض، سلفة، توفير، تأمين صحي، محفظة، دينار، مية، ألف، مليون، في الشهر",
