@@ -99,3 +99,25 @@ Exclusions (avec la raison) : autre catégorie que celle demandée ; offre rése
 - Aucun produit n'est identifié « micro-assurance » par les compagnies.
 - Notifications dans l'application seulement (fonction `deliver_externally` prête pour un fournisseur SMS).
 - Pas d'authentification client (démo) : un numéro suffit pour ouvrir un espace.
+
+
+## Assistant Salima (service de Hadded)
+
+Le chatbot d'inclusion financière de Hadded est intégré à la racine du dépôt (`assistant/`, `data/seed/`, lexiques,
+`capture_seed.py`, `check_providers.py`). Détails : `README_ASSISTANT.md`, `INTEGRATION.md`, `STATE.md`.
+
+| Service | Port | Lancé par |
+| --- | --- | --- |
+| Plateforme Django (API, données) | 8000 | `DEMARRER_FINALL.bat` |
+| Assistant FastAPI (Salima) | 8765 | `DEMARRER_FINALL.bat`, si `.venv` existe à la racine |
+| Site React | 5173 | `DEMARRER_FINALL.bat` |
+
+Installation de l'assistant (une fois), depuis la racine du dépôt :
+
+    python -m venv .venv
+    .venv\Scripts\python.exe -m pip install -r requirements.txt
+    copy .env.example .env
+
+Sans clé dans `.env`, l'assistant répond avec ses gabarits ; avec une clé Groq ou Claude, il reformule.
+Le site joint l'assistant par son proxy (`frontend/vite.config.js`) : `/assistant/chat`, `/api/voice/stt`,
+`/api/voice/tts`, et `/assistant-health` vers `/health`. Vérification : `python check_providers.py --preflight`.

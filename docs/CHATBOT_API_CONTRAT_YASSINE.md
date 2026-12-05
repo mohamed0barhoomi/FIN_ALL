@@ -665,3 +665,13 @@ POST /assistant/chat
 - `search_products` accepts `kashy=true`, and so does `GET /api/products/?kashy=true`. Today 4 products qualify: the borrower insurance of CARTE VIE, STAR, MAE and MAGHREBIA VIE.
 - **This is a team rule, not something the insurers publish.** A product qualifies if it is borrower insurance (`credit-life`), sold directly by an FTUSA insurer, and not reserved to one lender's loans. The rule is in `lloyd-backend/offers/kashy.py`.
 - **How the bot should phrase it:** "this insurance can cover a Kashy microcredit, through a Kashy / insurer partnership; ask the agency". Never "Kashy is a partner of X".
+
+
+## 12. Contrat effectif avec l'assistant de Hadded (branche `integration`)
+
+- Port **8765**. Le site appelle `POST /assistant/chat` avec `{message, lang: "auto", session_id, mode, secure, stt}`.
+- Réponse lue : `reply_text`, `choices` (boutons cliquables), `products` (cartes vers `/produits/{product_id}`),
+  `data_source` / `data_snapshot_at` (« Copie locale de la plateforme » quand `cache`), `lang`, `script`.
+- Voix : enregistrement du micro jusqu'au silence puis `POST /api/voice/stt` (Whisper) ; lecture par `POST /api/voice/tts`
+  (voix neuronale), voix locale du navigateur en repli. En mode sécurisé (`/health` → `secure_mode`), aucune requête
+  TTS n'est envoyée, la voix locale du navigateur parle et Salima l'indique sous la réponse.

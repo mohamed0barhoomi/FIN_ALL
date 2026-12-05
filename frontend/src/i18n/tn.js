@@ -683,6 +683,15 @@ const TN = {
   "Les {n} agences les plus proches de vous": "{n} وكالات الأقرب ليك",
   "{n} agence": "{n} وكالة",
   "Aucun numéro publié.": "حتى نومرو موش منشور.",
+  "Voix du serveur coupée en mode sécurisé : le texte devrait sortir de la machine. La réponse a été produite localement.": "صوت السيرفور مسكّر في الوضع المحمي : النص كان باش يخرج من الماشينة. الجواب تعمل هوني، محلياً.",
+  "Voix indisponible hors ligne. La réponse a été produite localement.": "الصوت موش متوفّر من غير إنترنت. الجواب تعمل محلياً.",
+  "Salima écoute ce que vous avez dit…": "سليمة تسمع في اللي قلتو…",
+  "Salima parle…": "سليمة تحكي…",
+  "La reconnaissance vocale est occupée, réessayez.": "فهم الصوت مشغول توّا، عاود.",
+  "Je n'ai pas pu transcrire votre voix. Réessayez ou écrivez votre question.": "ما نجّمتش نفهم صوتك. عاود ولا اكتب سؤالك.",
+  "Mode sécurisé": "الوضع المحمي",
+  "Copie locale de la plateforme": "نسخة محلية من المنصّة",
+  "Réponses proposées": "أجوبة مقترحة",
 }
 
 export default TN

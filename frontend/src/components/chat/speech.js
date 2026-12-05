@@ -17,15 +17,18 @@ export function speechSupport() {
 /** Texte lisible à voix haute : sans liens, sans balises de mise en forme. */
 export function cleanForSpeech(text) {
   return (text || '')
+    .split('\n').filter((line) => !/^\s*(Source\s*:|El masdar\s*:|المصدر\s*:)/.test(line)).join('\n')
+    .replace(/\[(exemple fictif|fictitious example|mithel wahmi|مثال وهمي)\]/g, '')
     .replace(/https?:\/\/\S+/g, '')
     .replace(/[*_#`>|[\]]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
 
-export function pickVoice(lang) {
+export function pickVoice(lang, localOnly = false) {
   if (!speechSupport().speak) return null
-  const voices = window.speechSynthesis.getVoices()
+  // localOnly (mode sécurisé) : seulement les voix calculées sur cette machine (les voix « Google » sont distantes).
+  const voices = window.speechSynthesis.getVoices().filter((v) => !localOnly || v.localService)
   const wanted = lang === 'tn' ? ['ar-tn', 'ar'] : ['fr-fr', 'fr']
   for (const w of wanted) {
     const found = voices.filter((v) => v.lang.toLowerCase().replace('_', '-').startsWith(w))
@@ -46,12 +49,13 @@ export function warmUpVoices() {
  * Lit `text` avec la synthèse du navigateur. La bouche suit le rythme de la parole :
  * impulsion à chaque mot (événement boundary) et oscillation syllabique entre les mots.
  */
-export function speak(text, lang, { mouth, onStart, onEnd } = {}) {
+export function speak(text, lang, { mouth, onStart, onEnd, localOnly = false } = {}) {
   const spoken = cleanForSpeech(text)
   if (!speechSupport().speak || !spoken) { onEnd?.(); return { cancel() {} } }
   const synth = window.speechSynthesis
   const u = new SpeechSynthesisUtterance(spoken)
-  const voice = pickVoice(lang)
+  const voice = pickVoice(lang, localOnly)
+  if (localOnly && !voice) { onEnd?.(); return { cancel() {} } }
   if (voice) u.voice = voice
   u.lang = voice?.lang || LOCALES[lang] || 'fr-FR'
   u.rate = 1.02

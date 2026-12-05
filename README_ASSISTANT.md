@@ -1,3 +1,7 @@
+> **Dans le dépôt intégré (branche `integration`)** : l'assistant tourne sur le port **8765** (le Django de la plateforme
+> occupe 8000), lancé par `DEMARRER_FINALL.bat`. Le site (`frontend/`) le joint par son proxy : `/assistant/chat`,
+> `/api/voice/*` et `/assistant-health`. Son interface de test d'origine est dans `assistant-ui/`.
+
 # FinAll — assistant conversationnel
 
 Un chatbot d'inclusion financière pour la Tunisie. Il répond en derja (écriture arabe ou arabizi), en arabe, en

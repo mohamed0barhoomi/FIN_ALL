@@ -35,6 +35,18 @@ echo [5/6] Lancement du backend...
 echo --- backend lance >> "%LOG%"
 start "FinAll backend - ne pas fermer" cmd /k ""%PY%" manage.py runserver"
 
+echo [Assistant] Lancement de l'assistant (Salima, port 8765)...
+cd /d "%ROOT%"
+if exist "%ROOT%.venv\Scripts\python.exe" (
+  if not exist "%ROOT%.env" copy "%ROOT%.env.example" "%ROOT%.env" >nul
+  echo --- assistant lance >> "%LOG%"
+  start "FinAll assistant (Salima) - ne pas fermer" cmd /k ""%ROOT%.venv\Scripts\python.exe" -m uvicorn assistant.api:app --port 8765 --host 127.0.0.1"
+) else (
+  echo [INFO] Assistant non installe : python -m venv .venv puis .venv\Scripts\python.exe -m pip install -r requirements.txt
+  echo [INFO] En attendant, Salima affiche "assistant indisponible".
+  echo [INFO] assistant non installe >> "%LOG%"
+)
+
 cd /d "%ROOT%frontend"
 echo --- node >> "%LOG%"
 where node >> "%LOG%" 2>&1
@@ -56,5 +68,6 @@ echo OK >> "%LOG%"
 echo.
 echo Site : http://localhost:5173
 echo API  : http://localhost:8000/api/docs/
-echo Pour arreter : fermez les fenetres "FinAll backend" et "FinAll frontend".
+echo Assistant : http://localhost:8765/health
+echo Pour arreter : fermez les fenetres "FinAll backend", "FinAll assistant" et "FinAll frontend".
 pause
