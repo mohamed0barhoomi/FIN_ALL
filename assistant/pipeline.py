@@ -176,13 +176,16 @@ def log_unanswered(message: str, session_id: str, kind: str, lang: str) -> None:
 
 # ------------------------------------------------------------------ the turn
 
-def chain() -> list:
+def chain(secure: bool = False) -> list:
     """Providers to try, in order, before the template (always the last resort, outside the chain).
+
+    Secure mode (SECURE_MODE=on or the request's `secure`) -> no cloud provider at all: nothing typed leaves the
+    machine. Until Phase 5 brings the local model, that means the template.
 
     FORCE_PROVIDER=template -> none: exactly the no-model demo. Empty or groq -> Groq when key and model are
     set. local / claude arrive in Phases 5 and 7 (Phase 5's policy.py replaces this function).
     """
-    if settings.force_provider == "template":
+    if settings.force_provider == "template" or settings.secure_mode or secure:
         return []
     if settings.force_provider in ("", "groq"):
         groq = groq_provider()
@@ -231,7 +234,7 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
                 log_unanswered(message, session_id, "besoin_sans_fiche", lang)
                 reply = template.simple("sans_source", style, with_type_choices=True)
             else:
-                reply, provider = _generate(pack, style)
+                reply, provider = _generate(pack, style, secure=req.secure)
     elif kind == "notion":
         pack = build_facts("notion", session.need, lang=lang, script=script, query=message, show_fictitious=show)
         session.topic = next((c for n in pack.notions if (c := discovery.notion_categorie(n))), session.topic)
@@ -239,7 +242,7 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
         if pack.empty:
             reply = template.simple("inconnu", style, with_type_choices=True)
         else:
-            reply, provider = _generate(pack, style, categorie=session.topic)
+            reply, provider = _generate(pack, style, categorie=session.topic, secure=req.secure)
     elif kind == "hors_sujet":
         reply = template.simple("refus", style, with_type_choices=True)
     elif kind in ("greet", "thanks", "wellbeing", "meta"):
@@ -257,10 +260,10 @@ def handle_turn(req: ChatRequest) -> ChatResponse:
     return ChatResponse(session_id=session_id, lang=lang, script=script, provider=provider, **reply.model_dump())
 
 
-def _generate(pack, style: Style, categorie: Optional[Categorie] = None) -> tuple[Reply, str]:
+def _generate(pack, style: Style, categorie: Optional[Categorie] = None, secure: bool = False) -> tuple[Reply, str]:
     """(reply, provider name). The first provider whose reply passes the validator wins; else the template."""
     if style in settings.model_style_set:
-        for p in chain():
+        for p in chain(secure):
             try:
                 out = generation.generate(p, pack, style, timeout=settings.model_timeout_seconds, categorie=categorie)
             except Exception:

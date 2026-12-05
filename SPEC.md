@@ -129,6 +129,10 @@ they carry the quality of the whole system.
 - GET /catalogue (respects SHOW_FICTITIOUS), GET /health: status, llm_mode, secure_mode,
   show_fictitious, providers, and a `fiches` section (loaded/rejected counts and each rejected id
   with its reason, from `store.fiches_report()`)
+- POST /api/voice/stt (Phase 4'): multipart field `audio`, transcribed locally by faster-whisper,
+  kept in memory only. Out: ok, text, raw_text, detected_lang, language_probability, script.
+- POST /api/voice/tts (Phase 4'): in text, lang (tn|ar|fr|en), script, secure; out MP3 (edge-tts).
+  Refused with 403 when SECURE_MODE is on or `secure` is true: edge-tts sends the text to Microsoft.
 - The UI draws offer cards and source chips from the returned IDs, never from the model's text, so
   a source cannot be invented.
 

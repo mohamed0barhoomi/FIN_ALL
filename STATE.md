@@ -3,11 +3,11 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, Groq model step built (not yet measured); plan changed by user: frontend + voice next.
+Last updated: 2026-12-05, Phase 4' frontend + voice built (awaiting the user's screen review).
 
 ## Current phase
 
-**Phase 0–3 — DONE (accepted). Groq model step — BUILT, tested offline, NOT measured on Groq** (no key yet). **Order changed by the user:** Phase 4' frontend chat with voice (in progress) → local model + router + secure mode → Groq measurement → Claude. Golden tests are cut.
+**Phase 0–3 — DONE (accepted). Groq model step — BUILT, tested offline, NOT measured on Groq** (no key yet). **Order changed by the user:** Phase 4' frontend chat with voice (DONE, awaiting the user's screen review) → local model + router + secure mode → Groq measurement → Claude. Golden tests are cut.
 
 Groq, when the key is filled: run `.\.venv\Scripts\python.exe -m assistant.measure_groq`, write the per-style result here (Arabizi especially), and drop a failing style from MODEL_STYLES in .env — a measured result, not a defect. Until GROQ_API_KEY and GROQ_MODEL are both set, chain() is empty and every reply is the template.
 
@@ -17,7 +17,20 @@ The demo works end to end with no model: `D:\Hackathon\Hackathon 3 FinAll\assist
 
 Before the real demo (user): fill the real fiches, run the pre-flight check, then set `SHOW_FICTITIOUS=false` in `.env` (the line is in `.env.example`; add it to `.env` by hand — the agent never touches `.env`), restart, and check `/health` shows `"show_fictitious": false`.
 
+**Rollback point before Phase 4' (frontend + voice):** ebb8db0 (205 passed).
+
+Run the demo screen (two shells, both starting with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'`):
+
+    .\.venv\Scripts\python.exe -m uvicorn assistant.api:app --port 8000 --host 127.0.0.1
+    Set-Location frontend; npx vite --port 5173 --host 127.0.0.1      # then open http://127.0.0.1:5173
+
 ## Known limits (accepted, not tonight)
+
+- **Voice, measured:** faster-whisper small transcribes a synthetic Derja sentence "نحب كريدي ب ثلاثة آلاف دينار" as "نحن كريد بثلاثة ألف دينارن", which the pipeline does not understand (French: exact). Chrome's recognizer (ar-TN) is used outside secure mode; in secure mode whisper small is the only path. Options, not done: finance STT corrections in our own module (كريد -> كريدي…), or whisper "medium" (slower on CPU). Measure with real voices on the demo laptop.
+- Arabizi replies are read by the ar-TN voice after Dalila's arabizi_to_arabic, which transliterates only part of the words (the rest is read as Latin).
+- In secure mode the browser voice is restricted to voices installed on the device (`localService`); with no local voice for the language the reply stays written. Chrome on Windows usually has local fr/en voices; Arabic depends on the installed Windows voices.
+- Before an offline / secure-mode demo, run one /api/voice/stt call while online: the first load downloads whisper small (~0.5 GB) into the Hugging Face cache.
+- PyAV is pinned `av<19`: faster-whisper 1.2.1 passes `metadata_errors` to av.open(), removed in PyAV 19 (found by the real smoke run).
 
 - "deux mille" / "trois mille dinars" (number words) are not read as amounts; digits, "3 mille", "3k", "3 alef", "٣ آلاف" are. Accepted by the user.
 - **No `resume_en`.** English visitors get English framing sentences + the French summary, with one line saying the detail is in French. Adding resume_en = 30 more hand-written fields.
@@ -109,6 +122,13 @@ Phase 4 (Groq model step; scope agreed with the user, six additions):
 - Observability: GET /health `model` (calls, retries, accepted, rejected by reason, by style, tokens today), `providers`, `force_provider`, `model_styles`; logs/usage.jsonl one row per call (provider, model, prompt/completion tokens, latency, outcome); pytest prints a one-line model-step summary.
 - Guarantees: FORCE_PROVIDER=template -> chain() empty (exact no-model demo); conftest forces it for every test, so no test reaches the network. MODEL_STYLES lists the styles the model may write.
 - Verified: `pytest -q` -> 205 passed (41 new in test_model.py, incl. the real SDK through an httpx2 MockTransport for 200/429/5xx/4xx/timeout). Mutation check: removing the script check fails 3 tests, removing the small-integer whitelist fails 2.
+
+Phase 4' — frontend chat with voice (order changed by the user):
+- `frontend/` Vite 6 + React 18, plain CSS: message list, input capped at 2000 (maxLength + slice, so the 422 cannot be reached), offer cards and notion cards with source chips drawn from offer_ids/notion_ids + GET /catalogue (source lines hidden from the bubble when cards are shown), RTL bubbles for Arabic script, choices as buttons sending their own label, provider badge, "exemple fictif" badge from fictif_ids, language selector (auto/tn/fr/en/ar), read-aloud toggle, replay button, secure-mode badge.
+- Copied from Dalila: `lib/voiceResult.js`, `i18n/languages.js` (verbatim); `hooks/useVoice.js` and http/transcribe/synthesize of `services/api.js` (adapted: browser recognizer first, MediaRecorder -> /api/voice/stt as fallback and on recognizer network errors; silence detection, 30 s cap, speech queue, autoplay replay kept).
+- Backend `assistant/voice.py` + routes in `assistant/api.py`: POST /api/voice/stt reads the request body in memory with a 10 MB cap and parses the multipart with the stdlib email parser (Starlette's UploadFile spools > 1 MB to a temp file on disk); faster-whisper small, cpu int8, language=None, vad_filter, then derja.clean_stt_tunisian_terms; one transcription at a time (STT_BUSY after 15 s); model loaded lazily, warmed in a background thread at startup (STT_WARMUP). POST /api/voice/tts: edge-tts MP3, in-memory LRU (128) keyed by (voice, sha256(text)); voices tn ar-TN-ReemNeural, ar ar-SA-ZariyahNeural, fr fr-FR-DeniseNeural, en en-US-JennyNeural; Arabizi transliterated for the Tunisian voice.
+- Privacy: secure mode (SECURE_MODE=on, or the request's `secure`) -> the frontend never uses the browser recognizer (MediaRecorder to our faster-whisper only), never asks edge-tts, and speaks only with local browser voices; the backend refuses /api/voice/tts with 403. Also `pipeline.chain(secure)` returns no cloud provider in secure mode (nothing typed goes to Groq; Phase 5 adds the local model). Microphone consent asked once (localStorage), stating where the audio goes (Google for the browser recognizer, our server otherwise) and that it is not kept, plus where read-aloud text goes.
+- Verified: `pytest -q` -> 221 passed (test_voice.py: audio in memory only — Starlette's SpooledTemporaryFile made to fail —, oversized audio 413 before transcription, bad requests, busy/failed reported, TTS mp3, TTS refused in secure mode and for a secure request without calling edge-tts, browser fallback on TTS failure, Arabizi transliterated, voices, LRU cache bounded; test_model.py: secure mode -> no cloud provider). `npm run build` OK. Live run through the Vite proxy: demo 3 turns (bare "3000" -> OFF-002), real edge-tts 1.3 s, real faster-whisper 3.3 s, TTS 403 in secure.
 
 ## Commands
 

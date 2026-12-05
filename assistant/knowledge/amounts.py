@@ -65,7 +65,10 @@ _DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890
 _THOUSAND_WORD = r"(?:alef|alf|alaf|ellef|ألف|الف|آلاف|الاف|ألاف|الآف)"
 _N_THOUSAND_RE = re.compile(r"(?<![\w.,])(\d+(?:[.,]\d+)?)\s*" + _THOUSAND_WORD + r"(?!\w)", re.I)
 _ONE_THOUSAND_RE = re.compile(r"(?<![\w\d])" + _THOUSAND_WORD + r"(?=\s+(?:dinars?|dt|tnd|دينار|دنانير|د\.?\s?ت)(?!\w))", re.I)
-_NEGATIVE_RE = re.compile(r"(?:^|[^\d\s])\s*[-−–]\s*$")  # "-500", "credit -500"; not the dash of "500-1000"
+# "-500", "credit -500" are negative; the dash of "500-1000" (range) and of "ب-3000" (Whisper writes the Arabic
+# preposition bi- with a hyphen) are not: a minus sign follows a space, punctuation or the start, never a letter
+# or a digit.
+_NEGATIVE_RE = re.compile(r"(?:^|[^\w])[-−–]\s*$")
 
 # A bare answer to an amount question (Dalila discovery._BARE, plus thousands words and an optional unit
 # and period): "3000", "3 000", "3 mille", "3k", "3 alef", "٣٠٠٠", "3000 dinar", "50 fel chhar".

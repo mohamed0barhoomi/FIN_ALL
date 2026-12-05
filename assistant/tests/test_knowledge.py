@@ -317,3 +317,8 @@ def test_thousands_words_and_signs_in_full_sentences(text, total):
 
 def test_a_range_dash_is_not_a_minus_sign():
     assert extract_amounts("un crédit de 500-1000 dinars").montant_total_dt is not None
+
+
+def test_a_hyphen_after_a_letter_is_not_a_minus_sign():
+    # faster-whisper writes the Arabic preposition bi- with a hyphen: "ب-3000 دينار" is 3000, not -3000.
+    assert extract_amounts("نحب كريدي ب-3000 دينار").montant_total_dt == 3000.0

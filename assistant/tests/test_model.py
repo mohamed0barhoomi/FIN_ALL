@@ -56,7 +56,7 @@ def client(monkeypatch):
 @pytest.fixture
 def plug(monkeypatch):
     def _plug(fake):
-        monkeypatch.setattr(pipeline, "chain", lambda: [fake])
+        monkeypatch.setattr(pipeline, "chain", lambda secure=False: [] if secure else [fake])
         return fake
     return _plug
 
@@ -325,3 +325,20 @@ def test_adapter_maps_timeouts():
     with pytest.raises(ProviderError) as e:
         _provider(handler).complete("sys", "{}", timeout=5)
     assert e.value.reason == "timeout"
+
+
+def test_secure_mode_never_uses_a_cloud_provider(monkeypatch):
+    """We claim confidentiality on stage: in secure mode nothing typed goes to Groq (Phase 5 adds the local model)."""
+    monkeypatch.setattr(settings, "groq_api_key", "gsk_test_not_real")
+    monkeypatch.setattr(settings, "groq_model", "some-model")
+    monkeypatch.setattr(settings, "force_provider", "")
+    assert [p.name for p in pipeline.chain()] == ["groq"]
+    assert pipeline.chain(secure=True) == []
+    monkeypatch.setattr(settings, "secure_mode", True)
+    assert pipeline.chain() == []
+
+
+def test_a_secure_request_gets_the_template(client, plug):
+    fake = plug(Fake(ok("Ce microcrédit va de 500 à 5000 DT.")))
+    r = client.post("/assistant/chat", json={"message": CREDIT_FR, "secure": True}).json()
+    assert r["provider"] == "template" and r["offer_ids"] == ["OFF-002"] and fake.calls == []

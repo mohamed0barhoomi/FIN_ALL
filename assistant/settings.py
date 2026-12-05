@@ -49,12 +49,15 @@ class Settings(BaseSettings):
     # API
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
+    # Voice: load faster-whisper in the background at startup (off = load on the first /api/voice/stt call)
+    stt_warmup: bool = True
+
     @field_validator(
         "llm_mode", "secure_mode", "force_provider",
         "ollama_base_url", "claude_model", "daily_token_budget",
         "groq_base_url", "model_timeout_seconds", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
-        "show_fictitious", "unanswered_log_path", "cors_origins",
+        "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",
         mode="before",
     )
     @classmethod
