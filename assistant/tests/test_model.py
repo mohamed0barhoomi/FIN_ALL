@@ -342,3 +342,29 @@ def test_a_secure_request_gets_the_template(client, plug):
     fake = plug(Fake(ok("Ce microcrédit va de 500 à 5000 DT.")))
     r = client.post("/assistant/chat", json={"message": CREDIT_FR, "secure": True}).json()
     assert r["provider"] == "template" and r["offer_ids"] == ["OFF-002"] and fake.calls == []
+
+
+# ------------------------------------------------------------------ reply length (padding)
+
+def test_padding_is_rejected_as_too_long():
+    from assistant.guard.validate import length_limit
+    o = next(x for x in load_offres() if x.id == "OFF-002")
+    limit = length_limit("arabizi", [o])
+    assert limit == 2 * len(o.resume_arabizi.strip()) + 40
+    padded = (o.resume_arabizi.strip() + " ") * 3
+    with pytest.raises(Rejected) as e:
+        validate(ModelOutput(**ok(padded)), style="arabizi", offers=[o], notions=[], need=None)
+    assert e.value.reason == "too_long"
+
+
+def test_a_reply_as_long_as_its_summary_passes_the_length_check():
+    from assistant.guard.validate import check_length
+    o = next(x for x in load_offres() if x.id == "OFF-002")
+    check_length(o.resume_fr, "fr", [o])
+    check_length(o.resume_fr + " " + o.resume_fr, "fr", [o])  # double: still allowed
+
+
+def test_the_cap_and_the_prompt_ask_for_short_replies():
+    from assistant.providers.openai_compat import MAX_COMPLETION_TOKENS
+    assert MAX_COMPLETION_TOKENS <= 160
+    assert "At most three short sentences" in generation.system_prompt()

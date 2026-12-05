@@ -7,6 +7,9 @@ contains:
 - numbers: a number is allowed if it appears in the fiches sent (fields, summaries, names, source), in the
   visitor's own stated amounts, is an integer <= 10 ("2 offres", "1er"), or is the current year. Anything else
   is an invented figure. Digits used as Arabizi letters (n7eb, 3ardh, 9addeh) are not numbers;
+- length: a reply body longer than MAX_LENGTH_RATIO x the summaries it is based on (the summary in the reply's
+  style of each fiche shown, + LENGTH_SLACK characters for the one "why it fits" / tie question sentence) is
+  padding: rejected as too_long. Padding has no other signature the validator can see;
 - script: Arabic-script style -> mostly Arabic letters; fr / en / arabizi -> that language as language.py
   reads it. Never loosened to make a style pass: a style that keeps failing goes back to the template
   (settings.model_styles), as a measured result.
@@ -21,6 +24,11 @@ from typing import Iterable, Optional
 from assistant.knowledge.store import Need, Notion, Offre
 from assistant.lang.language import detect_language_and_script
 from assistant.providers.base import ModelOutput
+
+
+MAX_LENGTH_RATIO = 2.0
+LENGTH_SLACK = 40
+_SUMMARY_FIELD = {"fr": "resume_fr", "en": "resume_fr", "ar": "resume_derja_ar", "arabizi": "resume_arabizi"}
 
 
 class Rejected(Exception):
@@ -119,6 +127,20 @@ def _strip_names(text: str, fiches: Iterable[Offre | Notion]) -> str:
     return _ID_RE.sub(" ", text)
 
 
+def length_limit(style: str, fiches: Iterable[Offre | Notion]) -> int:
+    base = sum(len(getattr(f, _SUMMARY_FIELD.get(style, "resume_fr")).strip()) for f in fiches)
+    return int(base * MAX_LENGTH_RATIO) + LENGTH_SLACK
+
+
+def check_length(text: str, style: str, fiches: Iterable[Offre | Notion]) -> None:
+    fiches = list(fiches)
+    if not fiches:
+        return
+    limit, got = length_limit(style, fiches), len(text.strip())
+    if got > limit:
+        raise Rejected("too_long", f"{got} characters, limit {limit}")
+
+
 def check_script(text: str, style: str, fiches: Iterable[Offre | Notion]) -> None:
     body = _strip_names(text, fiches)
     ar = len(_ARABIC_LETTER.findall(body))
@@ -149,6 +171,7 @@ def validate(out: ModelOutput, *, style: str, offers: list[Offre], notions: list
     m = _PRESSURE_RE.search(out.reply_text)
     if m:
         raise Rejected("pressure_wording", m.group(0))
+    check_length(out.reply_text, style, [*offers, *notions])
     check_script(out.reply_text, style, [*offers, *notions])
     allowed = allowed_numbers([*offers, *notions], need, extra_numbers)
     unknown = [n for n in numbers_in(out.reply_text) if n not in allowed]

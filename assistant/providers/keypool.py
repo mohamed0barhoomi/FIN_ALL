@@ -116,6 +116,14 @@ class Cle:
     __str__ = __repr__
 
 
+def _error_code(e) -> str:
+    """Groq's machine-readable error code ("json_validate_failed"...): never the message, never a key."""
+    body = getattr(e, "body", None)
+    err = body.get("error", body) if isinstance(body, dict) else None
+    code = err.get("code") if isinstance(err, dict) else None
+    return str(code)[:60] if code else ""
+
+
 def _make_client(api_key: str, base_url: str):
     from openai import OpenAI
     return OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
@@ -238,8 +246,9 @@ class KeyPool:
                 self._note(key, label, error=str(e.status_code))
                 continue
             except openai.APIStatusError as e:  # 400 / 404 / 413: the request, not the key
-                self._note(key, label, error=str(e.status_code))
-                raise KeysUnavailable("http_error", f"HTTP {e.status_code}") from None
+                code = _error_code(e)
+                self._note(key, label, error=f"{e.status_code} {code}".strip())
+                raise KeysUnavailable("http_error", f"HTTP {e.status_code} {code}".strip()) from None
             result = raw.parse()
             n = getattr(getattr(result, "usage", None), "total_tokens", 0) or 0
             with self._lock:

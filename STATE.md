@@ -7,6 +7,8 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
+**Reply length cap — DONE, 550 passed.** MAX_COMPLETION_TOKENS=160, at most three sentences in system.md, validator too_long (2 x the summaries + 40). Live Groq, demo stories: prompt ~660, completion ~110 tokens per call (was 670 + 397). Open: at 160, 4 / 20 gpt-oss calls are cut (400 json_validate_failed -> template); 220 measured 19 / 20. SPEC "Model output and validator" does not yet list too_long (needs approval).
+
 **Six live-run fixes — DONE, 547 passed.** Rollback before them: 40819be (check_providers.py committed separately in 75b6e21). SPEC.md updated with the approved text (previous round + this one). No switch for fixes 1, 2 and 4 (user).
 1. Relevance floor: a notion is served only when one of its OWN keywords is in the message; a family-only match gets `notion_absente` (names the missing subject, the family we cover, buttons). "ahkili 3ala les micro assurances" and "chnya lfar9 mabinet micro assurance w assurance 3adiya" no longer return NOT-002.
 2. The routing model writes no text: schema = intent, notion_id, categorie (enums). "unclear" + family -> template `clarifier_famille`, in the visitor's style.

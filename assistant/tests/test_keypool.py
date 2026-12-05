@@ -190,9 +190,9 @@ def test_no_wait_beyond_groq_wait_max():
 
 def test_proactive_tpm_check_skips_a_key_about_to_breach():
     pool, groq, clock = make_pool(2)
-    groq.behaviour[1] = lambda req: _chat_ok(tokens=5800, limit="6000")
-    assert chat(pool).key_index == 1  # learns TPM 6000, 5800 used this minute
-    assert chat(pool).key_index == 2  # 5800 + the estimate (> 400) would breach key 1's TPM
+    groq.behaviour[1] = lambda req: _chat_ok(tokens=5900, limit="6000")
+    assert chat(pool).key_index == 1  # learns TPM 6000, 5900 used this minute
+    assert chat(pool).key_index == 2  # 5900 + the estimate (> MAX_COMPLETION_TOKENS = 160) would breach key 1's TPM
     clock.t += 61
     assert chat(pool).key_index == 1
 

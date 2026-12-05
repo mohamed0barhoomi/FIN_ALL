@@ -18,7 +18,7 @@ from assistant.providers.base import Completion, ProviderError
 from assistant.providers.keypool import KeyPool, KeysUnavailable, get_pool
 from assistant.settings import settings
 
-MAX_COMPLETION_TOKENS = 400
+MAX_COMPLETION_TOKENS = 160  # three short sentences + JSON; gpt-oss counts its reasoning here too
 
 
 def response_format(schema: Optional[dict]) -> dict:
