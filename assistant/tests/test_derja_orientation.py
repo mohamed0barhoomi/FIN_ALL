@@ -104,3 +104,7 @@ def test_derja_with_more_french_letters_is_answered_in_derja(client, message):
 
 def test_whispers_salama_salama_is_a_greeting(client):
     assert say(client, "السلامة السلامة")["reply_text"].startswith("أهلا!")
+
+
+def test_whispers_salama_greeting_is_answered_in_derja(client):
+    assert say(client, "السلامة السلامة")["lang"] == "tn"
