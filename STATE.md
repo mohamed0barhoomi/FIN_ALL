@@ -9,7 +9,7 @@ Last updated: 2026-12-05, post-Phase-3 review fixes (Phase 3 accepted).
 
 **Phase 0–3 — DONE (accepted). Post-Phase-3 review fixes — DONE.** Next: **Phase 4** (Groq provider) — agree its scope with the user first.
 
-**Rollback point (last green commit, no model at all):** ROLLBACK_HASH_PLACEHOLDER. If anything after it breaks the demo: `git checkout ROLLBACK_HASH_PLACEHOLDER -- assistant/` and rerun `pytest -q`.
+**Rollback point (last green commit, no model at all):** a09b84f. If anything after it breaks the demo: `git checkout a09b84f -- assistant/` and rerun `pytest -q`.
 
 The demo works end to end with no model: `D:\Hackathon\Hackathon 3 FinAll\assistant\tests\test_demo_script.py` is the guard — **keep it green until the demo.** When the real fiches replace the samples, change `EXPECTED_OFFER` / `EXPECTED_NOTION` in it to the real microcredit fiche ids.
 
