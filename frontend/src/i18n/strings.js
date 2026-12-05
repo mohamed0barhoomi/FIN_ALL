@@ -158,3 +158,40 @@ export const EXAMPLES = [
 export function strings(lang) {
   return STRINGS[lang] || STRINGS.fr;
 }
+
+// Speech-to-text path, named in the consent and while recording: the visitor must know where the audio goes.
+// groq_whisper: the audio is sent to Groq (an external service); faster_whisper: it stays on our server.
+export const STT_TEXT = {
+  fr: {
+    consent: {
+      groq_whisper: "Votre voix est envoyée à Groq, un service externe, pour être transcrite. De notre côté, l'audio n'est jamais enregistré.",
+      faster_whisper: "Votre voix est transcrite sur notre serveur, en mémoire, puis effacée : l'audio n'est jamais enregistré ni envoyé à un service extérieur.",
+    },
+    label: { groq_whisper: 'Transcription : Groq (externe)', faster_whisper: 'Transcription : sur notre serveur', browser: 'Transcription : navigateur (Google)' },
+  },
+  en: {
+    consent: {
+      groq_whisper: 'Your voice is sent to Groq, an external service, to be transcribed. On our side, the audio is never stored.',
+      faster_whisper: 'Your voice is transcribed on our server, in memory, then discarded: the audio is never stored or sent to an outside service.',
+    },
+    label: { groq_whisper: 'Transcription: Groq (external)', faster_whisper: 'Transcription: on our server', browser: 'Transcription: browser (Google)' },
+  },
+  tn: {
+    consent: {
+      groq_whisper: "Sawtek yetb3ath l Groq, service barra, bech yetkteb. 7na ma nsajlou el audio 7atta mara.",
+      faster_whisper: 'Sawtek yetkteb 3al serveur mte3na, fel memoire, w ba3d yetfasakh: el audio ma yetsajjel ma yetb3ath l 7atta service barra.',
+    },
+    label: { groq_whisper: 'Ketba: Groq (barra)', faster_whisper: 'Ketba: 3al serveur mte3na', browser: 'Ketba: navigateur (Google)' },
+  },
+  ar: {
+    consent: {
+      groq_whisper: 'صوتك يتبعث لـ Groq، خدمة برّا، باش يتكتب. أحنا ما نسجلوش الأوديو حتى مرة.',
+      faster_whisper: 'صوتك يتكتب على السيرفر متاعنا، في الذاكرة، ومن بعد يتفسخ: الأوديو ما يتسجّلش وما يتبعثش لحتى خدمة برّا.',
+    },
+    label: { groq_whisper: 'الكتابة: Groq (برّا)', faster_whisper: 'الكتابة: على السيرفر متاعنا', browser: 'الكتابة: المتصفح (Google)' },
+  },
+};
+
+export function sttText(lang) {
+  return STT_TEXT[lang] || STT_TEXT.fr;
+}

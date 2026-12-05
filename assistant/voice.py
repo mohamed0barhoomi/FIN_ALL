@@ -1,8 +1,15 @@
 """Voice in and out, written small (Dalila's voice.py is not ported: it is tangled into egress, phonetics and the
 worker pool).
 
-STT  faster-whisper "small", CPU int8, language auto-detected, VAD on, then derja.clean_stt_tunisian_terms.
-     The audio stays in memory (BytesIO): it is never written to disk and never leaves the machine.
+STT, server-side only (the browser recognizer locks one language and uploads to Google; it is no longer the path):
+  a) groq_whisper (default, not in secure mode): whisper-large-v3 on Groq, same GROQ_API_KEY, the audio sent from
+     memory. The audio LEAVES THE MACHINE (to Groq).
+  b) faster_whisper: local "small", CPU int8, VAD; used in secure mode, when STT_PROVIDER=faster_whisper, when no
+     Groq key is set, and when Groq fails (unreachable, 429, any error). Nothing leaves the machine.
+  Language: forced to "ar" when the UI language is tn or ar (a short Derja utterance gives auto-detection too
+  little signal and it guesses French); fr / en forced likewise; auto only with no hint.
+  Then derja.clean_stt_tunisian_terms, then FINANCE_STT_FIXES (our own list, measured, below).
+  The audio is never written to disk.
 TTS  edge-tts (Microsoft's online voices) -> MP3 bytes, cached in memory by (voice, text hash); nothing on disk.
      edge-tts SENDS THE TEXT TO MICROSOFT, so it is refused in secure mode (the browser then speaks locally).
 """
@@ -14,23 +21,66 @@ import io
 import logging
 import re
 import threading
+import time
 from collections import OrderedDict
+from functools import lru_cache
 from typing import Optional
 
 from assistant.lang.derja import clean_stt_tunisian_terms
 from assistant.lang.language import arabizi_to_arabic
+from assistant.settings import settings
 
 log = logging.getLogger("finall.voice")
 
-MAX_AUDIO_BYTES = 10 * 1024 * 1024  # ~10 min of webm/opus; a question is a few seconds
+MAX_AUDIO_BYTES = 25 * 1024 * 1024  # Groq's upload limit; a spoken question is a few seconds
 MAX_TTS_CHARS = 1500
-STT_WAIT_SECONDS = 15  # one transcription at a time on CPU; a second caller waits this long, then gets STT_BUSY
+STT_WAIT_SECONDS = 15  # one local transcription at a time on CPU; a second caller waits this long, then STT_BUSY
 
 VOICES = {"tn": "ar-TN-ReemNeural", "ar": "ar-SA-ZariyahNeural", "fr": "fr-FR-DeniseNeural", "en": "en-US-JennyNeural"}
 _ARABIC = re.compile(r"[؀-ۿ]")
 
+GROQ_WHISPER = "groq_whisper"
+FASTER_WHISPER = "faster_whisper"
 
-# ------------------------------------------------------------------ STT
+
+# ------------------------------------------------------------------ finance corrections (layered after Dalila's)
+
+# Measured 2026-12-05 with faster-whisper small, language "ar", on edge-tts ar-TN sentences (a synthetic voice, not
+# real speakers: extend this list with what the demo laptop hears). Heard correctly, no rule: قرض توفير محفظة مية ألف.
+# Left alone on purpose: نحب -> نحن ("we" is a real word; the product word alone already makes the need).
+_AR = "ء-ي"
+_B = rf"(?<![{_AR}])"   # Arabic word start
+_E = rf"(?![{_AR}])"    # Arabic word end
+FINANCE_STT_FIXES: list[tuple[re.Pattern, str]] = [
+    # الكريدي heard glued to the word before it: "هو الكريدي" -> "واثكريدي"
+    (re.compile(rf"{_B}[{_AR}]+ث(?:كريد|كريج)[يى]?{_E}"), "هو الكريدي"),
+    (re.compile(rf"{_B}(ال)?(?:كريد|كريج)[يى]?{_E}"), lambda m: (m.group(1) or "") + "كريدي"),  # كريد, كريجي
+    (re.compile(rf"{_B}دينار[نهاة]{_E}"), "دينار"),          # دينارن, ديناره, دينارا
+    (re.compile(rf"{_B}صحيحي{_E}"), "صحي"),                  # تأمين صحيحي
+    (re.compile(rf"{_B}في\s+الشهري{_E}"), "في الشهر"),       # في الشهري
+]
+
+
+def fix_stt(raw: str) -> str:
+    text = clean_stt_tunisian_terms(raw)
+    for pat, repl in FINANCE_STT_FIXES:
+        text = pat.sub(repl, text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def stt_language(lang_hint: Optional[str]) -> Optional[str]:
+    """Whisper language code for the UI language: tn and ar are both "ar" — never auto for them."""
+    return {"tn": "ar", "ar": "ar", "fr": "fr", "en": "en"}.get((lang_hint or "").lower())
+
+
+def stt_path(secure: bool = False) -> str:
+    """Which recognizer a request will try first (what the consent text must name)."""
+    if secure or settings.secure_mode or settings.stt_provider == FASTER_WHISPER or not settings.groq_api_key:
+        return FASTER_WHISPER
+    return GROQ_WHISPER
+
+
+# ------------------------------------------------------------------ local faster-whisper
 
 _model = None
 _model_lock = threading.Lock()
@@ -50,12 +100,12 @@ def whisper():
 
 
 def warm_in_background() -> None:
-    """Load the model at startup without delaying it; a failure only means the first STT call loads it."""
+    """Load the model at startup without delaying it; a failure only means the first local call loads it."""
     def _load():
         try:
             whisper()
         except Exception:
-            log.exception("STT warm-up failed; the first /api/voice/stt call will retry the load")
+            log.exception("STT warm-up failed; the first local transcription will retry the load")
     threading.Thread(target=_load, name="whisper-warmup", daemon=True).start()
 
 
@@ -63,19 +113,82 @@ class SttBusy(Exception):
     pass
 
 
-def transcribe(audio: bytes) -> dict:
-    """Text and detected language of an in-memory recording."""
+def transcribe_local(audio: bytes, language: Optional[str]) -> tuple[str, Optional[str], Optional[float]]:
     if not _stt_slot.acquire(timeout=STT_WAIT_SECONDS):
         raise SttBusy()
     try:
-        segments, info = whisper().transcribe(io.BytesIO(audio), language=None, vad_filter=True, beam_size=1)
+        segments, info = whisper().transcribe(io.BytesIO(audio), language=language, vad_filter=True, beam_size=1)
         raw = " ".join(s.text.strip() for s in segments).strip()  # segments is lazy: decoding happens here
     finally:
         _stt_slot.release()
-    text = clean_stt_tunisian_terms(raw)
-    return {"ok": bool(text), "text": text, "raw_text": raw, "detected_lang": info.language,
-            "language_probability": round(float(info.language_probability), 3),
-            "script": "arabic" if _ARABIC.search(text) else "latin"}
+    return raw, info.language, round(float(info.language_probability), 3)
+
+
+# ------------------------------------------------------------------ Groq Whisper
+
+class GroqSttError(Exception):
+    def __init__(self, reason: str, detail: str = "") -> None:
+        super().__init__(f"{reason}: {detail}" if detail else reason)
+        self.reason = reason
+
+
+@lru_cache(maxsize=2)
+def _groq_client(api_key: str, base_url: str):
+    from openai import OpenAI
+    return OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
+
+
+_LANG_NAMES = {"arabic": "ar", "french": "fr", "english": "en"}
+
+
+def transcribe_groq(audio: bytes, language: Optional[str], filename: str, content_type: str) -> tuple[str, Optional[str]]:
+    """POST /audio/transcriptions on Groq (openai 3.63 SDK: audio.transcriptions.create, checked with inspect).
+    The file goes as an in-memory (name, bytes, type) tuple."""
+    import openai
+
+    kwargs = {"language": language} if language else {}
+    try:
+        r = _groq_client(settings.groq_api_key, settings.groq_base_url).audio.transcriptions.create(
+            file=(filename or "question.webm", audio, content_type or "audio/webm"),
+            model=settings.groq_stt_model, response_format="verbose_json", temperature=0.0,
+            timeout=settings.stt_timeout_seconds, **kwargs)
+    except openai.RateLimitError as e:
+        raise GroqSttError("rate_limit", str(e)[:200]) from e
+    except openai.APITimeoutError as e:
+        raise GroqSttError("timeout", str(e)[:200]) from e
+    except openai.APIConnectionError as e:
+        raise GroqSttError("transport", str(e)[:200]) from e
+    except openai.APIStatusError as e:
+        raise GroqSttError("http_error", f"HTTP {e.status_code}: {str(e)[:200]}") from e
+    detected = getattr(r, "language", None)
+    detected = _LANG_NAMES.get(str(detected).lower(), detected) if detected else language
+    return (getattr(r, "text", "") or "").strip(), detected
+
+
+# ------------------------------------------------------------------ the endpoint's function
+
+def transcribe(audio: bytes, lang_hint: Optional[str] = None, secure: bool = False,
+               filename: str = "question.webm", content_type: str = "audio/webm") -> dict:
+    """Text of an in-memory recording, with the path that produced it (stt_path) and, if Groq failed, why."""
+    language = stt_language(lang_hint)
+    path = stt_path(secure)
+    fallback_reason = None
+    probability = None
+    t0 = time.monotonic()
+    if path == GROQ_WHISPER:
+        try:
+            raw, detected = transcribe_groq(audio, language, filename, content_type)
+        except GroqSttError as e:
+            log.warning("Groq Whisper failed (%s); falling back to local faster-whisper", e)
+            fallback_reason, path = e.reason, FASTER_WHISPER
+    if path == FASTER_WHISPER:
+        raw, detected, probability = transcribe_local(audio, language)
+    text = fix_stt(raw)
+    return {"ok": bool(text), "text": text, "raw_text": raw, "detected_lang": detected,
+            "language_probability": probability, "language_forced": language,
+            "script": "arabic" if _ARABIC.search(text) else "latin",
+            "stt_path": path, "fallback_reason": fallback_reason,
+            "latency_ms": int((time.monotonic() - t0) * 1000)}
 
 
 # ------------------------------------------------------------------ TTS

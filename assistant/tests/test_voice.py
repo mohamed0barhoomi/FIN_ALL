@@ -5,9 +5,11 @@ Privacy is the point: the audio never touches the disk, and in secure mode the t
 
 import hashlib
 
+import httpx2
 import pytest
 import starlette.formparsers
 from fastapi.testclient import TestClient
+from openai import OpenAI
 
 from assistant import voice
 from assistant.api import app
@@ -25,7 +27,7 @@ def client():
 def fake_stt(monkeypatch):
     seen = []
 
-    def _transcribe(audio):
+    def _transcribe(audio, lang=None, secure=False, filename="", content_type=""):
         seen.append(audio)
         return {"ok": True, "text": "n7eb kridi", "raw_text": "n7eb kridi", "detected_lang": "ar",
                 "language_probability": 0.9, "script": "latin"}
@@ -75,13 +77,13 @@ def test_stt_bad_requests(client, fake_stt, kwargs, code):
 
 
 def test_stt_busy_and_failure_are_reported_not_raised(client, monkeypatch):
-    def busy(audio):
+    def busy(*a, **k):
         raise voice.SttBusy()
     monkeypatch.setattr(voice, "transcribe", busy)
     r = client.post("/api/voice/stt", files={"audio": ("q.webm", AUDIO, "audio/webm")})
     assert r.status_code == 503 and r.json()["error_code"] == "STT_BUSY"
 
-    def crash(audio):
+    def crash(*a, **k):
         raise RuntimeError("decoder")
     monkeypatch.setattr(voice, "transcribe", crash)
     assert client.post("/api/voice/stt", files={"audio": ("q.webm", AUDIO, "audio/webm")}).json()["error_code"] == "STT_FAILED"
@@ -148,3 +150,121 @@ def test_tts_cache_is_in_memory_and_bounded(monkeypatch):
     voice.synthesize("deux", "fr")
     voice.synthesize("trois", "fr")
     assert len(voice._TTS_CACHE) == 2 and ("fr-FR-DeniseNeural", hashlib.sha256(b"un").hexdigest()) not in voice._TTS_CACHE
+
+
+# ------------------------------------------------------------------ STT paths: Groq Whisper first, local fallback
+
+
+
+@pytest.fixture
+def groq_on(monkeypatch):
+    monkeypatch.setattr(settings, "groq_api_key", "gsk_test_not_real")
+    monkeypatch.setattr(settings, "stt_provider", "groq_whisper")
+    monkeypatch.setattr(settings, "secure_mode", False)
+
+
+@pytest.fixture
+def groq_mock(monkeypatch):
+    """The real openai SDK against an httpx2 MockTransport. `respond` decides the HTTP answer."""
+    state = {"requests": [], "respond": lambda req: httpx2.Response(200, json={"text": "نحب كريد", "language": "arabic"})}
+
+    def handler(request):
+        state["requests"].append(request)
+        return state["respond"](request)
+
+    client = OpenAI(api_key="gsk_test_not_real", base_url="https://groq.invalid/openai/v1", max_retries=0,
+                    http_client=httpx2.Client(transport=httpx2.MockTransport(handler)))
+    monkeypatch.setattr(voice, "_groq_client", lambda *a: client)
+    return state
+
+
+@pytest.fixture
+def local_mock(monkeypatch):
+    calls = []
+
+    def _local(audio, language):
+        calls.append(language)
+        return "نحن كريد ب-3000 دينارن", language, 0.9
+    monkeypatch.setattr(voice, "transcribe_local", _local)
+    return calls
+
+
+def _form(request) -> bytes:
+    return request.content if isinstance(request.content, bytes) else b"".join(request.stream)
+
+
+@pytest.mark.parametrize("hint, sent", [("tn", b"ar"), ("ar", b"ar"), ("fr", b"fr"), ("en", b"en")])
+def test_groq_whisper_is_the_default_and_forces_the_language(groq_on, groq_mock, local_mock, hint, sent):
+    r = voice.transcribe(AUDIO, hint)
+    assert r["stt_path"] == "groq_whisper" and r["fallback_reason"] is None and local_mock == []
+    body = _form(groq_mock["requests"][0])
+    assert groq_mock["requests"][0].url.path.endswith("/audio/transcriptions")
+    assert b'name="model"' in body and b"whisper-large-v3" in body
+    assert b'name="language"' in body and b"\r\n\r\n" + sent + b"\r\n" in body
+    assert AUDIO in body
+    assert r["text"] == "نحب كريدي" and r["detected_lang"] == "ar"  # finance fix applied to Groq's text too
+
+
+def test_no_hint_means_no_forced_language(groq_on, groq_mock, local_mock):
+    voice.transcribe(AUDIO, None)
+    assert b'name="language"' not in _form(groq_mock["requests"][0])
+
+
+@pytest.mark.parametrize("status, reason", [(429, "rate_limit"), (503, "http_error"), (401, "http_error")])
+def test_groq_failure_falls_back_to_local_whisper(groq_on, groq_mock, local_mock, status, reason):
+    groq_mock["respond"] = lambda req: httpx2.Response(status, json={"error": {"message": "x"}})
+    r = voice.transcribe(AUDIO, "tn")
+    assert r["stt_path"] == "faster_whisper" and r["fallback_reason"] == reason
+    assert local_mock == ["ar"] and len(groq_mock["requests"]) == 1  # no immediate retry
+    assert r["text"] == "نحن كريدي ب-3000 دينار"
+
+
+def test_groq_unreachable_falls_back_to_local_whisper(groq_on, groq_mock, local_mock):
+    def down(req):
+        raise httpx2.ConnectError("no route", request=req)
+    groq_mock["respond"] = down
+    r = voice.transcribe(AUDIO, "ar")
+    assert r["stt_path"] == "faster_whisper" and r["fallback_reason"] == "transport"
+
+
+@pytest.mark.parametrize("setup", ["secure_request", "secure_setting", "provider_local", "no_key"])
+def test_local_whisper_only_paths_never_reach_groq(groq_on, groq_mock, local_mock, monkeypatch, setup):
+    secure = setup == "secure_request"
+    if setup == "secure_setting":
+        monkeypatch.setattr(settings, "secure_mode", True)
+    if setup == "provider_local":
+        monkeypatch.setattr(settings, "stt_provider", "faster_whisper")
+    if setup == "no_key":
+        monkeypatch.setattr(settings, "groq_api_key", "")
+    r = voice.transcribe(AUDIO, "tn", secure=secure)
+    assert r["stt_path"] == "faster_whisper" and groq_mock["requests"] == [] and local_mock == ["ar"]
+
+
+def test_endpoint_passes_lang_and_secure(client, groq_on, groq_mock, local_mock):
+    r = client.post("/api/voice/stt", files={"audio": ("q.webm", AUDIO, "audio/webm")},
+                    data={"lang": "tn", "secure": "true"}).json()
+    assert r["stt_path"] == "faster_whisper" and r["language_forced"] == "ar" and groq_mock["requests"] == []
+    r = client.post("/api/voice/stt", files={"audio": ("q.webm", AUDIO, "audio/webm")}, data={"lang": "fr"}).json()
+    assert r["stt_path"] == "groq_whisper" and r["language_forced"] == "fr"
+
+
+def test_health_names_the_active_stt_path(client, groq_on, monkeypatch):
+    assert client.get("/health").json()["stt_path"] == "groq_whisper"
+    monkeypatch.setattr(settings, "secure_mode", True)
+    assert client.get("/health").json()["stt_path"] == "faster_whisper"
+
+
+@pytest.mark.parametrize("raw, fixed", [
+    ("نحن كريد ب-3000 دينارن", "نحن كريدي ب-3000 دينار"),
+    ("نحن ناخذ كريجي", "نحن ناخذ كريدي"),
+    ("شنوة واثكريدي", "شنوة هو الكريدي"),
+    ("نحب تأمين صحيحي", "نحب تأمين صحي"),
+    ("نخلص مية ديناره في الشهري", "نخلص مية دينار في الشهر"),
+    ("نحبوا ألف دينارا", "نحبوا ألف دينار"),
+    ("الكريدي متاعي", "الكريدي متاعي"),        # already right: untouched
+    ("بالكريدي", "بالكريدي"),
+    ("الشهري", "الشهري"),                      # "monthly" alone stays
+    ("نحن نحب قرض", "نحن نحب قرض"),            # نحن is a real word: never rewritten
+])
+def test_finance_stt_fixes(raw, fixed):
+    assert voice.fix_stt(raw) == fixed

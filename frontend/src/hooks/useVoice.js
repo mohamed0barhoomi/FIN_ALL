@@ -2,11 +2,12 @@
 // Kept: silence detection, 30 s cap, generation counters, speech queue, autoplay-blocked replay,
 // server audio with the browser voice as fallback.
 // Changed:
-//  - order: the browser recognizer (Web Speech API) first, MediaRecorder -> POST /api/voice/stt (faster-whisper)
-//    as fallback. Dalila's live mode preferred MediaRecorder.
-//  - PRIVACY: Chrome's SpeechRecognition uploads the audio to Google and edge-tts sends the text to Microsoft.
-//    With `secure` on, the browser recognizer is never used (MediaRecorder to our own faster-whisper only) and
-//    the server voice is never asked (the browser speaks locally).
+//  - order: MediaRecorder -> POST /api/voice/stt first, as in Dalila's live mode: Chrome's Web Speech API locks
+//    one language (Tunisian speech came back as French phonetics: "Niro, crédit") and uploads to Google. The
+//    backend picks Groq Whisper or local faster-whisper (secure mode) and forces Arabic for tn/ar. The browser
+//    recognizer is only a last resort where MediaRecorder does not exist, and never in secure mode.
+//  - PRIVACY: edge-tts sends the text to Microsoft: with `secure` on the server voice is never asked and the
+//    browser speaks with local voices only.
 //  - speakableText() strips FinAll's source lines and fictitious markers instead of Dalila's [[ZONE:...]] tags.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { LANG_BY_CODE } from '../i18n/languages';
@@ -79,11 +80,11 @@ export function watchSilence(stream, onSilence) {
   };
 }
 
-/** Which recognizer a recording will use: 'server' (our faster-whisper) or 'browser' (Google, via Chrome). */
+/** Which recognizer a recording will use: 'server' (our backend: Groq Whisper or local faster-whisper) or,
+ *  only without MediaRecorder and outside secure mode, 'browser' (Google, via Chrome). */
 export function recognizerFor(secure) {
-  if (secure) return HAS_RECORDER ? 'server' : null;
-  if (SR) return 'browser';
-  return HAS_RECORDER ? 'server' : null;
+  if (HAS_RECORDER) return 'server';
+  return !secure && SR ? 'browser' : null;
 }
 
 export function useVoice({ lang, onFinal, secure = false }) {
@@ -95,6 +96,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
   const [error, setError] = useState(null); // 'unavailable' | 'denied' | 'busy' | null
   const [dialectNotice, setDialectNotice] = useState(false);
   const [noLocalVoice, setNoLocalVoice] = useState(false);
+  const [lastSttPath, setLastSttPath] = useState(null); // 'groq_whisper' | 'faster_whisper' (from the response)
   const recRef = useRef(null);
   const recognitionGenRef = useRef(0);
   const listeningIntentRef = useRef(false);
@@ -190,8 +192,9 @@ export function useVoice({ lang, onFinal, secure = false }) {
         try {
           const controller = new AbortController();
           recognitionAbortRef.current = controller;
-          const res = await transcribe(new Blob(chunks, { type: mr.mimeType }), 'auto', { signal: controller.signal });
+          const res = await transcribe(new Blob(chunks, { type: mr.mimeType }), lang, { signal: controller.signal, secure });
           if (gen !== recognitionGenRef.current) return;
+          setLastSttPath(res?.stt_path || null);
           if (res?.ok && res.text) {
             const parsed = voiceResult(res);
             finalRef.current?.(parsed.text, parsed.metadata);
@@ -212,7 +215,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
       if (gen === recognitionGenRef.current) listeningIntentRef.current = false;
       setError('denied');
     }
-  }, []);
+  }, [lang, secure]);
 
   const startListening = useCallback(async () => {
     cancelListening();
@@ -434,7 +437,7 @@ export function useVoice({ lang, onFinal, secure = false }) {
 
   return {
     listening, transcribing, interim, error, setError, startListening, stopListening, cancelListening,
-    speak, stopSpeaking, speakingId, autoplayBlocked, dialectNotice, noLocalVoice, recognizer,
+    speak, stopSpeaking, speakingId, autoplayBlocked, dialectNotice, noLocalVoice, recognizer, lastSttPath,
     sttSupported: sttSupported && secureContext,
     ttsSupported: !!window.speechSynthesis || !secure,
   };

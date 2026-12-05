@@ -62,32 +62,39 @@ async def _read_limited(request: Request, limit: int) -> Optional[bytes]:
     return bytes(buf)
 
 
-def _multipart_field(body: bytes, content_type: str, name: str) -> Optional[bytes]:
-    msg = BytesParser(policy=HTTP).parsebytes(b"Content-Type: " + content_type.encode("latin-1") + b"\r\n\r\n" + body)
+def _multipart_parts(body: bytes, content_type: str) -> dict:
+    """{field name: (payload bytes, filename, part content type)} parsed in memory with the stdlib email parser."""
+    header = b"Content-Type: " + content_type.encode("latin-1") + bytes([13, 10, 13, 10])
+    msg = BytesParser(policy=HTTP).parsebytes(header + body)
     if not msg.is_multipart():
-        return None
-    for part in msg.iter_parts():
-        if part.get_param("name", header="content-disposition") == name:
-            return part.get_payload(decode=True)
-    return None
+        return {}
+    return {part.get_param("name", header="content-disposition"):
+            (part.get_payload(decode=True), part.get_filename() or "", part.get_content_type())
+            for part in msg.iter_parts()}
 
 
 @app.post("/api/voice/stt")
 async def stt(request: Request):
-    """Multipart field `audio` (webm/ogg/wav...). Transcribed locally by faster-whisper, never stored, so it is
-    allowed in secure mode. Returns {ok, text, raw_text, detected_lang, language_probability, script}."""
+    """Multipart: `audio` (webm/ogg/wav...), `lang` (the UI language: tn|ar|fr|en; tn and ar force Arabic),
+    `secure` ("true" forces the local path). Groq Whisper by default, local faster-whisper in secure mode or as
+    fallback; never stored. Returns {ok, text, raw_text, detected_lang, language_forced, script, stt_path,
+    fallback_reason, ...}."""
     ctype = request.headers.get("content-type", "")
     if not ctype.startswith("multipart/form-data"):
         return _voice_error(415, "STT_MULTIPART_EXPECTED")
     body = await _read_limited(request, voice.MAX_AUDIO_BYTES + 64 * 1024)
     if body is None:
         return _voice_error(413, "STT_TOO_LONG")
-    audio = _multipart_field(body, ctype, "audio")
+    parts = _multipart_parts(body, ctype)
     del body
+    audio, filename, audio_type = parts.get("audio") or (b"", "", "")
     if not audio:
         return _voice_error(400, "STT_NO_AUDIO")
+    lang = (parts.get("lang") or (b"",))[0].decode("utf-8", "replace").strip() or None
+    secure = (parts.get("secure") or (b"",))[0].decode("utf-8", "replace").strip().lower() in ("1", "true", "on")
     try:
-        return await run_in_threadpool(voice.transcribe, audio)
+        return await run_in_threadpool(voice.transcribe, audio, lang, secure, filename or "question.webm",
+                                       audio_type or "audio/webm")
     except voice.SttBusy:
         return _voice_error(503, "STT_BUSY")
     except Exception:
@@ -132,6 +139,8 @@ def health() -> dict:
         "providers": [p.name for p in pipeline.chain()] + [template.NAME],
         "model_styles": sorted(settings.model_style_set),
         "model_timeout_seconds": settings.model_timeout_seconds,
+        "stt_provider": settings.stt_provider,
+        "stt_path": voice.stt_path(),  # what a non-secure recording uses first: the consent text names it
         "model": METRICS.snapshot(),  # calls, retries, accepted, rejected by reason, per style, tokens today
         "fiches": fiches_report(),
     }

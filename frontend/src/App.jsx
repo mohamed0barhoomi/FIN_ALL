@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { LANGUAGES, LANG_BY_CODE } from './i18n/languages';
-import { EXAMPLES, strings } from './i18n/strings';
+import { EXAMPLES, strings, sttText } from './i18n/strings';
 import { MAX_MESSAGE, getCatalogue, getHealth, sendChat } from './services/api';
 import { useVoice } from './hooks/useVoice';
 import { NotionCard, OfferCard } from './components/Cards';
 import ConsentDialog from './components/ConsentDialog';
 
-const CONSENT_KEY = 'finall.micConsent.v1';
+// Consent is per STT path: agreeing to our server is not agreeing to Groq.
+const consentKey = (path) => `finall.micConsent.v2.${path}`;
 const SOURCE_LINE = /^\s*(Source\s*:|El masdar\s*:|المصدر\s*:)/;
 
 // Source lines are drawn as chips under the reply (from the ids): not repeated inside the bubble.
@@ -74,12 +75,17 @@ export default function App() {
   const voice = useVoice({ lang: lang === 'auto' ? replyLang : lang, onFinal: (text, meta) => send(text, meta), secure });
   voiceRef.current = voice;
 
+  // Where this recording's audio will go: the browser (Google) only without MediaRecorder; otherwise our backend,
+  // which uses Groq Whisper unless secure mode (or no Groq key) keeps it on the local faster-whisper.
+  const sttPath = voice.recognizer === 'browser' ? 'browser' : secure ? 'faster_whisper' : (health?.stt_path || 'faster_whisper');
+  const st = sttText(uiLang);
+
   const onMic = () => {
     if (voice.listening) {
       voice.stopListening();
       return;
     }
-    if (localStorage.getItem(CONSENT_KEY) !== 'yes') {
+    if (localStorage.getItem(consentKey(sttPath)) !== 'yes') {
       setAskConsent(true);
       return;
     }
@@ -88,6 +94,8 @@ export default function App() {
 
   const voiceError = voice.error && { denied: t.errDenied, busy: t.errBusy }[voice.error] || (voice.error ? t.errUnavailable : null);
   const status = voice.listening ? (voice.interim || t.listening) : voice.transcribing ? t.transcribing : null;
+  // The path actually used last time (a Groq failure falls back to our server), else the one about to be used.
+  const pathLabel = st.label[voice.transcribing || voice.listening ? sttPath : (voice.lastSttPath || sttPath)];
 
   const providerLabel = useMemo(() => (p) => t.provider[p] || p, [t]);
 
@@ -170,6 +178,7 @@ export default function App() {
         {(status || voiceError || netError || voice.dialectNotice || voice.noLocalVoice || voice.autoplayBlocked) && (
           <div className="status" dir="auto">
             {status && <span>{status}</span>}
+            {(voice.listening || voice.transcribing) && <span className="muted">{pathLabel}</span>}
             {voiceError && <span className="warn">{voiceError}</span>}
             {netError && <span className="warn">{t.errNetwork}</span>}
             {voice.dialectNotice && <span className="muted">{t.dialect}</span>}
@@ -213,11 +222,12 @@ export default function App() {
         <ConsentDialog
           t={t}
           dir={uiDir}
-          recognizer={voice.recognizer}
+          sttPath={sttPath}
+          sttConsent={st.consent[sttPath]}
           secure={secure}
           onCancel={() => setAskConsent(false)}
           onAccept={() => {
-            localStorage.setItem(CONSENT_KEY, 'yes');
+            localStorage.setItem(consentKey(sttPath), 'yes');
             setAskConsent(false);
             voice.startListening();
           }}

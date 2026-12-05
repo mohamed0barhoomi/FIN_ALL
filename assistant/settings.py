@@ -49,7 +49,12 @@ class Settings(BaseSettings):
     # API
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
-    # Voice: load faster-whisper in the background at startup (off = load on the first /api/voice/stt call)
+    # Voice. STT: groq_whisper (default; whisper-large-v3 on Groq, needs GROQ_API_KEY) or faster_whisper (local).
+    # Secure mode, a missing key, or Groq unreachable / 429 -> local faster-whisper whatever this says.
+    stt_provider: Literal["groq_whisper", "faster_whisper"] = "groq_whisper"
+    groq_stt_model: str = "whisper-large-v3"  # whisper-large-v3-turbo if latency hurts
+    stt_timeout_seconds: float = 15.0
+    # Load faster-whisper in the background at startup (off = load on the first local transcription)
     stt_warmup: bool = True
 
     @field_validator(
@@ -58,6 +63,7 @@ class Settings(BaseSettings):
         "groq_base_url", "model_timeout_seconds", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
         "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",
+        "stt_provider", "groq_stt_model", "stt_timeout_seconds",
         mode="before",
     )
     @classmethod

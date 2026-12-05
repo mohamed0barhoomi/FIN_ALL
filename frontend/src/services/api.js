@@ -54,11 +54,13 @@ export const getHealth = () => http('/health');
 export const getCatalogue = () => http('/catalogue');
 
 // ---------- Voice (POST /api/voice/stt, /api/voice/tts) ----------
-export async function transcribe(blob, lang, { signal } = {}) {
+// lang: the UI language (tn|ar|fr|en) — the backend forces Arabic for tn/ar. secure: local faster-whisper only.
+export async function transcribe(blob, lang, { signal, secure } = {}) {
   const form = new FormData();
   form.append('audio', blob, 'question.webm');
   if (lang) form.append('lang', lang);
-  return http('/api/voice/stt', { method: 'POST', form, signal, timeoutMs: 30000 });
+  form.append('secure', secure ? 'true' : 'false');
+  return http('/api/voice/stt', { method: 'POST', form, signal, timeoutMs: 40000 });
 }
 
 /** Returns an object URL for MP3 audio, or null. Throws on refusal (secure mode) or failure: the caller then
