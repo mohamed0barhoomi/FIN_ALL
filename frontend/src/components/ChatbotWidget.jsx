@@ -1,5 +1,5 @@
-import { ChevronRight, X } from 'lucide-react'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { ChevronRight, Move, X } from 'lucide-react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../i18n'
 import { useCompare } from './CompareContext'
 import RobotBadge from './avatar/RobotBadge'
@@ -8,6 +8,80 @@ import RobotBadge from './avatar/RobotBadge'
 const ChatPanel = lazy(() => import('./chat/ChatPanel'))
 
 const GREETED_KEY = 'finall.salima.greeted'
+const POS_KEY = 'finall.salima.pos'
+const MARGIN = 8 // le panneau reste toujours entièrement visible, à 8 px des bords
+
+const loadPos = () => {
+  try { const p = JSON.parse(localStorage.getItem(POS_KEY)); return p && Number.isFinite(p.x) && Number.isFinite(p.y) ? p : { x: 0, y: 0 } } catch { return { x: 0, y: 0 } }
+}
+
+/**
+ * Décalage du panneau par rapport à sa place d'origine (en bas à droite), déplaçable à la souris ou au doigt
+ * par sa barre de titre. Mémorisé pour la visite suivante ; toujours ramené dans la fenêtre (redimensionnement).
+ * Double-clic sur la barre : retour à la place d'origine.
+ */
+function useDraggable(panelRef, open) {
+  const [pos, setPos] = useState(loadPos)
+  const drag = useRef(null)
+  const clamp = useCallback((p) => {
+    const el = panelRef.current
+    if (!el) return p
+    const r = el.getBoundingClientRect()
+    // r inclut le décalage courant : on retrouve la place d'origine, puis on borne le nouveau décalage.
+    const baseLeft = r.left - (drag.current?.applied.x ?? pos.x)
+    const baseTop = r.top - (drag.current?.applied.y ?? pos.y)
+    const x = Math.min(Math.max(p.x, MARGIN - baseLeft), window.innerWidth - MARGIN - r.width - baseLeft)
+    const y = Math.min(Math.max(p.y, MARGIN - baseTop), window.innerHeight - MARGIN - r.height - baseTop)
+    return { x: Math.round(x), y: Math.round(y) }
+  }, [panelRef, pos.x, pos.y])
+
+  const onPointerDown = (e) => {
+    if (e.button !== 0 || e.target.closest('button, a, input')) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { startX: e.clientX, startY: e.clientY, from: pos, applied: pos }
+  }
+  const onPointerMove = (e) => {
+    const d = drag.current
+    if (!d) return
+    const next = clamp({ x: d.from.x + e.clientX - d.startX, y: d.from.y + e.clientY - d.startY })
+    d.applied = next
+    setPos(next)
+  }
+  const onPointerUp = () => {
+    if (!drag.current) return
+    const final = drag.current.applied
+    drag.current = null
+    try { localStorage.setItem(POS_KEY, JSON.stringify(final)) } catch { /* stockage indisponible */ }
+  }
+  const reset = () => {
+    setPos({ x: 0, y: 0 })
+    try { localStorage.removeItem(POS_KEY) } catch { /* stockage indisponible */ }
+  }
+  // Clavier : flèches sur la barre de titre (pas de 20 px), Origine pour revenir.
+  const onKeyDown = (e) => {
+    const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key]
+    if (e.key === 'Home') { e.preventDefault(); reset(); return }
+    if (!step) return
+    e.preventDefault()
+    const next = clamp({ x: pos.x + step[0], y: pos.y + step[1] })
+    setPos(next)
+    try { localStorage.setItem(POS_KEY, JSON.stringify(next)) } catch { /* stockage indisponible */ }
+  }
+
+  // À l'ouverture et quand la fenêtre change de taille, le panneau revient dans l'écran.
+  useEffect(() => {
+    const fit = () => setPos((p) => {
+      const c = clamp(p)
+      return c.x === p.x && c.y === p.y ? p : c
+    })
+    const raf = requestAnimationFrame(fit)
+    window.addEventListener('resize', fit)
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', fit) }
+  }, [clamp, open])
+
+  return { pos, handle: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp, onDoubleClick: reset, onKeyDown } }
+}
 
 /**
  * Emplacement du chatbot de l'équipe. Il se branche dans l'élément [data-chatbot-mount]
@@ -22,6 +96,8 @@ export default function ChatbotWidget() {
   const [open, setOpen] = useState(false)
   const [greet, setGreet] = useState(false)
   const { items } = useCompare()
+  const panelRef = useRef(null)
+  const { pos, handle } = useDraggable(panelRef, open)
 
   // Salima dit bonjour une fois par visite, quelques secondes après l'arrivée.
   useEffect(() => {
@@ -38,10 +114,13 @@ export default function ChatbotWidget() {
   const toggle = () => { hideGreeting(); setOpen((o) => !o) }
 
   return (
-    <div className={`fixed end-4 z-[1050] flex flex-col items-end sm:end-6 ${items.length ? 'bottom-24' : 'bottom-6'}`}>
+    <div className={`fixed end-4 z-[1200] flex flex-col items-end sm:end-6 ${items.length ? 'bottom-24' : 'bottom-6'}`}>
       {open && (
-        <div id="chatbot-panel" role="dialog" aria-label={t('Assistant FinAll')} className="salima-pop mb-3 flex h-[min(40rem,calc(100dvh-7.5rem))] w-[25rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-white shadow-[var(--shadow-float)]">
-          <div className="flex shrink-0 items-center gap-3 bg-indigo-800 px-4 py-2.5 text-white">
+        <div id="chatbot-panel" ref={panelRef} role="dialog" aria-label={t('Assistant FinAll')} style={{ translate: `${pos.x}px ${pos.y}px` }}
+          className="salima-pop mb-3 flex h-[min(40rem,calc(100dvh-8rem))] w-[25rem] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-[var(--radius-panel)] border border-line bg-white shadow-[var(--shadow-float)]">
+          <div {...handle} tabIndex={0} role="toolbar" aria-label={t('Déplacer la fenêtre de Salima (flèches du clavier, Origine pour la replacer)')}
+            title={t('Glissez pour déplacer · double-clic pour replacer')}
+            className="flex shrink-0 cursor-grab touch-none select-none items-center gap-3 bg-indigo-800 px-4 py-2.5 text-white active:cursor-grabbing focus-visible:outline-3 focus-visible:-outline-offset-3 focus-visible:outline-saffron-500">
             <span className="relative shrink-0">
               <RobotBadge className="h-9 w-9 rounded-full bg-white p-0.5" />
               <span className="absolute -bottom-0.5 -end-0.5 h-3 w-3 rounded-full border-2 border-indigo-800 bg-olive-600" aria-hidden />
@@ -50,6 +129,7 @@ export default function ChatbotWidget() {
               <p className="font-semibold leading-tight">{t('Salima, votre assistante')}</p>
               <p className="text-xs text-white/75">{t('Posez vos questions en français ou en derja')}</p>
             </div>
+            <Move className="h-4 w-4 shrink-0 text-white/60" aria-hidden />
             <button onClick={() => setOpen(false)} aria-label={t("Fermer l'assistant")} className="rounded p-1 hover:bg-white/10"><X className="h-5 w-5" /></button>
           </div>
           <div data-chatbot-mount data-lang={lang} className="min-h-0 flex-1">

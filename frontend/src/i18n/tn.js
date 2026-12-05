@@ -708,6 +708,8 @@ const TN = {
   "Transcription de votre voix…": "قاعد نكتب في كلامك…",
   "Envoi à Salima…": "قاعد نبعث لسليمة…",
   "Je n'ai rien entendu. Appuyez sur le micro et parlez.": "ما سمعت شي. انزل على الميكرو واحكي.",
+  "Déplacer la fenêtre de Salima (flèches du clavier, Origine pour la replacer)": "حرّك شبّاك سليمة (أسهم الكلافيي، Origine باش ترجّعو لبلاصتو)",
+  "Glissez pour déplacer · double-clic pour replacer": "اسحب باش تحرّك · نقرتين باش ترجّعو لبلاصتو",
 }
 
 export default TN
