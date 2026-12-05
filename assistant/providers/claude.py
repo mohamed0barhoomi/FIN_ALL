@@ -31,9 +31,10 @@ class ClaudeProvider:
         self.model = model
         self._client = Anthropic(api_key=api_key, max_retries=0)
 
-    def complete(self, system: str, user: str, timeout: float) -> Completion:
+    def complete(self, system: str, user: str, timeout: float, schema: Optional[dict] = None) -> Completion:
         import anthropic
 
+        extra = {"output_config": {"format": {"type": "json_schema", "schema": schema}}} if schema is not None else {}
         try:
             r = self._client.messages.create(
                 model=self.model,
@@ -41,6 +42,7 @@ class ClaudeProvider:
                 system=system,
                 messages=[{"role": "user", "content": user}],
                 timeout=timeout,
+                **extra,
             )
         except anthropic.RateLimitError as e:  # 429: a normal fallback, not an error
             raise ProviderError("rate_limit", str(e)[:200]) from e

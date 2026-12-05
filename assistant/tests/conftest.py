@@ -35,7 +35,7 @@ def _isolated(tmp_path, monkeypatch):
 
 
 def _no_network_probe(url):
-    raise AssertionError(f"a test tried to probe the network: {url}")
+    return False, None  # /health in tests: nothing is reachable, and nothing leaves the machine
 
 
 def _no_network_client(api_key, base_url):

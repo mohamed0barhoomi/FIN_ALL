@@ -7,7 +7,12 @@ Last updated: 2026-12-05, Part A (A1 STT line, A2 server-first STT, A3 spoken nu
 
 **Rollback point before Part A:** bc25963 (246 passed). **Before the Groq key pool:** ea354ff (279 passed).
 
-**Providers wired: Ollama (native API), Claude (prod), chain per mode, /health layers — DONE, 497 passed. CODE FROZEN AGAIN (user).** Rollback before it: 6f94cdd.
+**Explain-verbs, keyword normalisation, model-assisted routing fallback — DONE, 535 passed.** Rollback before it: a01b740. Switch: MODEL_FALLBACK=false in .env (one line) restores the previous behaviour exactly.
+- Live check against Groq (openai/gpt-oss-20b, strict json_schema with enums): accepted, 0.2-0.5 s per routing; "kifech nab3ath flous l ommi fi sfax" -> besoin/paiement; unreadable sentences -> "unclear" with a question that passed the checks.
+- Seen during that check, NOT fixed (existing behaviour): on network connection errors the Groq key pool tried several keys and returned after 11 s, above MODEL_TIMEOUT_SECONDS=8. A network blip can make one turn slow; the template still answers.
+- SPEC.md not updated for this round (needs the user's approval): explain-verb rule, normalisation, fallback step, `dernier_recours`, MODEL_FALLBACK.
+
+**Providers wired: Ollama (native API), Claude (prod), chain per mode, /health layers — DONE, 497 passed.** Rollback before it: 6f94cdd.
 
 Measured on this laptop (RTX 3050 6 GB, i7-13650HX, 32 GB), one real turn through pipeline.handle_turn, native /api/chat, think=false, /no_think, format json:
 - qwen3:8b: cold 10.0 s (model load), warm 3.1 s (fr), 3.1 s (en), 4.1 s (arabizi), 4.6 s (Derja, Arabic script); 60-90 tokens; 5 / 5 accepted by the validator. Placement 25% CPU / 75% GPU (5.7 GB does not fit in 6 GB VRAM).

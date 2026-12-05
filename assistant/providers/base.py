@@ -34,8 +34,9 @@ class Provider(Protocol):
     name: str
     model: str
 
-    def complete(self, system: str, user: str, timeout: float) -> Completion:
-        """Raise ProviderError on any failure. Must never retry by itself (generation.py owns the retry policy)."""
+    def complete(self, system: str, user: str, timeout: float, schema: Optional[dict] = None) -> Completion:
+        """Raise ProviderError on any failure. Must never retry by itself (generation.py owns the retry policy).
+        `schema`: a JSON schema the output must follow (the routing fallback); None -> any JSON object."""
         ...
 
 

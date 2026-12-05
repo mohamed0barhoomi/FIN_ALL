@@ -21,11 +21,11 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
-from assistant import generation
+from assistant import fallback, generation
 from assistant.guard.pii import anonymize_text
 from assistant.knowledge import discovery
 from assistant.knowledge.amounts import bare_amount
-from assistant.knowledge.store import (Categorie, Need, blocking_criteria, build_facts, filter_offres, load_notions,
+from assistant.knowledge.store import (Categorie, FactsPack, Need, blocking_criteria, build_facts, filter_offres, load_notions,
                                        load_offres, search_notions)
 from assistant.lang.language import detect_language_and_script
 from assistant.providers import template
@@ -259,6 +259,10 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
                              session.alternatives)
     notions = discovery.find_notions(message, show)
     kind = discovery.classify_turn(message, ex, pending=session.pending, topic=session.topic, notions=notions)
+    if kind == "notion" and not notions and ex.type:
+        # "tell me about loans": the family is known but no fiche keyword matched -> that family's notion.
+        notions = [n for n in load_notions() if n.type == "notion" and (show or not n.fictif)
+                   and discovery.notion_categorie(n) == ex.type][:1]
     if session.pending == "assurance_quoi" and kind in ("inconnu", "hors_sujet") and any(c.isalpha() for c in message):
         # "pc", "nheb nehmi l pc": a free-text answer to "what do you want to protect?" IS the answer. If the
         # catalogue has nothing for it, the honest no-match path says so; never "I did not understand".
@@ -269,6 +273,15 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
 
     reply: Reply
     provider = template.NAME
+    routed: Optional[fallback.Routed] = None
+    if _fallback_wanted(kind, notions, session, req, show):
+        # The code could not classify (or found no fiche): a model picks the route on a closed list, then the
+        # normal deterministic path below builds and renders the answer.
+        routed = fallback.route(message, style, _fallback_provider(req.secure), show=show)
+        if routed is not None:
+            kind = routed.kind
+            if routed.kind == "besoin":
+                ex.type = routed.categorie  # type: ignore[assignment]
     if kind == "besoin":
         prev_type = session.need.type
         confirm = ex.needs_confirmation and ex.confirm_slot and ex.alternatives
@@ -305,7 +318,8 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
         # Gain, cost, next step, then at most one offer: written by the template only, so the cost can never be
         # dropped by a model.
         session.pending, session.asked_as = None, None
-        hits = search_notions(message, show_fictitious=show, kind="avantage")
+        hits = [routed.fiche] if routed and routed.fiche else search_notions(message, show_fictitious=show,
+                                                                              kind="avantage")
         av = hits[0] if hits else None
         if av is None:
             log_unanswered(message, session_id, "avantage_sans_fiche", lang)
@@ -316,7 +330,12 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             session.topic = cat or session.topic
             reply = template.avantage_reply(av, offers[0] if offers else None, style, cash_first=bool(ex.cash))
     elif kind == "notion":
-        pack = build_facts("notion", session.need, lang=lang, script=script, query=message, show_fictitious=show)
+        if routed and routed.fiche:
+            pack = FactsPack(intent="notion", lang=lang, script=script, need=session.need, notions=[routed.fiche])
+        elif notions and not discovery.find_notions(message, show):
+            pack = FactsPack(intent="notion", lang=lang, script=script, need=session.need, notions=notions)
+        else:
+            pack = build_facts("notion", session.need, lang=lang, script=script, query=message, show_fictitious=show)
         session.topic = next((c for n in pack.notions if (c := discovery.notion_categorie(n))), session.topic)
         session.pending = None
         if pack.empty:
@@ -325,6 +344,15 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
             reply, provider = _generate(pack, style, categorie=session.topic, secure=req.secure)
     elif kind == "hors_sujet":
         reply = template.simple("refus", style, with_type_choices=True)
+    elif kind == "unclear":
+        # Even the routing model could not tell: its own question if it passed the checks, else what we CAN do,
+        # with two examples. Buttons either way; never a bare "I did not understand".
+        log_unanswered(message, session_id, "inconnu", lang)
+        if routed and routed.question:
+            reply = Reply(reply_text=routed.question, choices=template.type_choices(style))
+            provider = _fallback_provider(req.secure).name
+        else:
+            reply = template.simple("dernier_recours", style, with_type_choices=True)
     elif kind in ("greet", "thanks", "wellbeing", "meta"):
         reply = template.simple(kind, style, with_type_choices=kind in ("greet", "wellbeing"))
     else:
@@ -338,6 +366,22 @@ def _handle_turn(req: ChatRequest) -> ChatResponse:
     session.history.append(("user", message))
     session.history.append(("assistant", reply.reply_text))
     return ChatResponse(session_id=session_id, lang=lang, script=script, provider=provider, **reply.model_dump())
+
+
+def _fallback_wanted(kind: str, notions: list, session: Session, req: ChatRequest, show: bool) -> bool:
+    """The routing fallback runs only when the code could not classify (no question pending, no fiche open on
+    screen to describe), or classified a notion question but found no fiche."""
+    if not settings.model_fallback or session.pending:
+        return False
+    if kind == "inconnu":
+        return _context_offer(req.contexte, show) is None
+    return kind == "notion" and not notions
+
+
+def _fallback_provider(secure: bool):
+    """The first layer of the turn's chain: in secure mode that is the local model or nothing, never the cloud."""
+    providers = chain(secure)
+    return providers[0] if providers else None
 
 
 def _next_question(session: Session, ex, style: Style, show: bool) -> Optional[str]:

@@ -11,7 +11,8 @@ from dataclasses import dataclass, field
 from typing import Literal, Optional
 
 from assistant.knowledge.amounts import bare_amount, extract_amounts
-from assistant.knowledge.store import Categorie, Need, Notion, _fold, query_tokens, search_notions, substring_hit
+from assistant.knowledge.store import (Categorie, Need, Notion, _fold, query_tokens, register_vocabulary, search_notions,
+                                       substring_hit)
 from assistant.lang.conversation_intents import classify as small_talk_classify
 
 # ------------------------------------------------------------------ lexicons (folded tokens)
@@ -61,6 +62,8 @@ PROFILS: dict[str, frozenset[str]] = {
     "commercant": _lex("commercant commercante shopkeeper trader tajer tejer تاجر تاجرة"),
     "femme": _lex("femme woman mra imra2a مرا مرأة امرأة"),
 }
+register_vocabulary(w for lex in (*TYPE_WORDS.values(), *SOUS_TYPES.values(), *PROFILS.values()) for w in lex)
+
 GOUVERNORATS = {
     "tunis": ("tunis", "تونس العاصمة"), "ariana": ("ariana", "أريانة", "اريانة"), "ben arous": ("ben arous", "بن عروس"),
     "manouba": ("manouba", "منوبة"), "nabeul": ("nabeul", "نابل"), "zaghouan": ("zaghouan", "زغوان"),
@@ -101,6 +104,14 @@ CASH_RE = _phrases("cash", "bel cash", "kech", "kach", "especes", "en liquide", 
 REQUEST_RE = _phrases("famma", "fama", "fema", "فما", "فمة", "فمّا", "3andkom", "عندكم",
                       "est-ce qu'il y a", "y a-t-il", "il y a", "existe-t-il", "avez-vous", "vous avez",
                       "is there", "are there", "do you have")
+# "Explain / I want to know": with a product word, a notion question, never a need (user list, live run).
+EXPLAIN_RE = _phrases(
+    "fasarli", "fasser", "fassarli", "fasserli", "na3ref", "n3ref", "n7eb na3ref", "nheb na3ref", "chnowa", "chniya",
+    "ya3ni", "3alech ma3neha", "a3tini ma3loumat",
+    "فسرلي", "فسّرلي", "فسر", "نحب نعرف", "شنوة", "شنية", "يعني", "معناها",
+    "explique", "explique-moi", "expliquez", "expliquez-moi", "c'est quoi", "qu'est-ce que", "qu'est-ce qu'un",
+    "qu'est-ce qu'une", "je veux savoir", "parle-moi de", "parlez-moi de",
+    "explain", "what is", "what are", "tell me about", "i want to know")
 # Greetings our own layer recognises (assistant/lang is not touched): Tunisian and Arabic forms.
 GREET_RE = _phrases("salam", "salem", "slm", "assalam", "assalamou", "salamou", "aleikoum", "alaykoum", "alikoum",
                     "3aslema", "aslema", "salam alaykoum", "salam aleikoum", "سلام", "السلام", "سلام عليكم",
@@ -144,6 +155,7 @@ class Extraction:
     question_word: bool = False
     affirm: bool = False
     avantage: bool = False  # "why should I / what do I gain / cash or wallet"
+    explain: bool = False  # "fasarli", "na3ref", "explique-moi", "what is", "tell me about"...
     greeting: bool = False
 
     @property
@@ -203,6 +215,7 @@ def extract(text: str) -> Extraction:
     ex.need_verb = bool(ex.tokens & NEED_VERBS) or bool(REQUEST_RE.search(folded))
     ex.cash = True if CASH_RE.search(folded) else None
     ex.avantage = bool(AVANTAGE_RE.search(folded))
+    ex.explain = bool(EXPLAIN_RE.search(folded))
     ex.greeting = bool(GREET_RE.search(folded))
     ex.question_word = bool(ex.tokens & QUESTION_WORDS) or "?" in text or "؟" in text or bool(_QUESTION_RE.search(folded))
     ex.affirm = bool(ex.tokens & AFFIRM)
@@ -325,6 +338,8 @@ def classify_turn(text: str, ex: Extraction, *, pending: Optional[str], topic: O
     need (an amount, or a type with a need verb): "chnowa el kridi eli yalzemni?" is a request, not a definition."""
     if ex.avantage:
         return "avantage"
+    if ex.explain and (ex.type or notions):
+        return "notion"  # "nheb na3ref hajet 3ala les micro credits": to KNOW about it, even with an amount after
     if ex.has_amount or (ex.type and ex.need_verb):
         return "besoin"
     if pending and ex.has_slot:

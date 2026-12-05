@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     # Reply styles the model may write. A style left out always gets the template (e.g. drop arabizi if the
     # measurement in STATE.md shows the model cannot write it and the validator rejects it).
     model_styles: str = "fr,en,ar,arabizi"
+    # Model-assisted routing when code cannot classify (pipeline / fallback.py). One line to switch it off on stage.
+    model_fallback: bool = True
 
     # Fiches: sample fiches ("fictif": true) are shown while true. Flip to false once the real fiches are in.
     show_fictitious: bool = True
@@ -85,7 +87,7 @@ class Settings(BaseSettings):
     @field_validator(
         "llm_mode", "secure_mode", "force_provider",
         "ollama_base_url", "claude_model", "daily_token_budget",
-        "groq_base_url", "model_timeout_seconds", "local_model_timeout_seconds", "groq_reasoning_effort",
+        "groq_base_url", "model_timeout_seconds", "model_fallback", "local_model_timeout_seconds", "groq_reasoning_effort",
         "ollama_num_ctx", "ollama_num_predict", "ollama_keep_alive", "model_styles", "usage_log_path",
         "derja_lexicon_path", "tunisian_lexicon_path",
         "show_fictitious", "unanswered_log_path", "cors_origins", "stt_warmup",

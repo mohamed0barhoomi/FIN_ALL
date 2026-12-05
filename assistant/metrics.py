@@ -26,6 +26,8 @@ log = logging.getLogger("finall.metrics")
 REASONS = ("invalid_json", "bad_id", "unknown_number", "wrong_script", "commitment_wording",
            "timeout", "rate_limit", "transport", "http_error", "all_keys_exhausted",
            "pressure_wording", "reasoning_only")
+# The routing fallback (fallback.py). `rejected_<reason>` keys appear as they happen.
+FALLBACK_OUTCOMES = ("fired", "resolved", "unclear_question", "unclear", "failed")
 
 
 class Metrics:
@@ -41,6 +43,8 @@ class Metrics:
             self.rejected: Counter[str] = Counter()
             self.by_style: dict[str, Counter[str]] = {}
             self._tokens: dict[str, list[int]] = {}
+            # The routing fallback, its own counters: how often it fires, and what came of it.
+            self.fallback: Counter[str] = Counter()
 
     # ------------------------------------------------------------------ recording
 
@@ -76,6 +80,11 @@ class Metrics:
             self.rejected[reason] += 1
             self.by_style.setdefault(style, Counter())[reason] += 1
 
+    def fallback_event(self, outcome: str) -> None:
+        """FALLBACK_OUTCOMES: fired, then one of resolved / unclear_question / unclear / rejected_<reason> / failed."""
+        with self._lock:
+            self.fallback[outcome] += 1
+
     # ------------------------------------------------------------------ reading
 
     def tokens_today(self) -> int:
@@ -88,7 +97,9 @@ class Metrics:
             return {"calls": self.calls, "retries": self.retries, "accepted": self.accepted,
                     "rejected": {r: self.rejected.get(r, 0) for r in REASONS},
                     "by_style": {s: dict(c) for s, c in sorted(self.by_style.items())},
-                    "tokens_today": sum(self._tokens.get(date.today().isoformat(), [0, 0]))}
+                    "tokens_today": sum(self._tokens.get(date.today().isoformat(), [0, 0])),
+                    "fallback": {k: self.fallback.get(k, 0) for k in FALLBACK_OUTCOMES}
+                    | {k: v for k, v in self.fallback.items() if k not in FALLBACK_OUTCOMES}}
 
     def summary_line(self) -> str:
         s = self.snapshot()

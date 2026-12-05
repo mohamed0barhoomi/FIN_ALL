@@ -288,7 +288,7 @@ def test_exact_match_wins_over_a_substring_match():
     "interpretation",  # "pret" (4 letters) is too short a keyword to match inside a word
     "vitamines",       # contains "tamin" but does not END with it
     "accreditation",   # contains "credit" but does not END with it
-    "تامينات",         # contains تامين but ends in something else (ات)
+    "كريديتهم",        # contains كريدي but ends in something else (تهم)
     "حكريدي",          # ends with كريدي, but ح is not a clitic or verbal prefix
     "akridi",          # ends with kridi, but "a" is not in the Latin prefix set (n t y w b l f m)
 ])

@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import re
 from functools import lru_cache
+from typing import Optional
 
 import httpx2
 
@@ -89,20 +90,21 @@ class OllamaProvider:
         self.keep_alive = keep_alive
         self._client = httpx2.Client(transport=transport) if transport is not None else httpx2.Client()
 
-    def _payload(self, system: str, user: str) -> tuple[str, dict]:
+    def _payload(self, system: str, user: str, schema: Optional[dict] = None) -> tuple[str, dict]:
+        fmt = schema if schema is not None else "json"  # Ollama's `format` takes a JSON schema too
         if uses_raw_nothink_generate(self.model):
             return "/api/generate", {
                 "model": self.model, "prompt": build_qwen3_raw_prompt(system, user), "raw": True, "stream": False,
-                "format": "json", "keep_alive": self.keep_alive,
+                "format": fmt, "keep_alive": self.keep_alive,
                 "options": {**self.options, "stop": ["<|im_end|>", "<|im_start|>"]}}
         return "/api/chat", {
-            "model": self.model, "stream": False, "think": False, "format": "json", "keep_alive": self.keep_alive,
+            "model": self.model, "stream": False, "think": False, "format": fmt, "keep_alive": self.keep_alive,
             "messages": [{"role": "system", "content": apply_no_think_prompt(self.model, system)},
                          {"role": "user", "content": user}],
             "options": self.options}
 
-    def complete(self, system: str, user: str, timeout: float) -> Completion:
-        path, payload = self._payload(system, user)
+    def complete(self, system: str, user: str, timeout: float, schema: Optional[dict] = None) -> Completion:
+        path, payload = self._payload(system, user, schema)
         try:
             r = self._client.post(self.base + path, json=payload, timeout=timeout)
         except httpx2.TimeoutException as e:

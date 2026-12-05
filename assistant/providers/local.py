@@ -15,6 +15,8 @@ from __future__ import annotations
 import anyio.from_thread
 from anyio import NoEventLoopError
 
+from typing import Optional
+
 from assistant import runtime
 from assistant.providers.base import Completion, ProviderError
 
@@ -31,15 +33,17 @@ class PooledProvider:
         self.name = inner.name
         self.model = inner.model
 
-    def complete(self, system: str, user: str, timeout: float) -> Completion:
+    def complete(self, system: str, user: str, timeout: float, schema: Optional[dict] = None) -> Completion:
+        kw = {"schema": schema} if schema is not None else {}
+
         async def _run():
             result, _wait_ms = await runtime.CHAT_POOL.run(self.inner.complete, system, user, timeout,
-                                                           timeout_s=timeout + POOL_GRACE_SECONDS)
+                                                           timeout_s=timeout + POOL_GRACE_SECONDS, **kw)
             return result
 
         try:
             return anyio.from_thread.run(_run)
         except NoEventLoopError:
-            return self.inner.complete(system, user, timeout)  # no request thread: inline, same timeout
+            return self.inner.complete(system, user, timeout, **kw)  # no request thread: inline, same timeout
         except TimeoutError as e:  # pool queue full, or the deadline passed while the model was still working
             raise ProviderError("timeout", str(e)[:200]) from None

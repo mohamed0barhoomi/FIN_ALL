@@ -92,9 +92,15 @@ def test_catalogue_respects_show_fictitious(client, monkeypatch):
 # ------------------------------------------------------------------ intent and discovery
 
 def test_request_beats_definition(client):
-    body = say(client, "chnowa el kridi eli yalzemni?")
+    body = say(client, "n7eb kridi")  # a need verb with a product word, no explain-verb
     assert body["notion_ids"] == [] and body["offer_ids"] == []
     assert "9addeh" in body["reply_text"]  # the amount question, not the definition
+
+
+def test_explain_verb_with_a_product_word_is_a_notion(client):
+    # User rule (live run): an explain-verb (chnowa, na3ref, fasarli...) AND a product word is a notion, never a
+    # besoin, even with a need verb or an amount. This sentence was a besoin before the rule.
+    assert say(client, "chnowa el kridi eli yalzemni?")["notion_ids"] == ["NOT-001"]
 
 
 def test_definition_question_is_a_notion(client):

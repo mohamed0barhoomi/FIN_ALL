@@ -379,13 +379,53 @@ def _tokens(text: str) -> set[str]:
 
 
 def query_tokens(text: str) -> set[str]:
-    """All tokens of `text` after the Derja layer (normalised + canonical bridge, accents folded, ال stripped)."""
-    return set().union(*_forms(text)) if text and text.strip() else set()
+    """All tokens of `text` after the Derja layer (normalised + canonical bridge, accents folded, ال stripped), plus
+    the singular of a plural token when that singular is a catalogue keyword ("credits" -> "credit")."""
+    if not (text and text.strip()):
+        return set()
+    toks = set().union(*_forms(text))
+    vocab = _vocabulary()
+    return toks | {s for t in toks for s in _singulars(t) if s in vocab}
+
+
+# Words that pass through `_` or `-` are split before matching: "micro_assurances", "micro-credits".
+_SEPARATORS_RE = re.compile(r"[_\-]+")
+_LATIN_TOKEN_RE = re.compile(r"[a-z0-9]+")
+_REGISTERED_VOCAB: set[str] = set()
+
+
+def register_vocabulary(words) -> None:
+    """discovery.py registers its product / sub-type / profile words, so their plurals resolve too."""
+    _REGISTERED_VOCAB.update(words)
+
+
+def _vocabulary() -> set[str]:
+    """Every keyword token a plural may fall back to: the lexicons registered by discovery and the fiches' mots_cles."""
+    vocab = set(_REGISTERED_VOCAB)
+    for n in _notions_loaded()[0]:
+        for kw in n.mots_cles:
+            for form in _keyword_forms(kw):
+                vocab |= form
+    return vocab
+
+
+def _singulars(tok: str) -> list[str]:
+    """Plural endings: Latin "-s" on 5+ characters ("credits", "assurances"), Arabizi "-at" ("ta2minat") and Arabic
+    "ات" ("تأمينات"). Only kept by query_tokens when the singular is a known keyword."""
+    out = []
+    if _LATIN_TOKEN_RE.fullmatch(tok):
+        if len(tok) >= 5 and tok.endswith("s"):
+            out.append(tok[:-1])
+        if len(tok) >= 6 and tok.endswith("at"):
+            out.append(tok[:-2])
+    elif len(tok) >= 5 and tok.endswith("ات"):
+        out.append(tok[:-2])
+    return out
 
 
 def _forms(text: str) -> list[set[str]]:
     """Token sets of the Derja-normalised text and of its canonical FR/AR bridge."""
-    norm = normalize_tunisian_query(text)
+    norm = normalize_tunisian_query(_SEPARATORS_RE.sub(" ", text))
     forms = [_tokens(norm["normalized_text"]), _tokens(norm["canonical_fr_ar"])]
     return [f for f in forms if f]
 

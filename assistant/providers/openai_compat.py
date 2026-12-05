@@ -21,6 +21,13 @@ from assistant.settings import settings
 MAX_COMPLETION_TOKENS = 400
 
 
+def response_format(schema: Optional[dict]) -> dict:
+    """json_object for the reply; a strict json_schema when the caller constrains the fields (routing fallback)."""
+    if schema is None:
+        return {"type": "json_object"}
+    return {"type": "json_schema", "json_schema": {"name": "routage", "schema": schema, "strict": True}}
+
+
 def reasoning_kwargs(model: str) -> dict:
     """gpt-oss models reason: keep it short (GROQ_REASONING_EFFORT). Sent ONLY to a gpt-oss id: other models refuse
     it (Ollama answers 400 "does not support thinking")."""
@@ -33,12 +40,12 @@ class OpenAICompatProvider:
         self.model = model
         self._client = OpenAI(api_key=api_key, base_url=base_url, max_retries=0)
 
-    def complete(self, system: str, user: str, timeout: float) -> Completion:
+    def complete(self, system: str, user: str, timeout: float, schema: Optional[dict] = None) -> Completion:
         try:
             r = self._client.chat.completions.create(
                 model=self.model,
                 messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-                response_format={"type": "json_object"},
+                response_format=response_format(schema),
                 temperature=0.2,
                 max_completion_tokens=MAX_COMPLETION_TOKENS,
                 timeout=timeout,
@@ -69,13 +76,13 @@ class GroqPoolProvider:
     def __init__(self, pool: KeyPool, model: str) -> None:
         self.pool, self.model = pool, model
 
-    def complete(self, system: str, user: str, timeout: float) -> Completion:
+    def complete(self, system: str, user: str, timeout: float, schema: Optional[dict] = None) -> Completion:
         messages = [{"role": "system", "content": system}, {"role": "user", "content": user}]
         estimate = (len(system) + len(user)) // 3 + MAX_COMPLETION_TOKENS
 
         def op(client, remaining):
             return client.chat.completions.with_raw_response.create(
-                model=self.model, messages=messages, response_format={"type": "json_object"},
+                model=self.model, messages=messages, response_format=response_format(schema),
                 temperature=0.2, max_completion_tokens=MAX_COMPLETION_TOKENS, timeout=remaining,
                 **reasoning_kwargs(self.model))
 

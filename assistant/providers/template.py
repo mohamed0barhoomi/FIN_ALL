@@ -146,6 +146,12 @@ T: dict[str, dict[Style, str]] = {
               "en": "That question is outside my scope. I can explain credit, savings, insurance or mobile payment, and point you to an offer.",
               "ar": "السؤال هذا خارج اختصاصي. نجم نفسّر القرض، التوفير، التأمين ولا الخلاص بالتليفون، ونوجّهك لعرض.",
               "arabizi": "Sou2al hedha kharej ekhtisasi. Najjem nfasser el kridi, et-tawfir, et-ta2min wala el khlas bel telifoun, w nwajjhek l 3ardh."},
+    # The last resort when even the routing model says "unclear" without a usable question (MODEL_FALLBACK on):
+    # what we CAN do, with two concrete examples, never a bare apology. Buttons attached by the caller.
+    "dernier_recours": {"fr": "Je peux par exemple vous expliquer ce qu'est un crédit, ou vous trouver une assurance que vous payez en espèces. Choisissez ci-dessous, ou dites-le avec vos mots.",
+                        "en": "For example, I can explain what a loan is, or find you an insurance you can pay in cash. Pick below, or say it in your own words.",
+                        "ar": "مثلا نجم نفسّرلك شنوّة الكريدي، ولا نلوّجلك على تأمين تخلّصو بالكاش. اختار من تحت، ولا قولها بكلامك.",
+                        "arabizi": "Mathalan najjem nfasserlek chnowa el kridi, wala nlawejlek 3la ta2min tkhalles bel cash. Ikhtar men louta, wala 9oulha b klemek."},
     "inconnu": {"fr": "Je n'ai pas bien compris. Je peux vous expliquer une notion ou vous orienter vers une offre : que cherchez-vous ?",
                 "en": "I did not quite understand. I can explain a notion or point you to an offer: what are you looking for?",
                 "ar": "ما فهمتكش مليح. نجم نفسّرلك مفهوم ولا نوجّهك لعرض: شنوة تلوّج؟",
