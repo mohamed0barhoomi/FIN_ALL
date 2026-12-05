@@ -28,10 +28,41 @@ def test_empty_env_values_fall_back_to_defaults(monkeypatch):
     assert s.derja_lexicon_path == "data/derja_lexicon.json"
     assert s.tunisian_lexicon_path == "data/tunisian_lexicon.json"
     assert s.llm_mode == "test"
-    assert s.secure_mode == "off"
+    assert s.secure_mode is False
     assert s.force_provider == ""  # legitimately empty, must stay empty
     assert s.groq_model == ""
     assert s.derja_lexicon_file.exists()
+
+
+@pytest.mark.parametrize("raw, expected", [("off", False), ("on", True), ("", False), (" on ", True)])
+def test_secure_mode_is_bool(monkeypatch, raw, expected):
+    # SPEC router does `if settings.secure_mode or ...`: bool("off") would be True and kill every cloud call
+    monkeypatch.setenv("SECURE_MODE", raw)
+    assert Settings(_env_file=None).secure_mode is expected
+
+
+@pytest.mark.parametrize("key, bad", [("LLM_MODE", "prodd"), ("LLM_MODE", "PROD"), ("FORCE_PROVIDER", "grok")])
+def test_bad_mode_values_fail_loudly(monkeypatch, key, bad):
+    from pydantic import ValidationError
+    monkeypatch.setenv(key, bad)
+    with pytest.raises(ValidationError):
+        Settings(_env_file=None)
+
+
+def test_modes_are_stripped(monkeypatch):
+    monkeypatch.setenv("LLM_MODE", " prod ")
+    monkeypatch.setenv("FORCE_PROVIDER", "groq ")
+    s = Settings(_env_file=None)
+    assert (s.llm_mode, s.force_provider) == ("prod", "groq")
+
+
+def test_empty_infra_values_fall_back_to_defaults(monkeypatch):
+    for key in ("OLLAMA_BASE_URL", "CLAUDE_MODEL", "DAILY_TOKEN_BUDGET"):
+        monkeypatch.setenv(key, "")
+    s = Settings(_env_file=None)
+    assert s.ollama_base_url == "http://127.0.0.1:11434/v1"
+    assert s.claude_model == "claude-haiku-5-5"
+    assert s.daily_token_budget == 200000
 
 
 def test_detects_french_exactly():

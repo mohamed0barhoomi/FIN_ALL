@@ -3,11 +3,27 @@
 Project root (all paths below are absolute): `D:\Hackathon\Hackathon 3 FinAll`
 Every command must begin with `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` — the shell's default folder is a different project and git repo; never run git, rm or a write there.
 
-Last updated: 2026-12-05, end of Phase 1.
+Last updated: 2026-12-05, end of Phase 1 + post-Phase-1 blocker fixes.
 
 ## Current phase
 
-**Phase 0 — DONE. Phase 1 — DONE.** Next: **Phase 2** (not started; read SPEC.md for its scope and agree it with the user before starting).
+**Phase 0 — DONE. Phase 1 — DONE (accepted by user).** Next: **Phase 2** (not started; wait for the user's go).
+
+## Phase 2 — required deliverables (from SPEC roadmap + user)
+
+- Pydantic models `Offre` and `Notion`, `assistant\knowledge\store.py`, 3 fictitious samples of each (SPEC.md roadmap).
+- **`D:\Hackathon\Hackathon 3 FinAll\assistant\knowledge\amounts.py`** — a thin finance adapter over `parse_quantities`. **Do NOT edit `assistant\lang\quantities.py`.**
+  - Call the parser, then re-read each item's raw span in context: if a periodicity marker follows or is attached (`par mois`, `/mois`, `mensuel`, `fel chhar`, `f chhar`, `شهري`, `في الشهر`, `chaque mois`, `monthly`), the amount is a MONTHLY amount, whatever kind the parser assigned — including `unit_price_m2`. Otherwise a `total_budget` stays a total.
+  - Returns two distinct slots, `montant_total_dt` and `montant_mensuel_dt`, plus `duree_mois` from the parser's durations.
+  - `unit_price_m2` must never reach the facts pack: our domain has no square metres.
+  - Why: the parser (verified by the user) mislabels recurring money:
+
+        "prime 12 dinars par mois"           -> kind=unit_price_m2, unit=DT/m², value=12
+        "assurance sante 25 DT/mois"         -> kind=unit_price_m2, unit=DT/m², value=25
+        "najem nkhalles 300 dinar fel chhar" -> kind=total_budget, value=300
+        "crédit de 10 000 DT sur 24 mois"    -> total_budget=10000 + duration 24 months (correct)
+
+  - **Phase 2 tests must cover exactly these four sentences**, asserting the corrected slots: 12 → mensuel, 25 → mensuel, 300 → mensuel, 10000 → total with duree_mois=24.
 
 ## Finished and how it was verified
 
@@ -30,10 +46,18 @@ Phase 1 — `assistant\lang\` imports and runs under the new paths (imports/path
 - New `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\advice.py`: `advice_requested` + `_ADVICE_TOKEN_RE`, `_ADVICE_ARABIC_RE`, `_ADVICE_PHRASE_RE`, copied verbatim from `reference\discovery.py` lines 172-212.
 - Verified: `grep -rn "backend\." assistant/` → zero hits. `pytest -q` → 18 passed (`assistant\tests\test_lang.py`: 6 module imports, lexicon paths `.exists()`, empty-env fallback, exact `fr`/`en`, langdetect not `und`, Derja arabic → `('tn','arabic')`, Arabizi → `('tn','arabizi')`, both lexicons non-empty, advice True/False). Also checked from `C:\` with PYTHONPATH: lexicon paths resolve to the project's `data\`.
 
+Post-Phase-1 blocker fixes (SPEC changes approved by user, logged in DECISIONS.md):
+- `secure_mode: bool = False` (was a string: bool("off") is True → every request would have gone local). `.env` keeps `SECURE_MODE=off`.
+- `llm_mode: Literal["test","prod"]`, `force_provider: Literal["","groq","local","claude","template"]`; the before-validator `.strip()`s and maps `""` to the default for `llm_mode`, `secure_mode`, `force_provider`, `ollama_base_url`, `claude_model`, `daily_token_budget` and both lexicon paths. A bad value fails at startup with a ValidationError.
+- SPEC.md: router bool note, need/slot list (`montant_total_dt`, `montant_mensuel_dt`, `duree_mois`), `knowledge/amounts.py` in folder tree and Phase 2 roadmap.
+- Verified: `pytest -q` → 27 passed (new: secure_mode off/on/empty/" on ", bad LLM_MODE/FORCE_PROVIDER raise, stripping, empty infra values → defaults). Real `.env` loads: `test False ''`.
+
 ## Commands
 
     Set-Location 'D:\Hackathon\Hackathon 3 FinAll'
     .\.venv\Scripts\python.exe -m pytest -q
+    # has the user filled the Groq key? (prints a boolean, never the value; never read .env itself)
+    .\.venv\Scripts\python.exe -c "from assistant.settings import settings; print(bool(settings.groq_api_key))"
     # app (from Phase 3 on; D:\Hackathon\Hackathon 3 FinAll\assistant\api.py does not exist yet):
     .\.venv\Scripts\python.exe -m uvicorn assistant.api:app --reload --port 8000
 
@@ -55,7 +79,7 @@ Phase 1 — `assistant\lang\` imports and runs under the new paths (imports/path
 ## Known issues / traps (read before touching code)
 
 - The session's shell starts in `D:\Hackathon\Hackathon 2 Agentic IA AFI\Travail\afi-agentic_public` (another project, its own git repo). Always `Set-Location 'D:\Hackathon\Hackathon 3 FinAll'` first; the cwd resets after every command.
-- Reading `.env` (even by a script that does not print it) is blocked by the agent's permission classifier — intended. To check whether the user filled it, compare `LastWriteTime` only.
+- Reading `.env` (even by a script that does not print it) is blocked by the agent's permission classifier — intended. To check whether the user filled a key, use the app-level boolean command under Commands (never the file).
 
 Verified against the Dalila source:
 - `D:\Hackathon\Hackathon 3 FinAll\assistant\lang\conversation_intents.py` lazily imports `advice_requested` from `backend.services.discovery` (line 145). Fix: Phase 1 step 5 above (new `assistant\lang\advice.py`, 3 regexes + 1 function only).

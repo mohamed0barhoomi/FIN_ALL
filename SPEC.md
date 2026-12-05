@@ -5,6 +5,10 @@ change in DECISIONS.md.
 
 Change log:
 - 2026-12-05: added `TUNISIAN_LEXICON_PATH` to the .env variables (approved by user, Phase 0).
+- 2026-12-05: `secure_mode` is a bool (`SECURE_MODE=off|on` parsed by pydantic); `LLM_MODE` and
+  `FORCE_PROVIDER` are closed Literals that fail at startup on a bad value (approved by user, post-Phase 1).
+- 2026-12-05: the session need carries `montant_total_dt` and `montant_mensuel_dt` as separate
+  slots, plus `duree_mois`, via `knowledge/amounts.py` (approved by user, post-Phase 1).
 
 ## Objective
 
@@ -49,6 +53,7 @@ interchangeable model providers behind one interface.
         notions.json
         store.py             load, filter, keyword search
         discovery.py         missing-slot questions
+        amounts.py           finance adapter over lang/quantities: total vs monthly amounts
       guard/
         sensitivity.py       health, income, identity -> route to local model
         pii.py               scrubber before any cloud call
@@ -95,7 +100,9 @@ they carry the quality of the whole system.
 
 1. Detect language and script, normalise the Derja.
 2. Classify the intent in code: notion, besoin, or hors_sujet.
-3. Update the session need (type, amount, profile, region).
+3. Update the session need: type, montant_total_dt, montant_mensuel_dt, duree_mois, profile,
+   region. A total (a loan of 10 000 DT) and a monthly amount (a 12 DT/month premium, a
+   300 DT/month repayment capacity) are never the same slot; `knowledge/amounts.py` separates them.
 4. If a required slot is missing, ask the templated question and stop.
 5. Build the facts pack: 3 to 8 filtered offers, or 1 to 2 notions.
 6. Pick the provider chain.
@@ -136,6 +143,9 @@ Pseudo-code:
             return [local]
         return [claude, local]
 
+`settings.secure_mode` is a bool (`SECURE_MODE=off` → False, `on` → True), so the first test is a
+real boolean test, never the truthiness of a string ("off" would be truthy).
+
 The template is always the last resort, outside the chain. In test mode the Claude key is not
 loaded at all, so a test can never spend paid tokens. A request goes local when the message
 contains a name, phone, CIN, account number, health detail, or raw transaction question.
@@ -150,8 +160,8 @@ commitment wording (garanti, مضمون, accepté).
 ## .env variables
 
     LLM_MODE=test            # test | prod
-    SECURE_MODE=off
-    FORCE_PROVIDER=          # empty, groq, local, claude, template
+    SECURE_MODE=off          # off | on  (bool)
+    FORCE_PROVIDER=          # empty, groq, local, claude, template  (anything else fails at startup)
     GROQ_API_KEY=            GROQ_MODEL=
     ANTHROPIC_API_KEY=       CLAUDE_MODEL=claude-haiku-5-5
     OLLAMA_BASE_URL=http://127.0.0.1:11434/v1   OLLAMA_MODEL=
@@ -162,13 +172,16 @@ commitment wording (garanti, مضمون, accepté).
 The values shown are the defaults, and `.env.example` carries them (DAILY_TOKEN_BUDGET=200000).
 Only the secrets and user-chosen values are empty there: GROQ_API_KEY, ANTHROPIC_API_KEY,
 GROQ_MODEL, OLLAMA_MODEL, FORCE_PROVIDER. The user fills `.env` (never read, printed or committed
-by an agent). `settings.py` (Phase 1+) should still apply these defaults when a value is empty.
+by an agent). `settings.py` strips and maps an empty value back to its default for LLM_MODE,
+SECURE_MODE, FORCE_PROVIDER, OLLAMA_BASE_URL, CLAUDE_MODEL, DAILY_TOKEN_BUDGET and both lexicon
+paths; keys and user-chosen models stay legitimately empty.
 
 ## Roadmap
 
 - Phase 0 — scaffolding, copied modules, the four markdown files
 - Phase 1 — make assistant/lang/ import and run under the new paths, with a language-detection test
-- Phase 2 — Pydantic models Offre and Notion, knowledge/store.py, 3 fictitious samples of each
+- Phase 2 — Pydantic models Offre and Notion, knowledge/store.py, 3 fictitious samples of each,
+  knowledge/amounts.py (total vs monthly amounts)
 - Phase 3 — discovery, template provider, pipeline with an empty provider loop, api.py.
   The demo must work end to end with no model at all. This is the safety net; it cannot be cut.
 - Phase 4 — providers/base.py and openai_compat.py on Groq, prompts/system.md, guard/validate.py

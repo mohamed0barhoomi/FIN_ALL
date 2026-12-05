@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 from pydantic import ValidationInfo, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -17,10 +18,10 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    # Modes
-    llm_mode: str = "test"
-    secure_mode: str = "off"
-    force_provider: str = ""
+    # Modes (Literal: a typo in .env fails loudly at startup instead of silently spending paid tokens)
+    llm_mode: Literal["test", "prod"] = "test"
+    secure_mode: bool = False  # .env keeps SECURE_MODE=off/on; pydantic parses it to bool
+    force_provider: Literal["", "groq", "local", "claude", "template"] = ""
 
     # Providers (empty strings are legitimate: "not configured")
     groq_api_key: str = ""
@@ -35,12 +36,19 @@ class Settings(BaseSettings):
     derja_lexicon_path: str = "data/derja_lexicon.json"
     tunisian_lexicon_path: str = "data/tunisian_lexicon.json"
 
-    @field_validator("llm_mode", "secure_mode", "derja_lexicon_path", "tunisian_lexicon_path", mode="before")
+    @field_validator(
+        "llm_mode", "secure_mode", "force_provider",
+        "ollama_base_url", "claude_model", "daily_token_budget",
+        "derja_lexicon_path", "tunisian_lexicon_path",
+        mode="before",
+    )
     @classmethod
     def _empty_means_default(cls, value: object, info: ValidationInfo) -> object:
-        """pydantic-settings treats `KEY=` in .env as a supplied "" — map it back to the field default."""
-        if isinstance(value, str) and not value.strip():
-            return cls.model_fields[info.field_name].default
+        """Strip, and map `KEY=` (pydantic-settings reads it as a supplied "") back to the field default."""
+        if isinstance(value, str):
+            value = value.strip()
+            if not value:
+                return cls.model_fields[info.field_name].default
         return value
 
     @property
