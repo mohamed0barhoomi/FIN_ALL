@@ -1,0 +1,243 @@
+{
+  "meta": {
+    "entity": "source_check",
+    "generated_on": "2026-12-05",
+    "count": 39
+  },
+  "records": [
+    {
+      "url": "https://www.daam.tn/micro-assurances/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 1163 chars"
+    },
+    {
+      "url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 4453 chars"
+    },
+    {
+      "url": "https://www.endatamweel.tn/micro-assurance-3/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 3626 chars"
+    },
+    {
+      "url": "https://advanstunisie.com/produits-services/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 4618 chars"
+    },
+    {
+      "url": "https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/references/doc_reference_taysir_microfinance_2026.pdf",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "PDF fetched (300000 bytes)"
+    },
+    {
+      "url": "https://www.attijaribank.com.tn/fr/particulier/assurance-prevoyance",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 5771 chars"
+    },
+    {
+      "url": "https://www.attijariassurance.com.tn/fr/produits-services/groupe/Particuliers/theme/prevoyance/assurance-taamine-iktissadi",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 3290 chars"
+    },
+    {
+      "url": "https://www.star.com.tn/plan-du-site",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 5008 chars"
+    },
+    {
+      "url": "https://www.garanty.tn/",
+      "consulted_on": "2026-12-05",
+      "result": "no_product_info",
+      "detail": "HTTP 200, 7 chars"
+    },
+    {
+      "url": "https://www.atb.tn/atb-protect",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 139 chars"
+    },
+    {
+      "url": "https://www.qnb.com.tn/sites/qnb/qnb-tunisia/fr/protectiondecompte",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 247 chars"
+    },
+    {
+      "url": "https://www.stb.com.tn/fr/particuliers/financements/credit-eslah-masken/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 2464 chars"
+    },
+    {
+      "url": "https://www.mnet.tn/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 3156 chars"
+    },
+    {
+      "url": "https://www.carte.com.tn/actualite/signature-d-une-convention-de-partenariat-entre-microcred-tunisie-et-carte-assurances",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 5314 chars"
+    },
+    {
+      "url": "https://www.arstunisie.com/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 4929 chars"
+    },
+    {
+      "url": "https://www.iryscourtage.com.tn/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 2536 chars"
+    },
+    {
+      "url": "https://www.impactrisks.com/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 3976 chars"
+    },
+    {
+      "url": "https://www.femmes.gov.tn/ar/2020/06/08/%d8%aa%d9%82%d9%8a%d9%8a%d9%85-%d9%85%d8%b4%d8%b1%d9%88%d8%b9-%d8%a3%d8%ad%d9%85%d9%8a%d9%86%d9%8a-%d9%85%d8%ad%d9%88%d8%b1-%d8%ac%d9%84%d8%b3%d8%a9-%d8%b9%d9%85%d9%84/",
+      "consulted_on": "2026-12-05",
+      "result": "blocked",
+      "detail": "<urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid f"
+    },
+    {
+      "url": "https://www.businessnews.com.tn/En-coop%C3%A9ration-avec-les-Assurances-Carte,-la-Poste-tunisienne-offre-d%C3%A9sormais-l-assistance-voyages,520,18784,3",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://www.ilboursa.com/marches/amen-bank-lance-son-nouveau-produit-campus-plus-pour-financer-les-etudes-universitaires_16972",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 4556 chars"
+    },
+    {
+      "url": "https://www.tuniscope.com/a/692018",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://www.endatamweel.tn/nos-agences/",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://advanstunisie.com/agences/",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://www.taysir.com.tn/nos-agences/",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://www.ctama.com.tn/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 2371 chars"
+    },
+    {
+      "url": "https://www.star.com.tn/particuliers/mon-vehicule/starconnect",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://www.bh-assurance.com/wininti",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://www.banquezitouna.com/fr/particuliers/takaful/takaful-moussaned",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://www.banquezitouna.com/fr/particuliers/takaful/takaful-dirassa",
+      "consulted_on": "2026-12-05",
+      "result": "not_found",
+      "detail": "HTTP 404"
+    },
+    {
+      "url": "https://advanstunisie.com/nos-agences/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 3355 chars"
+    },
+    {
+      "url": "https://www.taysir.com.tn/fr/agences",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 815 chars"
+    },
+    {
+      "url": "https://wininti.bh-assurance.com/",
+      "consulted_on": "2026-12-05",
+      "result": "no_product_info",
+      "detail": "HTTP 200, 12 chars"
+    },
+    {
+      "url": "https://www.atlas-mag.net/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 4775 chars"
+    },
+    {
+      "url": "https://www.mnet.tn/fr/couverture-maladie-complementaire",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 3230 chars"
+    },
+    {
+      "url": "https://www.mnet.tn/fr/retraire-complementaire",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 2018 chars"
+    },
+    {
+      "url": "https://www.mnet.tn/fr/capital-deces",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 2518 chars"
+    },
+    {
+      "url": "https://www.arstunisie.com/a-propos/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 4338 chars"
+    },
+    {
+      "url": "https://www.iryscourtage.com.tn/contact",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 1248 chars"
+    },
+    {
+      "url": "https://www.impactrisks.com/contact/",
+      "consulted_on": "2026-12-05",
+      "result": "ok",
+      "detail": "HTTP 200, 2146 chars"
+    }
+  ]
+}

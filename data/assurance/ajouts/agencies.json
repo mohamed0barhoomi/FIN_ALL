@@ -1,0 +1,898 @@
+{
+  "meta": {
+    "entity": "agency",
+    "generated_on": "2026-12-05",
+    "count": 23
+  },
+  "records": [
+    {
+      "id": "ag-new-advans-ariana",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Ariana",
+      "name_normalized": "agence advans ariana",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Ariana",
+      "governorate": "Ariana",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Ariana"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-beja",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Béja",
+      "name_normalized": "agence advans beja",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Béja",
+      "governorate": "Béja",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Béja"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-bizerte",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Bizerte",
+      "name_normalized": "agence advans bizerte",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Bizerte",
+      "governorate": "Bizerte",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Bizerte"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-el-kef",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans El Kef",
+      "name_normalized": "agence advans el kef",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Le Kef",
+      "governorate": "Le Kef",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence El Kef"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-gabes",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Gabès",
+      "name_normalized": "agence advans gabes",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Gabès",
+      "governorate": "Gabès",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Gabès"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-gafsa",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Gafsa",
+      "name_normalized": "agence advans gafsa",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Gafsa",
+      "governorate": "Gafsa",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Gafsa"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-hammam-lif",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Hammam Lif",
+      "name_normalized": "agence advans hammam lif",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Hammam Lif",
+      "governorate": "Ben Arous",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Hammam Lif"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-intileka",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Intileka",
+      "name_normalized": "agence advans intileka",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Intilaka",
+      "governorate": "Tunis",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Intileka"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-jendouba",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Jendouba",
+      "name_normalized": "agence advans jendouba",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Jendouba",
+      "governorate": "Jendouba",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Jendouba"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-kairouan",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Kairouan",
+      "name_normalized": "agence advans kairouan",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Kairouan",
+      "governorate": "Kairouan",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Kairouan"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-kasserine",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Kasserine",
+      "name_normalized": "agence advans kasserine",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Kasserine",
+      "governorate": "Kasserine",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Kasserine"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-mahdia",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Mahdia",
+      "name_normalized": "agence advans mahdia",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Mahdia",
+      "governorate": "Mahdia",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Mahdia"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-manouba",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Manouba",
+      "name_normalized": "agence advans manouba",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "La Manouba",
+      "governorate": "La Manouba",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Manouba"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-medenine",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Médenine",
+      "name_normalized": "agence advans medenine",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Médenine",
+      "governorate": "Médenine",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Médenine"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-menzel-temime",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Menzel Temime",
+      "name_normalized": "agence advans menzel temime",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Menzel Temime",
+      "governorate": "Nabeul",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Menzel Temime"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-monastir",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Monastir",
+      "name_normalized": "agence advans monastir",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Monastir",
+      "governorate": "Monastir",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Monastir"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-kairouan-2",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Kairouan 2",
+      "name_normalized": "agence advans kairouan 2",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Kairouan",
+      "governorate": "Kairouan",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Kairouan 2"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-djerba",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Djerba",
+      "name_normalized": "agence advans djerba",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Djerba",
+      "governorate": "Médenine",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Djerba"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-advans-mornaguia",
+      "company_id": "imf-advans-tunisie",
+      "name": "Agence Advans Mornaguia",
+      "name_normalized": "agence advans mornaguia",
+      "agency_type": "agence",
+      "agency_type_published": "Agence Advans Tunisie (IMF)",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Mornaguia",
+      "governorate": "La Manouba",
+      "governorate_source": "official_agency_list",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://advanstunisie.com/nos-agences/",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos agences Agence Mornaguia"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Exact street address not published on nos-agences listing; national contact phone 36 410 510."
+      ],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-daam-kram",
+      "company_id": "imf-daam-tunisie",
+      "name": "Agence DAAM Le Kram Tunis",
+      "name_normalized": "agence daam le kram tunis",
+      "agency_type": "agence",
+      "agency_type_published": "Agence DAAM Micro-assurance",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Le Kram",
+      "governorate": "Tunis",
+      "governorate_source": "official_product_page",
+      "phones": [
+        "+216 70 100 600"
+      ],
+      "fax": [],
+      "email": "info@daam.tn",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://www.daam.tn/micro-assurances/",
+      "sources": [
+        {
+          "url": "https://www.daam.tn/micro-assurances/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Disponible actuellement dans nos agences du Kram Tunis, Kairouan et Sfax Nord & Sud."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-daam-kairouan",
+      "company_id": "imf-daam-tunisie",
+      "name": "Agence DAAM Kairouan",
+      "name_normalized": "agence daam kairouan",
+      "agency_type": "agence",
+      "agency_type_published": "Agence DAAM Micro-assurance",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Kairouan",
+      "governorate": "Kairouan",
+      "governorate_source": "official_product_page",
+      "phones": [
+        "+216 70 100 600"
+      ],
+      "fax": [],
+      "email": "info@daam.tn",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://www.daam.tn/micro-assurances/",
+      "sources": [
+        {
+          "url": "https://www.daam.tn/micro-assurances/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Disponible actuellement dans nos agences du Kram Tunis, Kairouan et Sfax Nord & Sud."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-daam-sfax-nord",
+      "company_id": "imf-daam-tunisie",
+      "name": "Agence DAAM Sfax Nord",
+      "name_normalized": "agence daam sfax nord",
+      "agency_type": "agence",
+      "agency_type_published": "Agence DAAM Micro-assurance",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Sfax Nord",
+      "governorate": "Sfax",
+      "governorate_source": "official_product_page",
+      "phones": [
+        "+216 70 100 600"
+      ],
+      "fax": [],
+      "email": "info@daam.tn",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://www.daam.tn/micro-assurances/",
+      "sources": [
+        {
+          "url": "https://www.daam.tn/micro-assurances/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Disponible actuellement dans nos agences du Kram Tunis, Kairouan et Sfax Nord & Sud."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "ag-new-daam-sfax-sud",
+      "company_id": "imf-daam-tunisie",
+      "name": "Agence DAAM Sfax Sud",
+      "name_normalized": "agence daam sfax sud",
+      "agency_type": "agence",
+      "agency_type_published": "Agence DAAM Micro-assurance",
+      "address": null,
+      "postal_code": null,
+      "locality_published": "Sfax Sud",
+      "governorate": "Sfax",
+      "governorate_source": "official_product_page",
+      "phones": [
+        "+216 70 100 600"
+      ],
+      "fax": [],
+      "email": "info@daam.tn",
+      "latitude": null,
+      "longitude": null,
+      "detail_url": "https://www.daam.tn/micro-assurances/",
+      "sources": [
+        {
+          "url": "https://www.daam.tn/micro-assurances/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Disponible actuellement dans nos agences du Kram Tunis, Kairouan et Sfax Nord & Sud."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "address",
+        "latitude",
+        "longitude"
+      ],
+      "status": "incomplete"
+    }
+  ]
+}

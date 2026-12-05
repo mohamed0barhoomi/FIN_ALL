@@ -1,0 +1,226 @@
+{
+  "meta": {
+    "entity": "company",
+    "generated_on": "2026-12-05",
+    "count": 6
+  },
+  "records": [
+    {
+      "id": "imf-enda-tamweel",
+      "ftusa_order": null,
+      "name_published": "Enda Tamweel",
+      "name_normalized": "enda tamweel",
+      "legal_name": "Enda Tamweel SA",
+      "legal_form": "Société Anonyme (IMF)",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "Rue de l'Assistance, Cité El Khadra, 1003 Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        "80 100 349"
+      ],
+      "fax": [],
+      "email": null,
+      "website": "https://www.endatamweel.tn",
+      "website_source": "https://www.endatamweel.tn/micro-assurance-3/",
+      "activity_published": "Microfinance et distribution de micro-assurance (partenaire Maghrebia Vie)",
+      "legal_representative": null,
+      "collection_state": "collected from fetched non-homepage source",
+      "provider_type": "microfinance",
+      "sources": [
+        {
+          "url": "https://www.endatamweel.tn/micro-assurance-3/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "En partenariat avec les assurances Maghrebia Vie, Enda Tamweel a introduit en août 2017 une nouvelle formule d'assurance."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "email"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "imf-taysir-microfinance",
+      "ftusa_order": null,
+      "name_published": "Taysir Microfinance",
+      "name_normalized": "taysir microfinance",
+      "legal_name": "Taysir Microfinance SA",
+      "legal_form": "Société Anonyme (IMF)",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "https://www.taysir.com.tn",
+      "website_source": "https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/references/doc_reference_taysir_microfinance_2026.pdf",
+      "activity_published": "Microfinance et micro-assurance vie emprunteur (commissions d'assurance BH)",
+      "legal_representative": null,
+      "collection_state": "collected from fetched non-homepage source",
+      "provider_type": "microfinance",
+      "sources": [
+        {
+          "url": "https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/references/doc_reference_taysir_microfinance_2026.pdf",
+          "type": "official_document",
+          "consulted_on": "2026-12-05",
+          "evidence": "Taysir Microfinance met à la disposition de sa clientèle une assurance vie couvrant l'assuré durant son crédit."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "head_office_address",
+        "email",
+        "phones"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "imf-advans-tunisie",
+      "ftusa_order": null,
+      "name_published": "Advans Tunisie",
+      "name_normalized": "advans tunisie",
+      "legal_name": "Advans Tunisie SA",
+      "legal_form": "Société Anonyme (IMF)",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "Immeuble Vie 3 ZAC Kheireddine Lac 3 Kram, 2060",
+      "governorate": "Tunis",
+      "phones": [
+        "36 410 510"
+      ],
+      "fax": [],
+      "email": "contact@advanstunisie.com",
+      "website": "https://advanstunisie.com",
+      "website_source": "https://advanstunisie.com/nos-agences/",
+      "activity_published": "Microfinance et réseau de 34 agences en zones rurales, semi-rurales et urbaines",
+      "legal_representative": null,
+      "collection_state": "collected from fetched non-homepage source",
+      "provider_type": "microfinance",
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/nos-agences/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Advans Tunisie dispose aujourd'hui d'un réseau de 34 agences présentes dans des zones rurales, semi-rurales et urbaines."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "imf-daam-tunisie",
+      "ftusa_order": null,
+      "name_published": "DAAM Tunisie",
+      "name_normalized": "daam tunisie",
+      "legal_name": "DAAM – CFE",
+      "legal_form": "Institution de Microfinance",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "30, rue Socrate Zone d'Activité Keïreddine LAC 3, 2060, Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        "+216 70 100 600"
+      ],
+      "fax": [],
+      "email": "info@daam.tn",
+      "website": "https://www.daam.tn",
+      "website_source": "https://www.daam.tn/micro-assurances/",
+      "activity_published": "Micro-crédits et micro-assurance pour protéger les projets",
+      "legal_representative": null,
+      "collection_state": "collected from fetched non-homepage source",
+      "provider_type": "microfinance",
+      "sources": [
+        {
+          "url": "https://www.daam.tn/micro-assurances/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Découvrez notre nouveau produit de micro-assurance pour protéger votre projet."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "imf-microcred-baobab",
+      "ftusa_order": null,
+      "name_published": "Microcred Tunisie (Baobab)",
+      "name_normalized": "microcred tunisie (baobab)",
+      "legal_name": "Microcred Tunisie",
+      "legal_form": "Institution de Microfinance",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": null,
+      "website_source": "https://www.carte.com.tn/actualite/signature-d-une-convention-de-partenariat-entre-microcred-tunisie-et-carte-assurances",
+      "activity_published": "Institution de microfinance partenaire de CARTE Assurances (convention mai 2015)",
+      "legal_representative": null,
+      "collection_state": "collected from fetched non-homepage source",
+      "provider_type": "microfinance",
+      "sources": [
+        {
+          "url": "https://www.carte.com.tn/actualite/signature-d-une-convention-de-partenariat-entre-microcred-tunisie-et-carte-assurances",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Signature d'une convention de partenariat entre Microcred Tunisie et CARTE ASSURANCES permettant l'accès à la micro assurance."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "head_office_address",
+        "email",
+        "phones"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "mut-mnet",
+      "ftusa_order": null,
+      "name_published": "MNET",
+      "name_normalized": "mnet",
+      "legal_name": "Mutuelle Nationale de l'Enseignement en Tunisie",
+      "legal_form": "Mutuelle Sectorielle",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "Galerie 7 - 38, av de Paris - TUNIS",
+      "governorate": "Tunis",
+      "phones": [
+        "+216 71 25 88 60",
+        "+216 71 33 61 92"
+      ],
+      "fax": [],
+      "email": "contact@mnet.tn",
+      "website": "https://www.mnet.tn",
+      "website_source": "https://www.mnet.tn/fr/couverture-maladie-complementaire",
+      "activity_published": "Mutuelle de santé, retraite complémentaire et capital décès pour l'enseignement",
+      "legal_representative": null,
+      "collection_state": "collected from fetched non-homepage source",
+      "provider_type": "mutual",
+      "sources": [
+        {
+          "url": "https://www.mnet.tn/fr/couverture-maladie-complementaire",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Une assurance complémentaire est une mutuelle santé ayant pour but de complémenter votre assurance maladie."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [],
+      "status": "verified"
+    }
+  ]
+}

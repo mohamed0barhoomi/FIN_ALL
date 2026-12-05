@@ -1,0 +1,1282 @@
+{
+  "meta": {
+    "entity": "company",
+    "generated_on": "2026-12-05",
+    "count": 24,
+    "statuses": {
+      "verified": "official company or regulator/federation source",
+      "to verify": "directory, map listing or social media only",
+      "incomplete": "fields missing (see missing_fields)"
+    }
+  },
+  "records": [
+    {
+      "id": "co-bna-assurances",
+      "ftusa_order": 1,
+      "name_published": "BNA ASSURANCES",
+      "name_normalized": "bna assurances",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "https://www.bnaassurances.com/fr",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "could not check (TLS certificate error on bnaassurances.com; AMI Assurances site, merged brand, has an expired certificate)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "co-assurances-biat",
+      "ftusa_order": 2,
+      "name_published": "ASSURANCES BIAT",
+      "name_normalized": "assurances biat",
+      "legal_name": "Assurances BIAT",
+      "legal_form": "société anonyme",
+      "share_capital_tnd": "22000000",
+      "rne_number": "601492D",
+      "head_office_address": "Immeuble Assurances BIAT – Les Jardins du Lac II – 1053 Les Berges du Lac II – Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "(+216) 31 397 397",
+          "normalized": "+21631397397"
+        },
+        {
+          "published": "(+216) 71 197 820",
+          "normalized": "+21671197820"
+        }
+      ],
+      "fax": [
+        {
+          "published": "(+216) 71 197 810",
+          "normalized": "+21671197810"
+        }
+      ],
+      "email": "service.client@assurancesbiat.com.tn",
+      "website": "http://www.assurancesbiat.com.tn",
+      "website_source": "FTUSA guide link",
+      "activity_published": "compagnie d’assurances multibranches, leader du marché de l’assurance vie en Tunisie (filiale du groupe BIAT)",
+      "legal_representative": "M. Mehdi Masmoudi - Directeur Général",
+      "collection_state": "done (products, agencies, claims pages)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.assurancesbiat.com.tn/conditions-generales-dutilisation",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.assurancesbiat.com.tn/contact",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.assurancesbiat.com.tn/mieux-connaitre-assurances-biat",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Governorate 'Tunis' is written in the published head office address."
+      ],
+      "terms_check": "CGU read: personal data and the Dima Maak app; no clause forbidding reproduction of site content",
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "co-astree",
+      "ftusa_order": 3,
+      "name_published": "ASTREE",
+      "name_normalized": "astree",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "http://www.astree.com.tn",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "not collected: site terms forbid reproduction/exploitation of content without prior authorisation",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "https://www.astree.com.tn/fr/mentions-legales: \"Toute reproduction, représentation, modification ou exploitation sans autorisation préalable est interdite.\""
+    },
+    {
+      "id": "co-at-takafulia",
+      "ftusa_order": 4,
+      "name_published": "AT-TAKAFULIA",
+      "name_normalized": "at takafulia",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": "10000000",
+      "rne_number": null,
+      "head_office_address": "15, rue de Jérusalem 1002 Tunis Belvédère",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "31 331 800",
+          "normalized": "+21631331800"
+        }
+      ],
+      "fax": [],
+      "email": null,
+      "website": "http://www.attakafulia.tn",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done (products, network page)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "http://www.attakafulia.tn/Fr/la-societe-en-bref_11_30",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Head office phone published as 'Téléphone : 31 331 800 (+216)' in the site sidebar.",
+        "Governorate 'Tunis' is written in the published head office address."
+      ],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "email"
+      ],
+      "status": "incomplete",
+      "share_capital_published": "Capital : 10 millions DT",
+      "founded_published": "Date de création : 27 juin 2013",
+      "terms_check": "no terms of use or legal notice page found on the site"
+    },
+    {
+      "id": "co-attijari-assurance",
+      "ftusa_order": 5,
+      "name_published": "ATTIJARI ASSURANCE",
+      "name_normalized": "attijari assurance",
+      "legal_name": "Attijari Assurance",
+      "legal_form": "Société anonyme",
+      "share_capital_tnd": "10000000",
+      "rne_number": null,
+      "head_office_address": "Boulevard de la Terre, Lot N°A14, Centre Urbain Nord 1082 Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "+216 70 643 400",
+          "normalized": "+21670643400"
+        }
+      ],
+      "fax": [],
+      "email": null,
+      "website": "https://www.attijariassurance.com.tn/fr",
+      "website_source": "FTUSA guide link",
+      "activity_published": "société anonyme de droit tunisien, créée en 2012, avec pour objet social la pratique des opérations d’assurance sur la vie et capitalisation",
+      "legal_representative": "Mohammed Amal KAGHAT",
+      "collection_state": "done (products); no insurer agencies: products sold in Attijari bank branches",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.attijariassurance.com.tn/fr/mentions-legales",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.attijariassurance.com.tn/fr/attijari-assurance-tunisie",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.attijariassurance.com.tn/fr/ou-souscrire-votre-assurance",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Agencies not collected: the insurer publishes no agency of its own; bank branches belong to Attijari bank."
+      ],
+      "missing_fields": [
+        "email"
+      ],
+      "status": "incomplete",
+      "share_capital_published": "dix millions (10 000 000, 000) de Dinars Tunisiens",
+      "trade_register_published": "RCN° B31181372012",
+      "distribution_published": "Nos produits sont disponibles au niveau des agences de Attijari bank sur tout le territoire tunisien",
+      "terms_check": "legal notice states site elements are Attijari Assurance's property and access grants no rights; no clause forbidding reproduction"
+    },
+    {
+      "id": "co-carte-assurances",
+      "ftusa_order": 6,
+      "name_published": "CARTE ASSURANCES",
+      "name_normalized": "carte assurances",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "https://www.carte.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done (products, agencies)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [
+        {
+          "field": "website",
+          "issue": "FTUSA guide links http://www.carte.tn/, which serves a default web-server page; the company content is on www.carte.com.tn",
+          "values": [
+            {
+              "value": "http://www.carte.tn/",
+              "source": "https://www.ftusanet.org/guide-des-entreprises-dassurances/"
+            },
+            {
+              "value": "https://www.carte.com.tn",
+              "source": "https://www.carte.com.tn"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "FTUSA links CARTE ASSURANCES and CARTE VIE to the same website."
+      ],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "terms of use read: no clause forbidding reproduction"
+    },
+    {
+      "id": "co-carte-vie",
+      "ftusa_order": 7,
+      "name_published": "CARTE VIE",
+      "name_normalized": "carte vie",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "https://www.carte.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done (products naming CARTE VIE)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [
+        {
+          "field": "website",
+          "issue": "FTUSA guide links http://www.carte.tn/, which serves a default web-server page; the company content is on www.carte.com.tn",
+          "values": [
+            {
+              "value": "http://www.carte.tn/",
+              "source": "https://www.ftusanet.org/guide-des-entreprises-dassurances/"
+            },
+            {
+              "value": "https://www.carte.com.tn",
+              "source": "https://www.carte.com.tn"
+            }
+          ]
+        }
+      ],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "terms of use read: no clause forbidding reproduction"
+    },
+    {
+      "id": "co-comar",
+      "ftusa_order": 8,
+      "name_published": "COMAR",
+      "name_normalized": "comar",
+      "legal_name": "Compagnie Méditerranéenne d’Assurances et de Réassurances C.O.M.A.R",
+      "legal_form": "Société anonyme",
+      "share_capital_tnd": "100000000",
+      "rne_number": null,
+      "head_office_address": "Immeuble COMAR, Avenue Habib Bourguiba, 1001 - Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "+216 82 100 001",
+          "normalized": "+21682100001"
+        }
+      ],
+      "fax": [],
+      "email": null,
+      "website": "https://www.comar.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": "Assurance toutes branches.",
+      "legal_representative": "Monsieur Lotfi BEN HAJ KACEM (Directeur général)",
+      "collection_state": "done (products, claims pages, agencies)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.comar.tn/mentions-legales",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Phone '+216 82 100 001' is shown in the site header."
+      ],
+      "missing_fields": [
+        "email"
+      ],
+      "status": "incomplete",
+      "share_capital_published": "100 Millions de Dinars Tunisiens (100 000 000 DT)",
+      "trade_register_published": "RC Tunis N° B132051996",
+      "tax_id_published": "Identifiant Unique 0000301L/A/M/000",
+      "terms_check": "legal notice read: no clause forbidding reproduction"
+    },
+    {
+      "id": "co-cotunace",
+      "ftusa_order": 9,
+      "name_published": "COTUNACE",
+      "name_normalized": "cotunace",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "14, rue Borjine (ex 8006) Cité Montplaisir 1073 - Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "(+216) 71 908 600",
+          "normalized": "+21671908600"
+        }
+      ],
+      "fax": [
+        {
+          "published": "(+216) 71 909 439",
+          "normalized": "+21671909439"
+        }
+      ],
+      "email": "boc@cotunace.com.tn",
+      "website": "https://www.cotunace.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done (products, offices)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.cotunace.com.tn/fr/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Credit insurance company (export/domestic trade credit, guarantees); see products.",
+        "Governorate 'Tunis' is written in the published head office address."
+      ],
+      "missing_fields": [
+        "legal_name",
+        "legal_form"
+      ],
+      "status": "incomplete",
+      "terms_check": "no terms of use or legal notice page found; robots.txt disallows PDF files (not fetched)"
+    },
+    {
+      "id": "co-al-baraka-assurances",
+      "ftusa_order": 10,
+      "name_published": "Al Baraka assurances",
+      "name_normalized": "al baraka assurances",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "https://www.albaraka-assurances.com/",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "not collected: site terms forbid reproduction/exploitation of content without prior authorisation",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "https://www.albaraka-assurances.com/mentions-legalescgu-albaraka-assurances/: \"Toute reproduction, diffusion ou exploitation non autorisée est strictement interdite.\""
+    },
+    {
+      "id": "co-g-a-t-assurances",
+      "ftusa_order": 11,
+      "name_published": "G A T ASSURANCES",
+      "name_normalized": "g a t assurances",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "http://www.gat.com.tn/Fr/particuliers_107_19",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "not collected: site terms forbid reproduction/exploitation of content without prior authorisation",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "https://www.gat.com.tn/mentions-legales: \"toute reproduction ou toute utilisation de copies réalisées à d’autres fins est expressément interdite et peut donner lieu à des poursuites civiles ou pénales de la part de GAT ASSURANCES.\""
+    },
+    {
+      "id": "co-gat-vie",
+      "ftusa_order": 12,
+      "name_published": "GAT VIE",
+      "name_normalized": "gat vie",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "http://www.gat.com.tn",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "not collected: site terms forbid reproduction/exploitation of content without prior authorisation",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "FTUSA links G A T ASSURANCES and GAT VIE to the same website."
+      ],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "https://www.gat.com.tn/mentions-legales: \"toute reproduction ou toute utilisation de copies réalisées à d’autres fins est expressément interdite et peut donner lieu à des poursuites civiles ou pénales de la part de GAT ASSURANCES.\""
+    },
+    {
+      "id": "co-ctama",
+      "ftusa_order": 13,
+      "name_published": "CTAMA",
+      "name_normalized": "ctama",
+      "legal_name": "Caisse Tunisienne d’Assurances Mutuelles Agricoles (Assurances CTAMA)",
+      "legal_form": "Société mutuelle d’assurances",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "100 avenue de la liberté 1002 - Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "70 55 68 00",
+          "normalized": "+21670556800"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 78 41 49",
+          "normalized": "+21671784149"
+        }
+      ],
+      "email": null,
+      "website": "https://ctama.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": "Assurances agricole et toutes les branches d’assurance",
+      "legal_representative": "Monsieur LAMJED BOUKHRIS (Directeur général)",
+      "collection_state": "done (products, agencies, agents)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://ctama.com.tn/presentation",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://ctama.com.tn/contact",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [
+        {
+          "field": "head_office_postal_code",
+          "issue": "two postal codes published for the head office",
+          "values": [
+            {
+              "value": "1002",
+              "source": "https://ctama.com.tn/presentation"
+            },
+            {
+              "value": "1069",
+              "source": "https://ctama.com.tn/contact ('Code Postal : 1069')"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "Contact page publishes head office opening hours (winter, summer, Ramadan)."
+      ],
+      "missing_fields": [
+        "email"
+      ],
+      "status": "incomplete",
+      "trade_register_published": "B1101991997",
+      "tax_id_published": "05855 P/P/M/000",
+      "terms_check": "no terms of use or legal notice page found; robots.txt allows all"
+    },
+    {
+      "id": "co-hayett",
+      "ftusa_order": 14,
+      "name_published": "HAYETT",
+      "name_normalized": "hayett",
+      "legal_name": "HAYETT ASSURANCES - Compagnie d'assurance vie et de capitalisation",
+      "legal_form": "Société anonyme",
+      "share_capital_tnd": "15000000",
+      "rne_number": null,
+      "head_office_address": "Immeuble COMAR - Avenue Habib Bourguiba - 1001 - Tunis - R.P",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "(216) 71 333 400",
+          "normalized": "+21671333400"
+        },
+        {
+          "published": "82 100 002",
+          "normalized": "+21682100002"
+        }
+      ],
+      "fax": [
+        {
+          "published": "(216) 71 254 099",
+          "normalized": "+21671254099"
+        }
+      ],
+      "email": "relation.clients@hayett.tn",
+      "website": "https://www.hayett.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": "Assurance Vie & Capitalisation",
+      "legal_representative": "Monsieur Lotfi BEN HAJ KACEM (Directeur Général)",
+      "collection_state": "done (products, agencies)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.hayett.tn/hayett-assurance/presentation",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.hayett.tn/cms/mentions-legales-de-lespace-client",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.hayett.tn/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [
+        {
+          "field": "website",
+          "issue": "FTUSA links hayett.com.tn (connection reset from this PC); the company site in use is www.hayett.tn",
+          "values": [
+            {
+              "value": "http://www.hayett.com.tn/Fra/accueil_4_index",
+              "source": "FTUSA guide"
+            },
+            {
+              "value": "https://www.hayett.tn",
+              "source": "https://www.hayett.tn/"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "'82 100 002' is published as 'N° bleu'.",
+        "Legal notice page is titled for the client area (connect.hayett.tn)."
+      ],
+      "missing_fields": [],
+      "status": "verified",
+      "share_capital_published": "Société anonyme au capital 15 Millions de dinars",
+      "founded_published": "1986",
+      "parent_company_published": "Assurances COMAR",
+      "trade_register_published": "RC Tunis numéro B110597 1996",
+      "tax_id_published": "0033578 V/A/M000",
+      "terms_check": "legal notice of the client area read: no clause forbidding reproduction"
+    },
+    {
+      "id": "co-lloyd-tunisien",
+      "ftusa_order": 15,
+      "name_published": "LLOYD TUNISIEN",
+      "name_normalized": "lloyd tunisien",
+      "legal_name": "SOCIETE TUNISIENNE D’ASSURANCES « LLOYD TUNISIEN »",
+      "legal_form": "Société anonyme",
+      "share_capital_tnd": "45000000",
+      "rne_number": null,
+      "head_office_address": "Immeuble Lloyd Assurances, Avenue de la Monnaie, Les Berges du Lac 2 – 1053, Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "71 962 977",
+          "normalized": "+21671962977"
+        },
+        {
+          "published": "+216 36 020 020",
+          "normalized": "+21636020020"
+        }
+      ],
+      "fax": [],
+      "email": "contact@lloyd.com.tn",
+      "website": "https://www.lloyd.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": "Assurance multi-branche.",
+      "legal_representative": "Monsieur Yazid Sellaouti (Directeur général)",
+      "collection_state": "done (products, claims pages, agencies) under reuse permission granted by Lloyd to the project team",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.lloyd.com.tn/mentions-legales/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.lloyd.com.tn/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "'71 962 977' is in the legal notice; '+216 36 020 020' is in the site footer."
+      ],
+      "missing_fields": [],
+      "status": "verified",
+      "share_capital_published": "Société anonyme au capital de 45.000.000 de dinars tunisiens",
+      "tax_id_published": "Identifiant Unique 2395/T/P/M/000",
+      "complaints_email": "reclamations@lloyd.com.tn",
+      "terms_check": "site terms require Lloyd's prior authorisation for reproduction; permission granted by Lloyd to the project team"
+    },
+    {
+      "id": "co-lloyd-vie",
+      "ftusa_order": 16,
+      "name_published": "LLoyd VIE",
+      "name_normalized": "lloyd vie",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "http://www.lloyd.com.tn/",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done: the FTUSA-linked site (www.lloyd.com.tn) publishes no Lloyd Vie product or agency",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.lloyd.com.tn/sitemap_index.xml",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "co-m-a-e",
+      "ftusa_order": 17,
+      "name_published": "M A E",
+      "name_normalized": "m a e",
+      "legal_name": "Mutuelle Assurance de l'enseignement - MAE",
+      "legal_form": "Société d’assurance à forme mutuelle régie par le code et le décret n 92.2257 du 31/12/1992",
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "Complexe El Mechtel, Avenue Ouled Haffouz B.P 61 Bab El khadra 1075 – Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "(+216)70 020 300",
+          "normalized": "+21670020300"
+        }
+      ],
+      "fax": [
+        {
+          "published": "(+216)71 324 147",
+          "normalized": "+21671324147"
+        }
+      ],
+      "email": "mae.assurances@mae.tn",
+      "website": "https://www.mae.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": "Assurance toutes branches",
+      "legal_representative": "Mr. Hatem AMIRA (Directeur générale)",
+      "collection_state": "done (products, agencies)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.mae.tn/fr/mentions-légales",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.mae.tn/fr/la-mae-assurances",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Agency list is published on the MAE subscription portal (souscription.mae.tn/agency), linked from www.mae.tn.",
+        "News pages (e.g. 'assurance-emprunteur-salma', 'assurance-mixte-taysir') announce products; only product pages were collected."
+      ],
+      "missing_fields": [],
+      "status": "verified",
+      "founded_published": "1962",
+      "trade_register_published": "RC Tunis N° B1551998",
+      "terms_check": "legal notice read: no clause forbidding reproduction"
+    },
+    {
+      "id": "co-maghrebia",
+      "ftusa_order": 18,
+      "name_published": "MAGHREBIA",
+      "name_normalized": "maghrebia",
+      "legal_name": "Assurances Maghrebia",
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "64, rue de Palestine 1002 Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "00 216 71 788 800",
+          "normalized": "+21671788800"
+        },
+        {
+          "published": "82 10 20 20",
+          "normalized": "+21682102020"
+        }
+      ],
+      "fax": [
+        {
+          "published": "00 216 71 788 334",
+          "normalized": "+21671788334"
+        }
+      ],
+      "email": null,
+      "website": "https://www.maghrebia.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done (products, agencies)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.maghrebia.com.tn/site/fr/contact.php?id_article=12",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.maghrebia.com.tn/site/fr/a-propos-de-maghrebia.19.html",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "FTUSA links MAGHREBIA and MAGHREBIA VIE to the same website.",
+        "'82 10 20 20' is published as 'N° Bleu' on the contact page."
+      ],
+      "missing_fields": [
+        "legal_form",
+        "email"
+      ],
+      "status": "incomplete",
+      "founded_published": "1973",
+      "terms_check": "no terms of use or legal notice page found (only personal-data pages); robots.txt allows all"
+    },
+    {
+      "id": "co-maghrebia-vie",
+      "ftusa_order": 19,
+      "name_published": "MAGHREBIA VIE",
+      "name_normalized": "maghrebia vie",
+      "legal_name": "Assurances Maghrebia Vie",
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "24, Rue du Royaume d'Arabie Saoudite 1002 Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "00 216 71 155 700",
+          "normalized": "+21671155700"
+        }
+      ],
+      "fax": [
+        {
+          "published": "00 216 71 843 993",
+          "normalized": "+21671843993"
+        }
+      ],
+      "email": null,
+      "website": "https://www.maghrebia.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": "société d'assurance VIE et capitalisation et filiale d'Assurances MAGHREBIA",
+      "legal_representative": null,
+      "collection_state": "done (products naming MAGHREBIA VIE; agencies listed under Maghrebia)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.maghrebia.com.tn/site/fr/contact.php?id_article=12",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.maghrebia.com.tn/site/fr/a-propos-de-maghrebia.19.html",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_form",
+        "email"
+      ],
+      "status": "incomplete",
+      "founded_published": "2009",
+      "terms_check": "no terms of use or legal notice page found (only personal-data pages); robots.txt allows all"
+    },
+    {
+      "id": "co-bh-assurance",
+      "ftusa_order": 20,
+      "name_published": "BH Assurance",
+      "name_normalized": "bh assurance",
+      "legal_name": "BH Assurance",
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "Immeuble BH Assurance, Centre Urbain Nord - Tunis",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "+216 71 184 200",
+          "normalized": "+21671184200"
+        }
+      ],
+      "fax": [],
+      "email": "commercial@bh-assurance.com",
+      "website": "https://bh-assurance.com",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done (products, agencies)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://bh-assurance.com/a-propos-bh-assurance",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://bh-assurance.com/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_form"
+      ],
+      "status": "incomplete",
+      "founded_published": "1995",
+      "parent_company_published": "Groupe BH Bank (anciennement Banque de l’Habitat)",
+      "terms_check": "no terms of use or legal notice page found; robots.txt disallows /documents/ and /assets/ (not fetched)"
+    },
+    {
+      "id": "co-star",
+      "ftusa_order": 21,
+      "name_published": "STAR",
+      "name_normalized": "star",
+      "legal_name": "Société Tunisienne d'Assurances et de Réassurances (STAR)",
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "9 rue de Palestine cité des affaires Kheireddine 2060 La Goulette",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "70 255 000",
+          "normalized": "+21670255000"
+        }
+      ],
+      "fax": [],
+      "email": "contact@star.com.tn",
+      "website": "https://www.star.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "done (products, formula pages, agencies)",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.star.com.tn/agences",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.star.com.tn/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [
+        {
+          "field": "website",
+          "issue": "FTUSA links http://www.star.com.tn (connection reset from this PC); the site answers on https",
+          "values": [
+            {
+              "value": "http://www.star.com.tn",
+              "source": "FTUSA guide"
+            },
+            {
+              "value": "https://www.star.com.tn",
+              "source": "https://www.star.com.tn/"
+            }
+          ]
+        }
+      ],
+      "notes": [
+        "Head office governorate 'Tunis' set from the La Goulette locality (postal code 2060 is in Tunis governorate per La Poste).",
+        "'70 255 000' is published as 'Allô STAR'."
+      ],
+      "missing_fields": [
+        "legal_form"
+      ],
+      "status": "incomplete",
+      "terms_check": "footer links 'Mentions légales' and 'Termes et conditions' are empty (no page); robots.txt allows all"
+    },
+    {
+      "id": "co-tunis-re",
+      "ftusa_order": 22,
+      "name_published": "TUNIS RE",
+      "name_normalized": "tunis re",
+      "legal_name": "Tunis Re",
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": "12 Avenue du Japon, Tunis 1073",
+      "governorate": "Tunis",
+      "phones": [
+        {
+          "published": "+216 71 904 911",
+          "normalized": "+21671904911"
+        },
+        {
+          "published": "+216 70 608 700",
+          "normalized": "+21670608700"
+        },
+        {
+          "published": "+216 71 904 930",
+          "normalized": "+21671904930"
+        }
+      ],
+      "fax": [],
+      "email": "Tunisre@tunisre.com.tn",
+      "website": "https://www.tunisre.com.tn",
+      "website_source": "official company site (differs from the FTUSA link; see conflicts)",
+      "activity_published": "réassureur multi-branche",
+      "legal_representative": null,
+      "collection_state": "done: reinsurer; no products sold to the public and no agency network published",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.tunisre.com.tn/fr/contact/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        },
+        {
+          "url": "https://www.tunisre.com.tn/fr/produits-services/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Three numbers are published on the contact page without labels (one may be a fax).",
+        "Reinsurance lines of business are kept on the company record, not as consumer products."
+      ],
+      "missing_fields": [
+        "legal_form"
+      ],
+      "status": "incomplete",
+      "terms_check": "no terms of use or legal notice page found; robots.txt allows all",
+      "reinsurance_lines_published": [
+        "Incendie , Risques Divers & Techniques",
+        "Incendie, Risques Divers et Techniques",
+        "Risques Agricoles",
+        "Marine & Energie",
+        "Responsabilité Civile",
+        "Risques Emergents",
+        "Assurance Vie"
+      ]
+    },
+    {
+      "id": "co-zitouna-takaful",
+      "ftusa_order": 23,
+      "name_published": "ZITOUNA TAKAFUL",
+      "name_normalized": "zitouna takaful",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "https://zitounatakaful.com/fr",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "not collected: site terms forbid reproduction/exploitation of content without prior authorisation",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "https://zitounatakaful.com/conditions-generales-dutilisation: \"Il est strictement interdit de copier, reproduire, modifier, distribuer, afficher ou vendre, par quelque procédé ou forme que ce soit, en tout ou partie, tout élément du site ou se rapportant à celui-ci, qui peuvent être utilisés à des fins commerciales et publicitaires sans l’autorisation préalable et écrite de l’Assurance ZITOUNA TAKAFUL\""
+    },
+    {
+      "id": "co-uib-assurances",
+      "ftusa_order": 24,
+      "name_published": "UIB ASSURANCES",
+      "name_normalized": "uib assurances",
+      "legal_name": null,
+      "legal_form": null,
+      "share_capital_tnd": null,
+      "rne_number": null,
+      "head_office_address": null,
+      "governorate": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "website": "https://www.uibassurances.com.tn/",
+      "website_source": "FTUSA guide link",
+      "activity_published": null,
+      "legal_representative": null,
+      "collection_state": "not collected: site terms forbid reproduction/exploitation of content without prior authorisation",
+      "sources": [
+        {
+          "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+          "type": "official_federation",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "legal_name",
+        "legal_form",
+        "head_office_address",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete",
+      "terms_check": "https://www.uibassurances.com.tn/mentions-legales: \"toute reproduction ou toute utilisation de copies réalisées à d’autres fins est expressément interdite et peut donner lieu à des poursuites civiles ou pénales de la part de UIB ASSURANCES.\""
+    }
+  ]
+}

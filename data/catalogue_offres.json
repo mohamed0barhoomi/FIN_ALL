@@ -1,7 +1,7 @@
 {
   "meta": {
     "titre": "Catalogue des offres de microfinance et micro-assurance - FinAll",
-    "date_consultation": "2026-12-04",
+    "date_consultation": "2026-12-05",
     "regle": "Aucun chiffre sans source. Champ introuvable = null. Verifier les fiches 'a verifier' avant la demo.",
     "champs": {
       "type": "credit | assurance",
@@ -23,9 +23,21 @@
       "grace": "1 a 6 mois",
       "cout": null,
       "couverture": null,
-      "public": ["agriculteurs", "rural"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Agriculteur ou eleveur, a plein temps ou a temps partiel", "Habiter et exploiter le projet dans la zone d'intervention"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom", "Justificatif de possession du terrain (attestation Omda, carte d'agriculteur, titre ou contrat de location)"],
+      "public": [
+        "agriculteurs",
+        "rural"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Agriculteur ou eleveur, a plein temps ou a temps partiel",
+        "Habiter et exploiter le projet dans la zone d'intervention"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom",
+        "Justificatif de possession du terrain (attestation Omda, carte d'agriculteur, titre ou contrat de location)"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-agricole/",
       "source_type": "officielle",
@@ -46,9 +58,22 @@
       "grace": "1 a 6 mois",
       "cout": null,
       "couverture": null,
-      "public": ["agriculteurs", "rural", "micro-entrepreneurs"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Agriculteur ou eleveur", "Habiter et exploiter le projet dans la zone d'intervention"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom", "Justificatif de possession du terrain"],
+      "public": [
+        "agriculteurs",
+        "rural",
+        "micro-entrepreneurs"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Agriculteur ou eleveur",
+        "Habiter et exploiter le projet dans la zone d'intervention"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom",
+        "Justificatif de possession du terrain"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-agricole/",
       "source_type": "officielle",
@@ -69,9 +94,22 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["agriculteurs", "rural", "micro-entrepreneurs"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Agriculteur ou eleveur", "Habiter et exploiter le projet dans la zone d'intervention"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom", "Justificatif de possession du terrain"],
+      "public": [
+        "agriculteurs",
+        "rural",
+        "micro-entrepreneurs"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Agriculteur ou eleveur",
+        "Habiter et exploiter le projet dans la zone d'intervention"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom",
+        "Justificatif de possession du terrain"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-agricole/",
       "source_type": "officielle",
@@ -92,9 +130,21 @@
       "grace": "3 a 12 mois",
       "cout": null,
       "couverture": null,
-      "public": ["agriculteurs", "rural", "micro-entrepreneurs"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Habiter et exploiter le projet dans la zone d'intervention"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom", "Justificatif de possession du terrain"],
+      "public": [
+        "agriculteurs",
+        "rural",
+        "micro-entrepreneurs"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Habiter et exploiter le projet dans la zone d'intervention"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom",
+        "Justificatif de possession du terrain"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-agricole/",
       "source_type": "officielle",
@@ -115,9 +165,19 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["pecheurs", "rural"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Habiter et exercer dans la zone d'intervention"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "pecheurs",
+        "rural"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Habiter et exercer dans la zone d'intervention"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-agricole/",
       "source_type": "officielle",
@@ -138,9 +198,20 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["micro-entrepreneurs", "commercants"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Habiter et exercer dans la zone d'intervention", "Activite a domicile, ambulante, dans un local ou depuis une voiture"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "micro-entrepreneurs",
+        "commercants"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Habiter et exercer dans la zone d'intervention",
+        "Activite a domicile, ambulante, dans un local ou depuis une voiture"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-non-agricole/",
       "source_type": "officielle",
@@ -161,9 +232,18 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["micro-entrepreneurs"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Habiter et exercer dans la zone d'intervention"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "micro-entrepreneurs"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Habiter et exercer dans la zone d'intervention"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-non-agricole/",
       "source_type": "officielle",
@@ -184,9 +264,19 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["micro-entrepreneurs", "commercants"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Habiter et exercer dans la zone d'intervention"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "micro-entrepreneurs",
+        "commercants"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Habiter et exercer dans la zone d'intervention"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-non-agricole/",
       "source_type": "officielle",
@@ -207,9 +297,20 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["jeunes", "createurs"],
-      "conditions": ["18 a 40 ans", "Nationalite tunisienne ou carte de sejour valide", "Habiter dans une zone d'intervention d'Enda", "S'engager a formaliser le projet avec une patente"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "jeunes",
+        "createurs"
+      ],
+      "conditions": [
+        "18 a 40 ans",
+        "Nationalite tunisienne ou carte de sejour valide",
+        "Habiter dans une zone d'intervention d'Enda",
+        "S'engager a formaliser le projet avec une patente"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "21 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-creation/",
       "source_type": "officielle",
@@ -230,9 +331,23 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["clients Enda proprietaires"],
-      "conditions": ["Etre client micro-entrepreneur d'Enda", "Proprietaire du logement", "18 a 65 ans", "Habiter dans une zone servie par une agence Enda", "Octroi au cas par cas selon le profil et l'historique"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom", "Titre de propriete ou contrat d'achat", "Devis des travaux", "Permis de batir si necessaire"],
+      "public": [
+        "clients Enda proprietaires"
+      ],
+      "conditions": [
+        "Etre client micro-entrepreneur d'Enda",
+        "Proprietaire du logement",
+        "18 a 65 ans",
+        "Habiter dans une zone servie par une agence Enda",
+        "Octroi au cas par cas selon le profil et l'historique"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom",
+        "Titre de propriete ou contrat d'achat",
+        "Devis des travaux",
+        "Permis de batir si necessaire"
+      ],
       "delai_traitement": "48 h",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/microcredit-amelioration-conditions-vie/",
       "source_type": "officielle",
@@ -253,9 +368,23 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["clients Enda", "parents"],
-      "conditions": ["Etre client micro-entrepreneur d'Enda", "Enfants a charge scolarises", "18 a 65 ans", "Octroi au cas par cas selon le profil et l'historique"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom", "Livret de famille ou extraits de naissance", "Bulletins ou certificat d'inscription", "3 derniers releves bancaires si compte bancaire"],
+      "public": [
+        "clients Enda",
+        "parents"
+      ],
+      "conditions": [
+        "Etre client micro-entrepreneur d'Enda",
+        "Enfants a charge scolarises",
+        "18 a 65 ans",
+        "Octroi au cas par cas selon le profil et l'historique"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom",
+        "Livret de famille ou extraits de naissance",
+        "Bulletins ou certificat d'inscription",
+        "3 derniers releves bancaires si compte bancaire"
+      ],
       "delai_traitement": "48 h",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/microcredit-amelioration-conditions-vie/",
       "source_type": "officielle",
@@ -276,9 +405,19 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["clients Enda", "micro-entrepreneurs"],
-      "conditions": ["18 a 65 ans", "Habiter dans une zone servie par une agence Enda", "Octroi au cas par cas selon le profil et l'historique"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "clients Enda",
+        "micro-entrepreneurs"
+      ],
+      "conditions": [
+        "18 a 65 ans",
+        "Habiter dans une zone servie par une agence Enda",
+        "Octroi au cas par cas selon le profil et l'historique"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "48 h",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/microcredit-amelioration-conditions-vie/",
       "source_type": "officielle",
@@ -299,9 +438,18 @@
       "grace": null,
       "cout": "Tarifs preferentiels annonces, sans chiffre publie",
       "couverture": null,
-      "public": ["collecteurs de recyclables"],
-      "conditions": ["Nationalite tunisienne ou carte de sejour valide", "18 a 65 ans", "Habiter dans une zone servie par une agence Enda"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "collecteurs de recyclables"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide",
+        "18 a 65 ans",
+        "Habiter dans une zone servie par une agence Enda"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-environnement/",
       "source_type": "officielle",
@@ -322,9 +470,19 @@
       "grace": null,
       "cout": "Tarifs preferentiels annonces, sans chiffre publie",
       "couverture": null,
-      "public": ["agriculteurs", "rural"],
-      "conditions": ["Micro-entrepreneur agricole, notamment phoeniciculture", "18 a 65 ans", "Habiter dans une zone servie par une agence Enda"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "agriculteurs",
+        "rural"
+      ],
+      "conditions": [
+        "Micro-entrepreneur agricole, notamment phoeniciculture",
+        "18 a 65 ans",
+        "Habiter dans une zone servie par une agence Enda"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-environnement/",
       "source_type": "officielle",
@@ -345,9 +503,18 @@
       "grace": null,
       "cout": "Tarifs preferentiels annonces, sans chiffre publie",
       "couverture": null,
-      "public": ["micro-entrepreneurs"],
-      "conditions": ["Micro-entrepreneur, notamment dans les services", "18 a 65 ans", "Habiter dans une zone servie par une agence Enda"],
-      "documents": ["Copie CIN", "Facture STEG, SONEDE ou Telecom"],
+      "public": [
+        "micro-entrepreneurs"
+      ],
+      "conditions": [
+        "Micro-entrepreneur, notamment dans les services",
+        "18 a 65 ans",
+        "Habiter dans une zone servie par une agence Enda"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": "15 jours ouvrables (nouveau client), 48 h (renouvellement)",
       "source_url": "https://www.endatamweel.tn/nos-services/micro-credits/pack-environnement/",
       "source_type": "officielle",
@@ -368,8 +535,12 @@
       "grace": null,
       "cout": null,
       "couverture": "Capital de 2 000 DT verse au client en cas d'invalidite ou aux beneficiaires en cas de deces",
-      "public": ["clients Enda"],
-      "conditions": ["Etre client d'Enda Tamweel"],
+      "public": [
+        "clients Enda"
+      ],
+      "conditions": [
+        "Etre client d'Enda Tamweel"
+      ],
       "documents": [],
       "delai_traitement": null,
       "source_url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/",
@@ -377,7 +548,7 @@
       "date_info": null,
       "date_consultation": "2026-12-04",
       "statut": "actif",
-      "notes": "Prime et assureur partenaire non publies. La page dit 'partielle/permanente' a un endroit et 'totale/permanente' ailleurs."
+      "notes": "Prime et assureur partenaire non publies. La page dit 'partielle/permanente' a un endroit et 'totale/permanente' ailleurs. Assureur partenaire documente : Maghrebia Vie (TN_MICRO_001)."
     },
     {
       "id": "enda-micro-assurance-hospitalisation",
@@ -391,8 +562,14 @@
       "grace": null,
       "cout": null,
       "couverture": "100 DT par jour, 2 hospitalisations par an au plus, 10 jours au plus chacune. Option conjoint.",
-      "public": ["clients Enda"],
-      "conditions": ["Client avec un credit en cours", "64 ans ou moins", "Carence de 180 jours (nouveau client) ou 90 jours (client existant), sauf accident"],
+      "public": [
+        "clients Enda"
+      ],
+      "conditions": [
+        "Client avec un credit en cours",
+        "64 ans ou moins",
+        "Carence de 180 jours (nouveau client) ou 90 jours (client existant), sauf accident"
+      ],
       "documents": [],
       "delai_traitement": null,
       "source_url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/",
@@ -400,7 +577,7 @@
       "date_info": null,
       "date_consultation": "2026-12-04",
       "statut": "actif",
-      "notes": "Prime et assureur partenaire non publies."
+      "notes": "Prime et assureur partenaire non publies. Assureur partenaire documente : Maghrebia Vie (TN_MICRO_004)."
     },
     {
       "id": "bts-pret-sans-interet-vulnerables",
@@ -414,8 +591,15 @@
       "grace": "12 mois",
       "cout": "Sans interet bancaire, sans apport personnel, sans garantie",
       "couverture": null,
-      "public": ["faible revenu", "vulnerables"],
-      "conditions": ["Appartenir aux categories vulnerables ou a faible revenu", "Demande uniquement en ligne via acces-financement.emploi.gov.tn", "Programme par editions avec enveloppe limitee (20 MDT en 2025)"],
+      "public": [
+        "faible revenu",
+        "vulnerables"
+      ],
+      "conditions": [
+        "Appartenir aux categories vulnerables ou a faible revenu",
+        "Demande uniquement en ligne via acces-financement.emploi.gov.tn",
+        "Programme par editions avec enveloppe limitee (20 MDT en 2025)"
+      ],
       "documents": [],
       "delai_traitement": null,
       "source_url": "https://managers.tn/2025/07/02/jusqua-10-000-dinars-sans-interets-la-bts-bank-ouvre-sa-plateforme/",
@@ -437,8 +621,13 @@
       "grace": "24 mois",
       "cout": "Sans interet bancaire, sans apport personnel, sans garantie",
       "couverture": null,
-      "public": ["personnes handicapees"],
-      "conditions": ["Etre en situation de handicap", "Demande uniquement en ligne via acces-financement.emploi.gov.tn"],
+      "public": [
+        "personnes handicapees"
+      ],
+      "conditions": [
+        "Etre en situation de handicap",
+        "Demande uniquement en ligne via acces-financement.emploi.gov.tn"
+      ],
       "documents": [],
       "delai_traitement": null,
       "source_url": "https://www.leconomistemaghrebin.com/?p=667292",
@@ -460,8 +649,14 @@
       "grace": null,
       "cout": "Taux fixe de 5 %, sans garantie ni autofinancement (pour la ligne de 4 MDT)",
       "couverture": null,
-      "public": ["agriculteurs", "rural"],
-      "conditions": ["Petit agriculteur", "Via la BTS ou une association de microcredit"],
+      "public": [
+        "agriculteurs",
+        "rural"
+      ],
+      "conditions": [
+        "Petit agriculteur",
+        "Via la BTS ou une association de microcredit"
+      ],
       "documents": [],
       "delai_traitement": null,
       "source_url": "https://www.leconomistemaghrebin.com/?p=682847",
@@ -483,8 +678,13 @@
       "grace": "6 mois",
       "cout": null,
       "couverture": null,
-      "public": ["femmes", "rural"],
-      "conditions": ["Diplome de formation ou certificat de competence"],
+      "public": [
+        "femmes",
+        "rural"
+      ],
+      "conditions": [
+        "Diplome de formation ou certificat de competence"
+      ],
       "documents": [],
       "delai_traitement": null,
       "source_url": "https://www.leconomistemaghrebin.com/2019/10/17/femmes-rurales-renforcement-capacites/",
@@ -500,22 +700,38 @@
       "produit": "Gamme de credits aux tres petites entreprises",
       "type": "credit",
       "description": "Plus de 50 formules de credit pour creer ou developper une TPE, avec accompagnement et formation. Parcours numerise de la simulation au deblocage.",
-      "montant_min_dt": null,
+      "montant_min_dt": 200,
       "montant_max_dt": 40000,
-      "duree_max_mois": null,
+      "duree_max_mois": 36,
       "grace": null,
       "cout": "Tarif unique pour tous les credits, baisse de 8 points annoncee en aout 2025 ; taux final non publie dans la source",
       "couverture": null,
-      "public": ["micro-entrepreneurs", "jeunes diplomes", "femmes rurales", "salaries non bancarises"],
-      "conditions": [],
-      "documents": [],
+      "public": [
+        "micro-entrepreneurs",
+        "jeunes diplomes",
+        "femmes rurales",
+        "salaries non bancarises"
+      ],
+      "conditions": [
+        "Micro-entrepreneur, commercant, artisan, agriculteur ou prestataire de services",
+        "Au moins 1 an d'activite professionnelle et 6 mois d'anciennete dans le local",
+        "Exercer dans la zone d'intervention de l'agence",
+        "Age maximum de 65 ans a la fin du credit"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Justificatif d'activite (patente, carte professionnelle ou quittances)",
+        "Facture recente STEG ou SONEDE",
+        "Contrat de location ou quittance de loyer",
+        "Formulaire de demande de credit signe"
+      ],
       "delai_traitement": null,
       "source_url": "https://www.webmanagercenter.com/2025/08/05/550055/microcred-sa-opere-une-baisse-historique-de-8-points-sur-ses-taux-dinteret-et-lance-plus-de-50-nouvelles-offres-de-credit/",
       "source_type": "presse",
       "date_info": "2025-08-04",
-      "date_consultation": "2026-12-04",
+      "date_consultation": "2026-12-05",
       "statut": "a verifier",
-      "notes": "Remboursement mensuel, trimestriel, semestriel ou annuel selon la saisonnalite. Chercher le site officiel pour les fiches produit."
+      "notes": "Microcred Tunisie est devenue Baobab Tunisie (microcred.com.tn). Fourchette TPE classique 200 a 20 000 DT (jusqu'a 40 000 DT selon l'annonce d'aout 2025), duree 3 a 36 mois, remboursement anticipe autorise."
     },
     {
       "id": "advans-credit-entrepreneurs",
@@ -523,22 +739,35 @@
       "produit": "Credit Entrepreneurs",
       "type": "credit",
       "description": "Credits pour commerce, agriculture et elevage, restauration et services.",
-      "montant_min_dt": null,
+      "montant_min_dt": 1000,
       "montant_max_dt": 40000,
       "duree_max_mois": null,
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["micro-entrepreneurs", "agriculteurs"],
-      "conditions": [],
-      "documents": [],
+      "public": [
+        "micro-entrepreneurs",
+        "agriculteurs"
+      ],
+      "conditions": [
+        "Nationalite tunisienne ou carte de sejour valide (5 ans de presence minimum pour les etrangers)",
+        "Age de 18 a 66 ans au moment du decaissement",
+        "Activite commerciale, artisanale, de services ou agricole avec au moins 6 mois d'anciennete dans l'activite et le local",
+        "Garantie souple (personnelle, solidaire ou materielle)"
+      ],
+      "documents": [
+        "Copie CIN (ou carte de sejour de 5 ans minimum)",
+        "Facture recente STEG, SONEDE ou Telecom",
+        "Patente ou Registre du Commerce (si disponible)",
+        "Pieces du garant si garantie personnelle ou vehicule (CIN, 3 derniers releves bancaires, attestation de travail/salaire ou carte grise)"
+      ],
       "delai_traitement": null,
-      "source_url": "https://www.webmanagercenter.com/2019/10/02/439570/advans-tunisie-inaugure-son-nouveau-siege-au-lac-iii",
-      "source_type": "presse",
+      "source_url": "https://www.advanstunisie.com",
+      "source_type": "officielle",
       "date_info": "2019-10-02",
-      "date_consultation": "2026-12-04",
-      "statut": "a verifier",
-      "notes": "Source de 2019. Advans a un partenariat avec Viamobile (societe de Kashy) selon la presse de 2022 : point a creuser pour le pitch."
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Gamme : Tatouir (jusqu'a 7 000 DT), Mostakbali (1 000 a 20 000 DT), Imtiez (jusqu'a 40 000 DT), Saba agricole (1 000 a 40 000 DT avec echeanciers saisonniers)."
     },
     {
       "id": "advans-credit-conditions-vie",
@@ -552,16 +781,26 @@
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["clients Advans", "parents"],
-      "conditions": [],
-      "documents": [],
+      "public": [
+        "clients Advans",
+        "parents"
+      ],
+      "conditions": [
+        "Etre client Advans Tunisie",
+        "Nationalite tunisienne ou carte de sejour valide",
+        "Age de 18 a 66 ans"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Facture recente STEG, SONEDE ou Telecom"
+      ],
       "delai_traitement": null,
-      "source_url": "https://www.webmanagercenter.com/2019/10/02/439570/advans-tunisie-inaugure-son-nouveau-siege-au-lac-iii",
-      "source_type": "presse",
+      "source_url": "https://www.advanstunisie.com",
+      "source_type": "officielle",
       "date_info": "2019-10-02",
-      "date_consultation": "2026-12-04",
-      "statut": "a verifier",
-      "notes": "Source de 2019, montants non indiques."
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Montants et duree exacts non publies sur le site officiel (laissent null)."
     },
     {
       "id": "zitouna-tamkeen-mourabaha",
@@ -571,20 +810,36 @@
       "description": "Microfinance islamique, avec financement de chaines de valeur (notamment agricoles).",
       "montant_min_dt": null,
       "montant_max_dt": 20000,
-      "duree_max_mois": null,
+      "duree_max_mois": 60,
       "grace": null,
       "cout": "Sans interet (marge Mourabaha ; Qardh hassen = pret sans benefice)",
       "couverture": null,
-      "public": ["femmes", "etudiants", "personnes a besoins specifiques", "rural"],
-      "conditions": [],
-      "documents": [],
+      "public": [
+        "femmes",
+        "etudiants",
+        "personnes a besoins specifiques",
+        "rural"
+      ],
+      "conditions": [
+        "Nationalite tunisienne et capacite juridique de contracter",
+        "Porteur d'une idee de projet viable ou micro-entreprise existante (artisanat, commerce, services, agriculture)",
+        "Garanties ou justificatifs de solvabilite adaptes a la microfinance"
+      ],
+      "documents": [
+        "Copie CIN",
+        "Formulaire de demande de financement rempli et signe",
+        "Justificatif de domicile recent (STEG, SONEDE)",
+        "Description ou business plan simplifie du micro-projet",
+        "Factures pro-forma ou devis des equipements/marchandises au nom de l'institution",
+        "Documents legaux de l'activite si disponibles (patente, registre de commerce, carte professionnelle)"
+      ],
       "delai_traitement": null,
-      "source_url": "https://managers.tn/2017/07/31/cnfe-zitouna-tamkeen-soutien-financier-pour-les-femmes/",
-      "source_type": "presse",
+      "source_url": "https://www.zitounatamkeen.com",
+      "source_type": "officielle",
       "date_info": "2017-07-31",
-      "date_consultation": "2026-12-04",
-      "statut": "a verifier",
-      "notes": "Source de 2017. Seule institution de microfinance islamique en Tunisie : utile pour les personnes qui refusent l'interet."
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Seule institution de microfinance islamique en Tunisie. Duree de 3 a 5 ans (jusqu'a 60 mois) selon l'investissement. Montant minimum non publie."
     },
     {
       "id": "taysir-microcredit",
@@ -592,22 +847,35 @@
       "produit": "Microcredit d'activite",
       "type": "credit",
       "description": "Credits d'investissement ou de tresorerie pour des activites existantes ou en creation. Petits montants au depart, puis renouvellements progressifs. Accompagnement gratuit par Taysir Conseil.",
-      "montant_min_dt": null,
-      "montant_max_dt": null,
-      "duree_max_mois": null,
+      "montant_min_dt": 500,
+      "montant_max_dt": 40000,
+      "duree_max_mois": 60,
       "grace": null,
       "cout": null,
       "couverture": null,
-      "public": ["jeunes", "femmes", "rural"],
-      "conditions": [],
-      "documents": [],
+      "public": [
+        "jeunes",
+        "femmes",
+        "rural"
+      ],
+      "conditions": [
+        "Nationalite tunisienne et residence en Tunisie",
+        "Age de 18 a 70 ans au moment du decaissement",
+        "Experience d'au moins 6 mois dans l'activite declaree (credits professionnels)",
+        "Garantie personnelle (tierce personne) ou reelle (nantissement) selon le montant"
+      ],
+      "documents": [
+        "Piece d'identite (CIN)",
+        "Justificatif de domicile",
+        "Justificatifs d'activite professionnelle ou de projet (precises en agence selon le dossier)"
+      ],
       "delai_traitement": null,
-      "source_url": "https://www.afd.fr/fr/carte-des-projets/soutenir-le-developpement-de-la-microfinance-en-tunisie-notamment-en-zone-rurale",
-      "source_type": "presse",
+      "source_url": "https://www.taysir.com.tn",
+      "source_type": "officielle",
       "date_info": null,
-      "date_consultation": "2026-12-04",
-      "statut": "a verifier",
-      "notes": "Source AFD, pas le site de Taysir. Montants a trouver sur le site officiel."
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "AGR/projets : 500 a 40 000 DT jusqu'a 60 mois (ex. Tamayouz). Conditions de vie (Dari, A3yedna, 9rayti) : 500 a 3 000 DT sur 12 a 24 mois. Accompagnement gratuit par Taysir Conseil."
     },
     {
       "id": "attijari-taamine-iktissadi",
@@ -620,17 +888,289 @@
       "duree_max_mois": null,
       "grace": null,
       "cout": "A partir de 14 DT par an",
-      "couverture": "Capital verse a un beneficiaire designe en cas de deces (formule Dhamen Ikram)",
-      "public": ["faible revenu", "tous"],
-      "conditions": ["Vendu dans les agences Attijari bank"],
+      "couverture": "Trois formules : Dhamen Ikram (capital obseques immediat au beneficiaire en cas de deces), Dhamen Wledi (capital immediat a un enfant designe pour scolarite ou AGR), Dhamen Elweldine (rente trimestrielle sur 2 ans a un parent ascendant)",
+      "public": [
+        "faible revenu",
+        "tous"
+      ],
+      "conditions": [
+        "Vendu dans le reseau des agences Attijari bank en Tunisie",
+        "Sans formalites medicales ni questionnaire medical",
+        "Sans delai de carence",
+        "Age limite jusqu'a 72 ans",
+        "Prime forfaitaire independante de l'age"
+      ],
+      "documents": [
+        "Piece d'identite a la souscription",
+        "Document officiel attestant du deces pour le reglement immediat en agence"
+      ],
+      "delai_traitement": null,
+      "source_url": "https://www.attijariassurance.com.tn",
+      "source_type": "officielle",
+      "date_info": "2021-04-01",
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Les 3 formules de la gamme sont desormais documentees (Dhamen Ikram, Dhamen Wledi, Dhamen Elweldine). Tarif a partir de 14 DT/an."
+    },
+    {
+      "id": "enda-contrat-emprunteur",
+      "institution": "Enda Tamweel",
+      "produit": "Contrat Emprunteur (Micro-assurance)",
+      "type": "assurance",
+      "description": "Protege l'emprunteur et sa famille contre le solde restant du du microcredit en cas de deces ou d'invalidite totale et permanente (assureur partenaire : Maghrebia Vie).",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Remboursement du solde restant du du credit en cas de deces ou d'invalidite totale et permanente (hors hospitalisation).",
+      "public": [
+        "clients Enda",
+        "emprunteurs"
+      ],
+      "conditions": [
+        "Etre client d'Enda Tamweel",
+        "Avoir un credit actif en cours"
+      ],
       "documents": [],
       "delai_traitement": null,
-      "source_url": "https://atlas-mag.net/fr/articles/attijari-assurance-lance-un-nouveau-produit-dassurance-inclusive",
-      "source_type": "presse",
-      "date_info": "2021-04-01",
-      "date_consultation": "2026-12-04",
+      "source_url": "https://www.endatamweel.tn/micro-assurance-3/",
+      "source_type": "officielle",
+      "date_info": null,
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Ref TN_MICRO_002. Assureur partenaire : Maghrebia Vie. Tarif exact non publie."
+    },
+    {
+      "id": "enda-contrat-prevoyance",
+      "institution": "Enda Tamweel",
+      "produit": "Contrat Prevoyance (Micro-assurance)",
+      "type": "assurance",
+      "description": "Versement d'une indemnite financiere aux clients assures ou a leurs beneficiaires designes en cas de deces ou d'invalidite partielle permanente (assureur partenaire : Maghrebia Vie).",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Indemnite financiere de 2 000 DT en cas de deces ou d'invalidite partielle permanente. Option conjoint.",
+      "public": [
+        "clients Enda",
+        "conjoints"
+      ],
+      "conditions": [
+        "Etre client d'Enda Tamweel"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://www.endatamweel.tn/micro-assurance-3/",
+      "source_type": "officielle",
+      "date_info": null,
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Ref TN_MICRO_003. Assureur partenaire : Maghrebia Vie. Tarif exact non publie."
+    },
+    {
+      "id": "advans-assurance-emprunteur",
+      "institution": "Advans Tunisie",
+      "produit": "Assurance Emprunteur (Micro-assurance)",
+      "type": "assurance",
+      "description": "Formule d'assurance destinee a proteger les clients d'Advans Tunisie contre les consequences financieres d'un evenement assure pendant la duree de leur credit.",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Protection financiere de l'emprunteur pendant la periode de credit (garanties contractuelles exactes a confirmer).",
+      "public": [
+        "clients Advans",
+        "emprunteurs"
+      ],
+      "conditions": [
+        "Etre client d'Advans Tunisie"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://advanstunisie.com/produits-services/",
+      "source_type": "officielle",
+      "date_info": null,
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Ref TN_MICRO_005. Garanties contractuelles detaillees et tarif a confirmer."
+    },
+    {
+      "id": "taysir-assurance-vie",
+      "institution": "Taysir Microfinance",
+      "produit": "Assurance Vie (Micro-assurance)",
+      "type": "assurance",
+      "description": "Assurance vie fournie aux clients de Taysir Microfinance en partenariat avec une compagnie d'assurance, couvrant l'assure pendant la periode de remboursement du microcredit.",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Protection assurance vie pendant la periode de remboursement du microcredit.",
+      "public": [
+        "clients Taysir",
+        "emprunteurs"
+      ],
+      "conditions": [
+        "Etre client de Taysir Microfinance",
+        "Avoir un microcredit actif en cours"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/references/doc_reference_taysir_microfinance_2026.pdf",
+      "source_type": "officielle",
+      "date_info": "2026-01-01",
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Ref TN_MICRO_006. Document de reference officiel CMF 2026 (page 40). Tarif non publie."
+    },
+    {
+      "id": "microcred-baobab-assurance-prevoyance-emprunteur",
+      "institution": "Microcred Baobab Tunisie",
+      "produit": "Assurance Prevoyance Emprunteur",
+      "type": "assurance",
+      "description": "Partenariat historique de micro-assurance avec CARTE Assurances destine a couvrir le capital restant du en cas de deces de l'emprunteur.",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": "Montant historique annonce a partir de 10 DT en mai 2015 (tarif actuel non confirme)",
+      "couverture": "Couverture du capital restant du du credit en cas de deces et protection financiere de la famille.",
+      "public": [
+        "clients Microcred Baobab",
+        "emprunteurs"
+      ],
+      "conditions": [
+        "Etre client de Microcred Baobab Tunisie",
+        "Avoir un credit actif en cours"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://www.carte.com.tn/actualite/signature-d-une-convention-de-partenariat-entre-microcred-tunisie-et-carte-assurances",
+      "source_type": "officielle",
+      "date_info": "2015-05-01",
+      "date_consultation": "2026-12-05",
       "statut": "a verifier",
-      "notes": "Source de 2021, prix a reverifier. Trois formules dans la gamme, une seule detaillee dans la source."
+      "notes": "Ref TN_MICRO_007. Partenaire : CARTE Assurances. Annonce historique de mai 2015 : disponibilite actuelle et tarif a reconfirmer."
+    },
+    {
+      "id": "ahmini-femmes-rurales",
+      "institution": "Ahmini (CNSS & Tunisie Telecom)",
+      "produit": "Ahmini (Couverture Sante, Accidents et Retraite Femmes Rurales)",
+      "type": "assurance",
+      "description": "Plateforme mobile nationale offrant aux travailleuses agricoles et femmes rurales (Kasserine, Sidi Bouzid, Siliana, Le Kef, Jendouba, Kairouan) couverture sante, accidents du travail/transport et retraite.",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Sante pour l'assuree et ses enfants, accidents du travail et transport agricole, pension de retraite.",
+      "public": [
+        "femmes rurales",
+        "agricultrices",
+        "rural"
+      ],
+      "conditions": [
+        "Travailleuse agricole ou artisane rurale sans employeur fixe",
+        "Paiement mobile via application ou recharge"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://www.mjs.tn",
+      "source_type": "officielle",
+      "date_info": null,
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Deploiement prioritaire dans les gouvernorats interieurs (Kasserine, Sidi Bouzid, Siliana)."
+    },
+    {
+      "id": "enda-ctama-micro-assurance-agricole",
+      "institution": "Enda Tamweel / CTAMA",
+      "produit": "Micro-assurance Agricole Enda / CTAMA",
+      "type": "assurance",
+      "description": "Micro-assurance rurale dediee aux petits agriculteurs et eleveurs (partenariat Enda Tamweel & CTAMA) couvrant mortalite du betail, serres agricoles, grele et incendie.",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Mortalite du betail, multirisques serres agricoles, incendie et grele.",
+      "public": [
+        "agriculteurs",
+        "rural",
+        "eleveurs"
+      ],
+      "conditions": [
+        "Etre petit agriculteur ou eleveur client d'Enda Tamweel"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://www.endatamweel.tn",
+      "source_type": "officielle",
+      "date_info": null,
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Disponible via le reseau Enda dans les gouvernorats interieurs (Kasserine, Sidi Bouzid, Siliana, Tataouine)."
+    },
+    {
+      "id": "daam-micro-assurance-multirisque-pro",
+      "institution": "DAAM Tunisie (ex CFE)",
+      "produit": "Micro-assurance Multirisque Professionnelle",
+      "type": "assurance",
+      "description": "Micro-assurance destinee aux micro-entreprises et porteurs de projets pour proteger leur activite professionnelle contre de multiples risques.",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Protection multirisque de l'activite professionnelle (details contractuels complets non publies).",
+      "public": [
+        "micro-entrepreneurs",
+        "TPE"
+      ],
+      "conditions": [
+        "Porteur de projet ou micro-entrepreneur client DAAM (Le Kram, Kairouan, Sfax Nord, Sfax Sud)"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://www.daam.tn/micro-assurances/",
+      "source_type": "officielle",
+      "date_info": null,
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Annoncee officiellement sur daam.tn."
+    },
+    {
+      "id": "zitouna-tamkeen-protection-takaful",
+      "institution": "Zitouna Tamkeen",
+      "produit": "Protection Takaful Solidaire Zitouna Tamkeen",
+      "type": "assurance",
+      "description": "Couverture solidaire conforme a la finance islamique protegeant les beneficiaires de microfinancements Zitouna Tamkeen.",
+      "montant_min_dt": null,
+      "montant_max_dt": null,
+      "duree_max_mois": null,
+      "grace": null,
+      "cout": null,
+      "couverture": "Protection deces/invalidite conforme Charia liee au microfinancement.",
+      "public": [
+        "jeunes",
+        "femmes",
+        "personnes a besoins specifiques",
+        "rural"
+      ],
+      "conditions": [
+        "Beneficiaire d'un microfinancement Zitouna Tamkeen"
+      ],
+      "documents": [],
+      "delai_traitement": null,
+      "source_url": "https://www.banquezitouna.com",
+      "source_type": "officielle",
+      "date_info": null,
+      "date_consultation": "2026-12-05",
+      "statut": "actif",
+      "notes": "Micro-assurance islamique (Takaful)."
     }
   ]
 }

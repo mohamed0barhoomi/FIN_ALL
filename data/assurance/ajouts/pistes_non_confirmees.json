@@ -1,0 +1,666 @@
+{
+  "meta": {
+    "entity": "unconfirmed_lead",
+    "generated_on": "2026-12-05",
+    "count": 17
+  },
+  "records": [
+    {
+      "id": "lead-daam-micro-assurance-pro",
+      "company_id": "imf-daam-tunisie",
+      "name": "Micro-assurance DAAM (Assureur non nommé)",
+      "name_normalized": "micro-assurance daam (assureur non nomme)",
+      "segment": "professionnels",
+      "category": "property",
+      "subcategory_published": null,
+      "is_microinsurance": true,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.daam.tn/micro-assurances/",
+          "type": "press",
+          "consulted_on": "2026-12-05",
+          "evidence": "Unconfirmed lead — exact product page or insurer not verified"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "daam.tn/micro-assurances/ annonce le produit pour protéger les projets mais ne nomme pas l'assureur porteur du risque ni les garanties."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-advans-assurance-emprunteur",
+      "company_id": "imf-advans-tunisie",
+      "name": "Assurance Emprunteur Advans Tunisie",
+      "name_normalized": "assurance emprunteur advans tunisie",
+      "segment": "professionnels",
+      "category": "credit-life",
+      "subcategory_published": null,
+      "is_microinsurance": true,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://advanstunisie.com/produits-services/",
+          "type": "press",
+          "consulted_on": "2026-12-05",
+          "evidence": "Unconfirmed lead — exact product page or insurer not verified"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "advanstunisie.com/produits-services/ mentionne Assurance mais ne nomme pas l'assureur partenaire ni les conditions."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-ahmini-femmes-rurales",
+      "company_id": "prog-ahmini-cnss",
+      "name": "Ahmini (Couverture femmes rurales)",
+      "name_normalized": "ahmini (couverture femmes rurales)",
+      "segment": "agriculteurs",
+      "category": "health",
+      "subcategory_published": null,
+      "is_microinsurance": true,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.social.gov.tn",
+          "type": "press",
+          "consulted_on": "2026-12-05",
+          "evidence": "Unconfirmed lead — exact product page or insurer not verified"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "femmes.gov.tn a renvoyé une erreur TLS (certificat invalide, non contournée) et social.gov.tn n'avait pas de fiche produit dédiée."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-zitouna-tamkeen-takaful",
+      "company_id": "imf-zitouna-tamkeen",
+      "name": "Protection Takaful Zitouna Tamkeen",
+      "name_normalized": "protection takaful zitouna tamkeen",
+      "segment": "professionnels",
+      "category": "credit-life",
+      "subcategory_published": null,
+      "is_microinsurance": true,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Aucune page produit micro-assurance dédiée récupérée sur zitounatamkeen.com."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-enda-ctama-agricole",
+      "company_id": "imf-enda-tamweel",
+      "name": "Micro-assurance Agricole Enda / CTAMA",
+      "name_normalized": "micro-assurance agricole enda / ctama",
+      "segment": "agriculteurs",
+      "category": "agricultural",
+      "subcategory_published": null,
+      "is_microinsurance": true,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Partenariat mentionné en presse (déc. 2019) mais absent des pages micro-assurance actuelles d'endatamweel.tn."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-garanty-affinitaire",
+      "company_id": "ins-garanty-tunisie",
+      "name": "Assurance Affinitaire Garanty",
+      "name_normalized": "assurance affinitaire garanty",
+      "segment": "particuliers",
+      "category": "property",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "garanty.tn/ renvoie une coquille JS vide (no_product_info, 7 caractères)."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-bh-wininti",
+      "company_id": "co-bh-assurance",
+      "name": "WININTI (BH Assurance)",
+      "name_normalized": "wininti (bh assurance)",
+      "segment": "particuliers",
+      "category": "other",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "wininti.bh-assurance.com/ renvoie une coquille JS vide (12 caractères) sans texte produit."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-atb-protect",
+      "company_id": "bank-atb",
+      "name": "ATB Protect",
+      "name_normalized": "atb protect",
+      "segment": "particuliers",
+      "category": "other",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "atb.tn/atb-protect bloqué par pare-feu WAF (Request Rejected)."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-qnb-protection-compte",
+      "company_id": "bank-qnb-tunisia",
+      "name": "Protection de Compte QNB",
+      "name_normalized": "protection de compte qnb",
+      "segment": "particuliers",
+      "category": "credit-life",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "qnb.com.tn/.../protectiondecompte bloqué (Access Denied)."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-stb-protection-juridique",
+      "company_id": "bank-stb",
+      "name": "Protection Juridique STB (Eslah Masken)",
+      "name_normalized": "protection juridique stb (eslah masken)",
+      "segment": "particuliers",
+      "category": "other",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "La page stb.com.tn/.../credit-eslah-masken/ récupérée ne détaille pas les garanties de protection juridique ni l'assureur."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-amen-hayett-campus-plus",
+      "company_id": "co-hayett",
+      "name": "Campus Plus (Amen Bank / Hayett)",
+      "name_normalized": "campus plus (amen bank / hayett)",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.ilboursa.com/marches/amen-bank-lance-son-nouveau-produit-campus-plus-pour-financer-les-etudes-universitaires_16972",
+          "type": "press",
+          "consulted_on": "2026-12-05",
+          "evidence": "Unconfirmed lead — exact product page or insurer not verified"
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Confirmé uniquement via source presse (ilboursa.com) ; page produit officielle Amen/Hayett non récupérée."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-zitouna-takaful-range",
+      "company_id": "co-zitouna-takaful",
+      "name": "Gamme Zitouna Takaful (Zitouna Health, Imtiez, Mounacib, Mourafik, Dirassa, Ijara)",
+      "name_normalized": "gamme zitouna takaful (zitouna health, imtiez, mounacib, mourafik, dirassa, ijara)",
+      "segment": "particuliers",
+      "category": "health",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Conditions du site interdisant la réutilisation ou pages produit exactes retournant 404 ; à vérifier avec autorisation."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-gat-assurances-range",
+      "company_id": "co-g-a-t-assurances",
+      "name": "Gamme GAT Assurances (Vecturis, Vivatis, Vialis, Vitalis, Verdis, Solar Protect, NAVIS)",
+      "name_normalized": "gamme gat assurances (vecturis, vivatis, vialis, vitalis, verdis, solar protect, navis)",
+      "segment": "particuliers",
+      "category": "vehicle",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Conditions du site gat.com.tn interdisant la réutilisation sans autorisation préalable."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-astree-range",
+      "company_id": "co-astree",
+      "name": "Gamme ASTREE Assurances",
+      "name_normalized": "gamme astree assurances",
+      "segment": "particuliers",
+      "category": "vehicle",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Conditions du site astree.com.tn interdisant la réutilisation sans autorisation préalable."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-al-baraka-range",
+      "company_id": "co-al-baraka-assurances",
+      "name": "Gamme Al Baraka Assurances (ex El Amana Takaful)",
+      "name_normalized": "gamme al baraka assurances (ex el amana takaful)",
+      "segment": "particuliers",
+      "category": "vehicle",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Conditions du site interdisant la réutilisation sans autorisation préalable."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-uib-assurances-range",
+      "company_id": "co-uib-assurances",
+      "name": "Gamme UIB Assurances (ADE Conso, ADE Immo, Certi, Joker, Safar)",
+      "name_normalized": "gamme uib assurances (ade conso, ade immo, certi, joker, safar)",
+      "segment": "particuliers",
+      "category": "credit-life",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Conditions du site interdisant la réutilisation sans autorisation préalable."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    },
+    {
+      "id": "lead-bna-assurances-range",
+      "company_id": "co-bna-assurances",
+      "name": "Gamme BNA Assurances (ex AMI)",
+      "name_normalized": "gamme bna assurances (ex ami)",
+      "segment": "particuliers",
+      "category": "vehicle",
+      "subcategory_published": null,
+      "is_microinsurance": false,
+      "description": null,
+      "coverages": [],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {},
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [],
+      "conflicts": [],
+      "notes": [
+        "Certificat TLS invalide sur le site officiel (non contourné)."
+      ],
+      "missing_fields": [
+        "coverages",
+        "exclusions",
+        "eligibility",
+        "pricing"
+      ],
+      "status": "to verify"
+    }
+  ]
+}

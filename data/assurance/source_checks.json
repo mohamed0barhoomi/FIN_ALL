@@ -1,0 +1,300 @@
+{
+  "meta": {
+    "entity": "source_check",
+    "generated_on": "2026-12-05",
+    "count": 46,
+    "statuses": {
+      "verified": "official company or regulator/federation source",
+      "to verify": "directory, map listing or social media only",
+      "incomplete": "fields missing (see missing_fields)"
+    }
+  },
+  "records": [
+    {
+      "url": "https://www.ftusanet.org/guide-des-entreprises-dassurances/",
+      "result": "read",
+      "detail": "24 companies listed with website links",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.cga.tn",
+      "result": "could not check",
+      "detail": "connection reset",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.ftusanet.org/wp-content/uploads/2026/12/Rapport-FTUSA-2025.pdf",
+      "result": "could not check",
+      "detail": "file larger than the fetch limit (over 10 MB)",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.bnaassurances.com/fr",
+      "result": "could not check",
+      "detail": "TLS certificate error (ERR_CERT_AUTHORITY_INVALID); not bypassed",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "AMI Assurances website",
+      "result": "could not check",
+      "detail": "expired TLS certificate; not bypassed",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "http://www.hayett.com.tn/Fra/accueil_4_index",
+      "result": "could not check",
+      "detail": "connection reset",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "http://www.lloyd.com.tn",
+      "result": "permission recorded",
+      "detail": "site CGU require prior authorisation for reproduction; permission confirmed by the project owner",
+      "reuse_permission": "granted by Lloyd to the project team",
+      "reuse_permission_recorded_on": "2026-12-05",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/conditions-generales-dutilisation",
+      "result": "read",
+      "detail": "no clause forbidding reproduction of site content",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/nos-agences/agence-hammamet",
+      "result": "could not check",
+      "detail": "HTTP 403 (Accès refusé); URL listed in the site's sitemap",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/nos-agences/agence-manouba",
+      "result": "could not check",
+      "detail": "HTTP 403 (Accès refusé); URL listed in the site's sitemap",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/nos-agences/agence-megrine",
+      "result": "could not check",
+      "detail": "HTTP 403 (Accès refusé); URL listed in the site's sitemap",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/nos-agences/agence-monastir",
+      "result": "could not check",
+      "detail": "HTTP 403 (Accès refusé); URL listed in the site's sitemap",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/nos-agences/agence-sfax-sakeit-ezzit",
+      "result": "could not check",
+      "detail": "HTTP 403 (Accès refusé); URL listed in the site's sitemap",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/professionnels/sinistre/responsabilite-civile",
+      "result": "could not check",
+      "detail": "HTTP 403 (Accès refusé); URL listed in the site's sitemap",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn/particuliers/votre-epargne",
+      "result": "could not check",
+      "detail": "HTTP 404",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.assurancesbiat.com.tn (product pages)",
+      "result": "read",
+      "detail": "'Les conditions générales - Télécharger' links point to '#': no PDF available",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.bnaassurances.com/fr",
+      "result": "FTUSA guide read for BNA",
+      "detail": "the FTUSA guide publishes only the company name and website link for BNA (no head office or phone)",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.astree.com.tn/fr/mentions-legales",
+      "result": "not collected",
+      "detail": "site terms forbid reproduction or exploitation of content without prior authorisation",
+      "consulted_on": "2026-12-05",
+      "clause_published": "Toute reproduction, représentation, modification ou exploitation sans autorisation préalable est interdite."
+    },
+    {
+      "url": "https://www.astree.com.tn/",
+      "result": "could not check from this network",
+      "detail": "connection reset from this PC; terms read through a web-fetch tool",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "http://www.attakafulia.tn/Fr/",
+      "result": "read",
+      "detail": "no terms of use or legal notice page found; robots.txt allows crawling",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.attijariassurance.com.tn/robots.txt",
+      "result": "read",
+      "detail": "robots.txt returns 404 (no restriction declared)",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "http://www.carte.tn/",
+      "result": "read",
+      "detail": "FTUSA link carte.tn serves a default web-server page (no content); https on carte.tn has a hostname-mismatch certificate (not bypassed); official content found on www.carte.com.tn",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.carte.com.tn/conditions-utilisation",
+      "result": "read",
+      "detail": "terms of use read; no clause forbidding reproduction",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.comar.tn/particuliers/enfants-abnai",
+      "result": "could not check",
+      "detail": "HTTP 403",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.comar.tn/mentions-legales",
+      "result": "read",
+      "detail": "legal notice read; no clause forbidding reproduction",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.cotunace.com.tn/robots.txt",
+      "result": "read",
+      "detail": "robots.txt disallows /*.pdf; PDF documents were not fetched",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.albaraka-assurances.com/mentions-legalescgu-albaraka-assurances/",
+      "result": "not collected",
+      "detail": "site terms forbid reproduction or exploitation of content without prior authorisation",
+      "consulted_on": "2026-12-05",
+      "clause_published": "Toute reproduction, diffusion ou exploitation non autorisée est strictement interdite."
+    },
+    {
+      "url": "https://www.gat.com.tn/mentions-legales",
+      "result": "not collected",
+      "detail": "site terms forbid reproduction or exploitation of content without prior authorisation",
+      "consulted_on": "2026-12-05",
+      "clause_published": "toute reproduction ou toute utilisation de copies réalisées à d’autres fins est expressément interdite et peut donner lieu à des poursuites civiles ou pénales de la part de GAT ASSURANCES."
+    },
+    {
+      "url": "https://www.gat.com.tn/conditions-generales-dutilisation",
+      "result": "not collected",
+      "detail": "terms of use forbid unauthorised use or reproduction",
+      "consulted_on": "2026-12-05",
+      "clause_published": "Toute utilisation ou reproduction, même partielle, non autorisée, est strictement interdite."
+    },
+    {
+      "url": "https://www.gat.com.tn/mentions-legales",
+      "result": "not collected",
+      "detail": "site terms forbid reproduction or exploitation of content without prior authorisation",
+      "consulted_on": "2026-12-05",
+      "clause_published": "toute reproduction ou toute utilisation de copies réalisées à d’autres fins est expressément interdite et peut donner lieu à des poursuites civiles ou pénales de la part de GAT ASSURANCES."
+    },
+    {
+      "url": "https://www.gat.com.tn/conditions-generales-dutilisation",
+      "result": "not collected",
+      "detail": "terms of use forbid unauthorised use or reproduction",
+      "consulted_on": "2026-12-05",
+      "clause_published": "Toute utilisation ou reproduction, même partielle, non autorisée, est strictement interdite."
+    },
+    {
+      "url": "https://ctama.com.tn/robots.txt",
+      "result": "read",
+      "detail": "robots.txt allows all paths",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.hayett.tn/particuliers/epargne/hayett-multisupport",
+      "result": "could not check",
+      "detail": "HTTP 404",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.hayett.tn/particuliers/pr%C3%A9voyance/temporaire-d%C3%A9c%C3%A8s/bedil",
+      "result": "could not check",
+      "detail": "HTTP 403",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.hayett.tn/agences?field_type_target_id=69&field_gouvernorat_target_id=73",
+      "result": "excluded",
+      "detail": "placeholder entry 'agence Test' (code 2009, phone 72 000 000) not recorded",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.hayett.tn/cms/mentions-legales-de-lespace-client",
+      "result": "read",
+      "detail": "legal notice read; no clause forbidding reproduction",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.lloyd.com.tn/mentions-legales/",
+      "result": "read",
+      "detail": "legal notice read; reuse covered by the permission Lloyd granted to the project team",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.lloyd.com.tn/wp-admin/admin-ajax.php?action=store_search&lat=34.5&lng=9.6&max_results=500&search_radius=1000&autoload=1",
+      "result": "read",
+      "detail": "store locator JSON; robots.txt explicitly allows /wp-admin/admin-ajax.php (RFC 9309 longest match)",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.lloyd.com.tn/sitemap_index.xml",
+      "result": "read",
+      "detail": "all sitemap pages reviewed: no page presents Lloyd Vie products or agencies",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.mae.tn/fr/mentions-légales",
+      "result": "read",
+      "detail": "legal notice read; no clause forbidding reproduction",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.maghrebia.com.tn/site/common/get_content.php?url=http%3A%2F%2Fportail.magassur.com.tn%2Fws_siteweb%2Fwebresources%2Fagences%2Fget_agence%2F0%2F0%2F0",
+      "result": "read",
+      "detail": "agency map service read; its governorate filter returns inconsistent results, so governorates come from addresses / the La Poste postal-code table",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://bh-assurance.com/robots.txt",
+      "result": "read",
+      "detail": "robots.txt disallows /html/, /packages/, /documents/, /assets/; none fetched",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "http://www.star.com.tn/",
+      "result": "could not check",
+      "detail": "http address resets the connection; https used instead",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://www.tunisre.com.tn/fr/produits-services/",
+      "result": "read",
+      "detail": "reinsurance lines only (business-to-business); not recorded as products",
+      "consulted_on": "2026-12-05"
+    },
+    {
+      "url": "https://zitounatakaful.com/conditions-generales-dutilisation",
+      "result": "not collected",
+      "detail": "site terms forbid reproduction or exploitation of content without prior authorisation",
+      "consulted_on": "2026-12-05",
+      "clause_published": "Il est strictement interdit de copier, reproduire, modifier, distribuer, afficher ou vendre, par quelque procédé ou forme que ce soit, en tout ou partie, tout élément du site ou se rapportant à celui-ci, qui peuvent être utilisés à des fins commerciales et publicitaires sans l’autorisation préalable et écrite de l’Assurance ZITOUNA TAKAFUL"
+    },
+    {
+      "url": "https://www.uibassurances.com.tn/mentions-legales",
+      "result": "not collected",
+      "detail": "site terms forbid reproduction or exploitation of content without prior authorisation",
+      "consulted_on": "2026-12-05",
+      "clause_published": "toute reproduction ou toute utilisation de copies réalisées à d’autres fins est expressément interdite et peut donner lieu à des poursuites civiles ou pénales de la part de UIB ASSURANCES."
+    }
+  ]
+}

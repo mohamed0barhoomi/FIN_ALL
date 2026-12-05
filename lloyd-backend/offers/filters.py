@@ -1,43 +1,51 @@
 import django_filters
 from django.db.models import Q
 
-from .models import Offer
+from .kashy import kashy_q
+from .models import Agency, Category, Intermediary, Product, Segment, Status
 
 
-class OfferFilter(django_filters.FilterSet):
-    offer_type = django_filters.ChoiceFilter(
-        choices=Offer.OfferType.choices,
-        help_text="Type d'offre : credit, insurance ou savings.",
-    )
-    provider = django_filters.CharFilter(
-        field_name="provider__slug",
-        help_text="Slug de l'institution (voir /api/providers/).",
-    )
-    target_audience = django_filters.CharFilter(
-        method="filter_target_audience",
-        help_text="Public visé, valeur exacte d'un élément de target_audiences (ex. femmes, rural, agriculteurs).",
-    )
-
-    amount = django_filters.NumberFilter(
-        method="filter_amount",
-        min_value=0,
-        help_text=(
-            "Montant demandé en DT : offres dont la fourchette [amount_min, amount_max] contient ce montant. "
-            "Une borne inconnue compte comme sans limite, donc les offres sans montant publié sont incluses."
-        ),
-    )
+class ProductFilter(django_filters.FilterSet):
+    category = django_filters.ChoiceFilter(choices=Category.choices, help_text="Code de catégorie (voir /api/reference-values/).")
+    company = django_filters.CharFilter(field_name="company__code", help_text="Identifiant de la compagnie, ex. co-lloyd-tunisien.")
+    segment = django_filters.ChoiceFilter(choices=Segment.choices, method="filter_segment", help_text="Cible : particuliers, professionnels, entreprises, agriculteurs, associations.")
+    microinsurance = django_filters.BooleanFilter(field_name="is_microinsurance", help_text="true pour la micro-assurance uniquement.")
+    takaful = django_filters.BooleanFilter(field_name="is_takaful", help_text="true pour l'assurance takaful uniquement.")
+    kashy = django_filters.BooleanFilter(method="filter_kashy", help_text="true : assurances qui peuvent couvrir un microcrédit Kashy.")
+    status = django_filters.ChoiceFilter(choices=Status.choices)
 
     class Meta:
-        model = Offer
-        fields = ["offer_type", "provider", "target_audience", "amount"]
+        model = Product
+        fields = ["category", "company", "segment", "microinsurance", "takaful", "kashy", "status"]
 
-    def filter_target_audience(self, queryset, name, value):
-        # target_audiences est une liste JSON : on cherche un element exact.
-        return queryset.filter(target_audiences__contains=[value.strip()])
+    def filter_kashy(self, queryset, name, value):
+        return queryset.filter(kashy_q()) if value else queryset.exclude(kashy_q())
 
-    def filter_amount(self, queryset, name, value):
-        # Inconnu ne veut pas dire non eligible : une borne NULL ne filtre pas.
-        return queryset.filter(
-            Q(amount_min__isnull=True) | Q(amount_min__lte=value),
-            Q(amount_max__isnull=True) | Q(amount_max__gte=value),
-        )
+    def filter_segment(self, queryset, name, value):
+        return queryset.filter(segments__contains=[value])
+
+
+class AgencyFilter(django_filters.FilterSet):
+    company = django_filters.CharFilter(field_name="company__code", help_text="Identifiant de la compagnie.")
+    governorate = django_filters.CharFilter(field_name="governorate", lookup_expr="iexact", help_text="Gouvernorat, ex. Sousse.")
+    type = django_filters.CharFilter(field_name="agency_type", help_text="Type d'agence, ex. agence, agent.")
+    status = django_filters.ChoiceFilter(choices=Status.choices)
+    location_precision = django_filters.ChoiceFilter(choices=Agency.Precision.choices)
+    has_position = django_filters.BooleanFilter(method="filter_has_position", help_text="true : seulement les agences placées sur la carte.")
+
+    class Meta:
+        model = Agency
+        fields = ["company", "governorate", "type", "status", "location_precision", "has_position"]
+
+    def filter_has_position(self, queryset, name, value):
+        cond = ~Q(location_precision=Agency.Precision.NONE)
+        return queryset.filter(cond) if value else queryset.exclude(cond)
+
+
+class IntermediaryFilter(django_filters.FilterSet):
+    governorate = django_filters.CharFilter(field_name="governorate", lookup_expr="iexact")
+    company = django_filters.CharFilter(field_name="linked_companies__code")
+
+    class Meta:
+        model = Intermediary
+        fields = ["governorate", "company"]

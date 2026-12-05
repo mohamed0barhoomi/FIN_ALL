@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "subscriptions",
     "claims",
     "analytics",
+    "tools",
 ]
 
 MIDDLEWARE = [
@@ -117,6 +118,12 @@ USE_TZ = True
 # Fichiers statiques
 STATIC_URL = "static/"
 
+# Fichiers envoyes (photos des sinistres de demonstration)
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
@@ -136,13 +143,24 @@ REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 20,
+    "TEST_REQUEST_DEFAULT_FORMAT": "json",
 }
 
 
 # Documentation OpenAPI
 SPECTACULAR_SETTINGS = {
-    "TITLE": "Lloyd API - FinAll",
-    "DESCRIPTION": "Catalogue de micro-assurance et de microfinance.",
-    "VERSION": "0.1.0",
+    "TITLE": "FinAll Assurance API",
+    "DESCRIPTION": (
+        "Catalogue de l'assurance et de la micro-assurance en Tunisie : compagnies, produits, agences, "
+        "recommandation explicable, demandes de contact, parcours de démonstration et KPI d'inclusion. "
+        "Les endpoints /api/tools/ sont destinés au chatbot (function calling). Aucun prix n'est publié par les compagnies."
+    ),
+    "VERSION": "1.0.0",
+    "ENUM_NAME_OVERRIDES": {
+        "DataStatusEnum": "offers.models.Status",
+        "ContactRequestStatusEnum": "subscriptions.models.ContactRequest.Status",
+        "DemoClaimStatusEnum": "claims.models.DemoClaim.Status",
+        "DemoContractStatusEnum": "subscriptions.models.DemoContract.Status",
+    },
     "SERVE_INCLUDE_SCHEMA": False,
 }

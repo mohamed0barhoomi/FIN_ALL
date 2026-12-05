@@ -1,0 +1,799 @@
+{
+  "meta": {
+    "entity": "product",
+    "generated_on": "2026-12-05",
+    "count": 15
+  },
+  "records": [
+    {
+      "id": "pr-new-enda-contrat-emprunteur",
+      "company_id": "imf-enda-tamweel",
+      "name": "Contrat Emprunteur Enda / Maghrebia Vie",
+      "name_normalized": "contrat emprunteur enda / maghrebia vie",
+      "segment": "particuliers",
+      "category": "credit-life",
+      "subcategory_published": "Micro-Assurance",
+      "is_microinsurance": true,
+      "is_takaful": false,
+      "description": "Couvre le montant restant dû du crédit en cas de sinistre (décès et invalidité totale/permanente). Assureur : Maghrebia Vie (co-maghrebia-vie).",
+      "coverages": [
+        {
+          "label": "Montant restant dû du crédit en cas de décès",
+          "included": true
+        },
+        {
+          "label": "Invalidité totale / permanente",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Agé entre 18 et 74 ans à la date de souscription; client Enda lors de l'octroi d'un nouveau prêt",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agence Enda Tamweel"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.endatamweel.tn/micro-assurance-3/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Contrat emprunteur : couvre le montant restant dû du crédit en cas de sinistre (décès et invalidité totale / permanente)."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Official page explicitly calls it Micro-Assurance with 'Primes à tarif préférentiel'. Insurer carrying the risk: Maghrebia Vie (co-maghrebia-vie)."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-enda-contrat-prevoyance",
+      "company_id": "imf-enda-tamweel",
+      "name": "Contrat Prévoyance Enda / Maghrebia Vie",
+      "name_normalized": "contrat prevoyance enda / maghrebia vie",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Micro-Assurance",
+      "is_microinsurance": true,
+      "is_takaful": false,
+      "description": "Indemnise 2 000 DT aux clients eux-mêmes (invalidité partielle/permanente) et à leurs bénéficiaires nommés (décès), avec option conjoint. Assureur : Maghrebia Vie (co-maghrebia-vie).",
+      "coverages": [
+        {
+          "label": "Indemnité de 2000 DT en cas d'invalidité partielle/permanente",
+          "included": true
+        },
+        {
+          "label": "Indemnité de 2000 DT aux bénéficiaires nommés en cas de décès",
+          "included": true
+        },
+        {
+          "label": "Option assurance du conjoint",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Agé entre 18 et 74 ans à la date de souscription; client Enda",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agence Enda Tamweel"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.endatamweel.tn/micro-assurance-3/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Contrat prévoyance : indemnise 2000 DT les clients eux-mêmes et leurs bénéficiaires nommés."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Official page calls it Micro-Assurance. Insurer carrying the risk: Maghrebia Vie (co-maghrebia-vie)."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-enda-micro-assurance-vie",
+      "company_id": "imf-enda-tamweel",
+      "name": "Micro-assurance vie Enda Tamweel",
+      "name_normalized": "micro-assurance vie enda tamweel",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Micro-Assurance",
+      "is_microinsurance": true,
+      "is_takaful": false,
+      "description": "Offre de micro-assurance protégeant les clients en cas d'invalidité totale/permanente ou de décès et pouvant couvrir le restant dû du crédit.",
+      "coverages": [
+        {
+          "label": "Couverture du restant dû du crédit (invalidité totale/permanente ou décès)",
+          "included": true
+        },
+        {
+          "label": "Indemnité de 2 000 DT (invalidité partielle/permanente ou décès)",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Tous les clients d'Enda Tamweel",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agence Enda Tamweel"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Une offre de micro-assurance pour protéger les clients en cas d'invalidité totale/permanente ou de décès."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Official page explicitly names 'Micro-assurance vie'. Insurer partner: Maghrebia Vie (co-maghrebia-vie)."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-enda-micro-assurance-hosp",
+      "company_id": "imf-enda-tamweel",
+      "name": "Micro-assurance hospitalisation Enda Tamweel",
+      "name_normalized": "micro-assurance hospitalisation enda tamweel",
+      "segment": "particuliers",
+      "category": "health",
+      "subcategory_published": "Micro-Assurance",
+      "is_microinsurance": true,
+      "is_takaful": false,
+      "description": "Allocation journalière de 100 dinars en cas d'hospitalisation, dans la limite de deux hospitalisations par an.",
+      "coverages": [
+        {
+          "label": "Allocation journalière de 100 dinars (limite de deux hospitalisations par an)",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agence Enda Tamweel"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.endatamweel.tn/micro-assurance-sante-vie-hospitalisation/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Enda Tamweel propose à ses clients une micro-assurance hospitalisation qui complète son dispositif de protection."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Correction FinAll (05/12/2026) : la page officielle nomme Enda Tamweel comme distributeur mais ne nomme pas l'assureur qui porte le risque."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing",
+        "eligibility"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-taysir-micro-assurance-vie",
+      "company_id": "imf-taysir-microfinance",
+      "name": "Micro-assurance Vie Emprunteur Taysir / BH Assurance",
+      "name_normalized": "micro-assurance vie emprunteur taysir / bh assurance",
+      "segment": "particuliers",
+      "category": "credit-life",
+      "subcategory_published": "Micro-assurance",
+      "is_microinsurance": true,
+      "is_takaful": false,
+      "description": "Assurance vie couvrant l'assuré durant la durée de remboursement de son microcrédit. Assureur identifié via commissions d'assurance : BH Assurance (co-bh-assurance).",
+      "coverages": [
+        {
+          "label": "Couvrir l'assuré durant la durée de remboursement de son crédit",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Clientèle de Taysir Microfinance bénéficiaire d'un crédit",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agence Taysir Microfinance"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.cmf.tn/sites/default/files/pdfs/emetteurs/informations/references/doc_reference_taysir_microfinance_2026.pdf",
+          "type": "official_document",
+          "consulted_on": "2026-12-05",
+          "evidence": "Taysir Microfinance met à la disposition de sa clientèle une assurance vie permettant de couvrir l'assuré durant son crédit."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Official CMF 2026 Document de Référence p.40 ('Micro-assurance') and p.119 ('Commissions d'assurance BH'). Insurer: BH Assurance (co-bh-assurance)."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-microcred-carte-emprunteur",
+      "company_id": "imf-microcred-baobab",
+      "name": "Micro-assurance Emprunteur Microcred / CARTE Assurances",
+      "name_normalized": "micro-assurance emprunteur microcred / carte assurances",
+      "segment": "professionnels",
+      "category": "credit-life",
+      "subcategory_published": "Micro-assurance",
+      "is_microinsurance": true,
+      "is_takaful": false,
+      "description": "Convention de partenariat entre Microcred Tunisie et CARTE Assurances permettant aux clients d'accéder aux services de micro-assurance, notamment l'assurance emprunteur.",
+      "coverages": [
+        {
+          "label": "Assurance emprunteur",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Clients et micro-entrepreneurs de Microcred Tunisie",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agence Microcred Tunisie"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.carte.com.tn/actualite/signature-d-une-convention-de-partenariat-entre-microcred-tunisie-et-carte-assurances",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Permettant aux clients de Microcred d'accéder aux services de micro assurance, notamment l'assurance emprunteur."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Official CARTE Assurances announcement (May 2015). Insurer carrying the risk: CARTE Assurances (co-carte-assurances)."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-attijari-dhamen-wledi",
+      "company_id": "co-attijari-assurance",
+      "name": "Dhamen Wledi (Taamine Iktissadi)",
+      "name_normalized": "dhamen wledi (taamine iktissadi)",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Prévoyance",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Assure un soutien pour les enfants en cas de décès et permet le service d'un capital immédiat au profit de l'enfant désigné.",
+      "coverages": [
+        {
+          "label": "Service d'un capital immédiat au profit de l'enfant désigné en cas de décès",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Toute personne âgée de plus de 18 ans et de moins de 71 ans à la souscription",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agences Attijari bank"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.attijariassurance.com.tn/fr/produits-services/groupe/Particuliers/theme/prevoyance/assurance-taamine-iktissadi",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Dhamen Wledi est destiné à toute personne, âgée de plus 18 ans et de moins de 71 ans."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Inclusive micro-assurance formula under Taamine Iktissadi targeting families with modest budgets.",
+        "Correction FinAll (05/12/2026) : la page officielle ne présente pas ce produit comme une micro-assurance ; indicateur micro-assurance retiré."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-attijari-dhamen-elweldine",
+      "company_id": "co-attijari-assurance",
+      "name": "Dhamen Elweldine (Taamine Iktissadi)",
+      "name_normalized": "dhamen elweldine (taamine iktissadi)",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Prévoyance",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Permet de garantir aux parents un revenu en cas de survenance d'un incident.",
+      "coverages": [
+        {
+          "label": "Garantir aux parents un revenu en cas d'incident",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Âgés de plus de 18 ans et de moins de 50 ans",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agences Attijari bank"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.attijariassurance.com.tn/fr/produits-services/groupe/Particuliers/theme/prevoyance/assurance-taamine-iktissadi",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Vous souhaitez garantir à vos parents un revenu en cas de survenance d'un incident? Dhamen Elweldine convient parfaitement."
+        }
+      ],
+      "conflicts": [],
+      "notes": [
+        "Inclusive micro-assurance formula under Taamine Iktissadi.",
+        "Correction FinAll (05/12/2026) : la page officielle ne présente pas ce produit comme une micro-assurance ; indicateur micro-assurance retiré."
+      ],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-attijari-capital-plus",
+      "company_id": "co-attijari-assurance",
+      "name": "CAPITAL PLUS",
+      "name_normalized": "capital plus",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Assurance et prévoyance",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Produit d'assurance vie par capitalisation permettant de réaliser un placement financier sans risque, garanti à une échéance déterminée.",
+      "coverages": [
+        {
+          "label": "Placement financier par capitalisation garanti à échéance",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agences Attijari bank"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.attijaribank.com.tn/fr/particulier/assurance-prevoyance",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Attijari bank vous propose CAPITAL PLUS, produit d'assurance vie par capitalisation qui vous permet de réaliser un placement."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "exclusions",
+        "pricing",
+        "eligibility"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-attijari-epargne-toumouhi",
+      "company_id": "co-attijari-assurance",
+      "name": "Épargne Toumouhi",
+      "name_normalized": "epargne toumouhi",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Assurance et prévoyance",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Plan épargne garanti par Attijari Assurance pour constituer progressivement une épargne (projets d'avenir, retraite, aléas de la vie).",
+      "coverages": [
+        {
+          "label": "Constitution progressive d'une épargne",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agences Attijari bank"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.attijaribank.com.tn/fr/particulier/assurance-prevoyance",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Attijari bank vous propose le plan épargne TOUMOUHI, garanti par Attijari Assurance, comme solution de précaution."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "exclusions",
+        "pricing",
+        "eligibility"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-attijari-epargne-awledi",
+      "company_id": "co-attijari-assurance",
+      "name": "Épargne Awledi",
+      "name_normalized": "epargne awledi",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Assurance et prévoyance",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Solution garantie par Attijari Assurance permettant de constituer progressivement une épargne au profit des enfants.",
+      "coverages": [
+        {
+          "label": "Constitution progressive d'une épargne au profit des enfants",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agences Attijari bank"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.attijaribank.com.tn/fr/particulier/assurance-prevoyance",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Attijari bank vous propose l'Epargne AWLEDI garanti par Attijari Assurance, pour constituer une épargne au profit de vos enfants."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "exclusions",
+        "pricing",
+        "eligibility"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-attijari-rahet-beli",
+      "company_id": "co-attijari-assurance",
+      "name": "Rahet Beli",
+      "name_normalized": "rahet beli",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Assurance et prévoyance",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Assurance sur la vie garantie par Attijari Assurance assurant la sécurité financière de la famille contre les épreuves de la vie.",
+      "coverages": [
+        {
+          "label": "Sécurité financière de la famille en cas d'épreuves difficiles",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": null,
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "Agences Attijari bank"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.attijaribank.com.tn/fr/particulier/assurance-prevoyance",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Attijari bank vous propose une assurance sur la vie RAHET BELI, garanti par Attijari Assurance."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "exclusions",
+        "pricing",
+        "eligibility"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-mnet-maladie-complementaire",
+      "company_id": "mut-mnet",
+      "name": "Couverture maladie complémentaire MNET",
+      "name_normalized": "couverture maladie complementaire mnet",
+      "segment": "particuliers",
+      "category": "health",
+      "subcategory_published": "Mutuelle santé",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Mutuelle santé ayant pour but de complémenter l'assurance maladie obligatoire pour les adhérents du secteur de l'enseignement.",
+      "coverages": [
+        {
+          "label": "Complément de couverture maladie",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Personnel du secteur de l'enseignement adhérent à la MNET",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "MNET",
+          "Adhésion en ligne"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.mnet.tn/fr/couverture-maladie-complementaire",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Une assurance complémentaire est une mutuelle santé ayant pour but de complémenter votre assurance maladie."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-mnet-retraite-complementaire",
+      "company_id": "mut-mnet",
+      "name": "Retraite complémentaire MNET",
+      "name_normalized": "retraite complementaire mnet",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Retraite complémentaire",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Plan d'épargne destiné à compléter le revenu de retraite des adhérents de la MNET.",
+      "coverages": [
+        {
+          "label": "Complément de revenu de retraite par plan d'épargne",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Adhérents MNET",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "MNET"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.mnet.tn/fr/retraire-complementaire",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "L'idée de la retraite complémentaire est de compléter votre revenu de retraite par un plan d'épargne."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "pr-new-mnet-capital-deces",
+      "company_id": "mut-mnet",
+      "name": "Capital Décès MNET",
+      "name_normalized": "capital deces mnet",
+      "segment": "particuliers",
+      "category": "life",
+      "subcategory_published": "Prévoyance",
+      "is_microinsurance": false,
+      "is_takaful": false,
+      "description": "Garantie capital décès pour protéger financièrement la famille de l'adhérent MNET.",
+      "coverages": [
+        {
+          "label": "Capital décès pour la famille",
+          "included": true
+        }
+      ],
+      "optional_coverages": [],
+      "variants": [],
+      "exclusions": null,
+      "eligibility": "Adhérents MNET",
+      "subscription_documents": [],
+      "subscription": {
+        "channels": [
+          "MNET"
+        ]
+      },
+      "pricing": {
+        "premium": null,
+        "currency": null,
+        "published": false
+      },
+      "claims": null,
+      "advantages_published": [],
+      "sources": [
+        {
+          "url": "https://www.mnet.tn/fr/capital-deces",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Capital Décès MNET : après la mort, la famille se trouve devant d'innombrables difficultés financières."
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "missing_fields": [
+        "exclusions",
+        "pricing"
+      ],
+      "status": "incomplete"
+    }
+  ]
+}

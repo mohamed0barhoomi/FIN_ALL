@@ -1,32 +1,44 @@
 from django.contrib import admin
 
-from .models import EligibilityRule, Offer, Provider
+from .models import Agency, Company, Intermediary, Product, ProductVariant, SourceCheck
 
 
-@admin.register(Provider)
-class ProviderAdmin(admin.ModelAdmin):
-    list_display = ("name", "kind", "website", "is_active")
-    list_filter = ("kind", "is_active")
-    search_fields = ("name",)
-    prepopulated_fields = {"slug": ("name",)}
+@admin.register(Company)
+class CompanyAdmin(admin.ModelAdmin):
+    list_display = ("ftusa_order", "name", "products_status", "status", "website")
+    list_filter = ("products_status", "status")
+    search_fields = ("name", "code", "legal_name")
 
 
-class EligibilityRuleInline(admin.TabularInline):
-    model = EligibilityRule
+class VariantInline(admin.TabularInline):
+    model = ProductVariant
     extra = 0
+    fields = ("position", "name", "coverages_published")
 
 
-@admin.register(Offer)
-class OfferAdmin(admin.ModelAdmin):
-    list_display = ("name", "provider", "offer_type", "amount_min", "amount_max", "status", "source_type", "checked_on")
-    list_filter = ("offer_type", "status", "source_type", "provider")
-    search_fields = ("name", "slug", "description")
-    readonly_fields = ("created_at", "updated_at")
-    inlines = [EligibilityRuleInline]
+@admin.register(Product)
+class ProductAdmin(admin.ModelAdmin):
+    list_display = ("name", "company", "category", "segment_published", "is_microinsurance", "status")
+    list_filter = ("category", "is_microinsurance", "is_takaful", "status", "company")
+    search_fields = ("name", "code", "description")
+    inlines = [VariantInline]
 
 
-@admin.register(EligibilityRule)
-class EligibilityRuleAdmin(admin.ModelAdmin):
-    list_display = ("offer", "criterion", "operator", "value", "label", "is_mandatory")
-    list_filter = ("criterion", "is_mandatory")
-    search_fields = ("offer__name", "offer__slug", "label")
+@admin.register(Agency)
+class AgencyAdmin(admin.ModelAdmin):
+    list_display = ("name", "company", "agency_type", "governorate", "locality", "location_precision", "status")
+    list_filter = ("company", "agency_type", "governorate", "location_precision", "status")
+    search_fields = ("name", "code", "address", "locality")
+
+
+@admin.register(Intermediary)
+class IntermediaryAdmin(admin.ModelAdmin):
+    list_display = ("name", "intermediary_type", "governorate", "status")
+    list_filter = ("intermediary_type", "governorate", "status")
+    search_fields = ("name", "address")
+
+
+@admin.register(SourceCheck)
+class SourceCheckAdmin(admin.ModelAdmin):
+    list_display = ("url", "result", "consulted_on", "reuse_permission")
+    list_filter = ("result",)

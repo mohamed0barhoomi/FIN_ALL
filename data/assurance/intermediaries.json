@@ -1,0 +1,1077 @@
+{
+  "meta": {
+    "entity": "intermediary",
+    "generated_on": "2026-12-05",
+    "count": 25,
+    "statuses": {
+      "verified": "official company or regulator/federation source",
+      "to verify": "directory, map listing or social media only",
+      "incomplete": "fields missing (see missing_fields)"
+    }
+  },
+  "records": [
+    {
+      "id": "in-airo-21671902462",
+      "company_id": "co-at-takafulia",
+      "name": "AIRO",
+      "name_normalized": "airo",
+      "address": "39 avenue du Japon, Bloc A, 3 éme étage Appt N° 3-7- 1073 Montplaisir - Tunis",
+      "postal_code": "1073",
+      "locality_published": "Montplaisir - Tunis",
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 902 462",
+          "normalized": "+21671902462"
+        },
+        {
+          "published": "26 532 535",
+          "normalized": "+21626532535"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 909 425",
+          "normalized": "+21671909425"
+        }
+      ],
+      "email": "contact@airoassurances.com",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-sotecar-21623208487",
+      "company_id": "co-at-takafulia",
+      "name": "SOTECAR",
+      "name_normalized": "sotecar",
+      "address": "17, rue Ahmed Mahdaoui Borj El Louzir - Ariana",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Ariana",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "23 208 487",
+          "normalized": "+21623208487"
+        }
+      ],
+      "fax": [],
+      "email": "sotecar.assurances@topnet.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-risq-management-et-courtage-rmc-21671602583",
+      "company_id": "co-at-takafulia",
+      "name": "RISQ MANAGEMENT ET COURTAGE - RMC",
+      "name_normalized": "risq management et courtage rmc",
+      "address": "Avenue du Japon - Montplaisir - Tunis",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 602 583",
+          "normalized": "+21671602583"
+        }
+      ],
+      "fax": [],
+      "email": "imed.hanini@rmc.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-stdab-21670691706",
+      "company_id": "co-at-takafulia",
+      "name": "STDAB",
+      "name_normalized": "stdab",
+      "address": "Avenue Charles de Gaulle - Marsa 2042",
+      "postal_code": "2042",
+      "locality_published": null,
+      "governorate": null,
+      "governorate_source": null,
+      "phones": [
+        {
+          "published": "70 691 706",
+          "normalized": "+21670691706"
+        }
+      ],
+      "fax": [
+        {
+          "published": "70 691 706",
+          "normalized": "+21670691706"
+        }
+      ],
+      "email": "stdab.dg@gmail.com",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [
+        "governorate"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "in-aon-tunisie-21671706968",
+      "company_id": "co-at-takafulia",
+      "name": "AON Tunisie",
+      "name_normalized": "aon tunisie",
+      "address": "89bis Av. Habib Bourguiba - 2080 NOUVELLE ARIANA ARIANA",
+      "postal_code": "2080",
+      "locality_published": "NOUVELLE ARIANA ARIANA",
+      "governorate": "Ariana",
+      "governorate_source": "postal_code_table",
+      "phones": [
+        {
+          "published": "71 706 968",
+          "normalized": "+21671706968"
+        },
+        {
+          "published": "71 714 022",
+          "normalized": "+21671714022"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 708 488",
+          "normalized": "+21671708488"
+        },
+        {
+          "published": "71 349 804",
+          "normalized": "+21671349804"
+        }
+      ],
+      "email": "aontunisia@aon.com.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "governorate_source_detail": {
+        "url": "https://www.poste.tn/codes.php",
+        "consulted_on": "2026-12-05",
+        "rule": "La Poste Tunisienne postal code search: row matching both the published postal code and locality",
+        "matched_row": {
+          "governorate": "ARIANA",
+          "delegation": "ARIANA VILLE",
+          "locality": "NOUVELLE ARIANA",
+          "postal_code": "2080"
+        }
+      },
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-mare-21671780080",
+      "company_id": "co-at-takafulia",
+      "name": "MARE",
+      "name_normalized": "mare",
+      "address": "90 Avenue Jugurtha, Mutuelleville, Tunis-Tunisie",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": null,
+      "governorate_source": null,
+      "phones": [
+        {
+          "published": "71 780 080",
+          "normalized": "+21671780080"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 780 181",
+          "normalized": "+21671780181"
+        },
+        {
+          "published": "71 469 600",
+          "normalized": "+21671469600"
+        }
+      ],
+      "email": "mare@mare.com.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [
+        "governorate"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "in-tanit-21671346648",
+      "company_id": "co-at-takafulia",
+      "name": "TANIT",
+      "name_normalized": "tanit",
+      "address": "113, avenue de Londres - Tunis",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 346 648",
+          "normalized": "+21671346648"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 255 137",
+          "normalized": "+21671255137"
+        }
+      ],
+      "email": "dgtanit.ass@gnet.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-proassur-21671280120",
+      "company_id": "co-at-takafulia",
+      "name": "PRO’ASSUR",
+      "name_normalized": "proassur",
+      "address": "12 Rue de Kairouan 3 éme étage, bureau 20, 1006 - Tunis",
+      "postal_code": "1006",
+      "locality_published": "Tunis",
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 280 120",
+          "normalized": "+21671280120"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 280 108",
+          "normalized": "+21671280108"
+        }
+      ],
+      "email": "adel.chebbi@pro-assur.com.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-uga-sfax-21671948320",
+      "company_id": "co-at-takafulia",
+      "name": "UGA SFAX",
+      "name_normalized": "uga sfax",
+      "address": "24, Avenue Habib BOURGUIBA 3000 SFAX",
+      "postal_code": "3000",
+      "locality_published": "SFAX",
+      "governorate": "Sfax",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 948 320",
+          "normalized": "+21671948320"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 948 221",
+          "normalized": "+21671948221"
+        }
+      ],
+      "email": "fatma@uga.com.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-as-courtage-21674200237",
+      "company_id": "co-at-takafulia",
+      "name": "AS Courtage",
+      "name_normalized": "as courtage",
+      "address": "21, rue Habib Thameur - Sfax",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Sfax",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "74 200 237",
+          "normalized": "+21674200237"
+        }
+      ],
+      "fax": [
+        {
+          "published": "74 200 528",
+          "normalized": "+21674200528"
+        }
+      ],
+      "email": "amin.sellami@ascourtage.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-saecon-courtage-21671832634",
+      "company_id": "co-at-takafulia",
+      "name": "Saecon Courtage",
+      "name_normalized": "saecon courtage",
+      "address": "3, rue de la Palestine - Belvédère - Tunis",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 832 634",
+          "normalized": "+21671832634"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 831 317",
+          "normalized": "+21671831317"
+        }
+      ],
+      "email": "saecon@topnet.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-utar-21671951810",
+      "company_id": "co-at-takafulia",
+      "name": "UTAR",
+      "name_normalized": "utar",
+      "address": "Rue 8366 - Imm. Misk Montplaisir - Tunis",
+      "postal_code": "8366",
+      "locality_published": "Imm. Misk Montplaisir - Tunis",
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 951 810",
+          "normalized": "+21671951810"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 951 822",
+          "normalized": "+21671951822"
+        }
+      ],
+      "email": "dg@utarcourtage.com",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-assuria-21631553608",
+      "company_id": "co-at-takafulia",
+      "name": "ASSURIA",
+      "name_normalized": "assuria",
+      "address": "Résidence Ines, Boulevard de la Terre, Appt. B 2-5, 1082, Centre Urbain Nord, Tunis, Tunisie",
+      "postal_code": "1082",
+      "locality_published": "Centre Urbain Nord, Tunis, Tunisie",
+      "governorate": null,
+      "governorate_source": null,
+      "phones": [
+        {
+          "published": "31 553 608",
+          "normalized": "+21631553608"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 822 502",
+          "normalized": "+21671822502"
+        }
+      ],
+      "email": "contact@assuria.info",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [
+        "governorate"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "in-gepar-21671849416",
+      "company_id": "co-at-takafulia",
+      "name": "Gepar",
+      "name_normalized": "gepar",
+      "address": "29, rue Amine El Abassi Tunis - Belvédère - Tunis",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 849 416",
+          "normalized": "+21671849416"
+        },
+        {
+          "published": "71 288 105",
+          "normalized": "+21671288105"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 798 946",
+          "normalized": "+21671798946"
+        }
+      ],
+      "email": "amel.daoud@gepar.com.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-seca-21671902819",
+      "company_id": "co-at-takafulia",
+      "name": "SECA",
+      "name_normalized": "seca",
+      "address": "Rue Abou Hamed El Ghazi Montplaisir - Tunis",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 902 819",
+          "normalized": "+21671902819"
+        }
+      ],
+      "fax": [],
+      "email": "yazid.seca@gmail.com",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-socoass-21671951518",
+      "company_id": "co-at-takafulia",
+      "name": "SOCOASS",
+      "name_normalized": "socoass",
+      "address": "Rue El Bokri - Imm. Louxor II Montplaisir - Tunis",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 951 518",
+          "normalized": "+21671951518"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 951 532",
+          "normalized": "+21671951532"
+        }
+      ],
+      "email": "socoass@hexabyte.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-uga-tunis-21671948305",
+      "company_id": "co-at-takafulia",
+      "name": "UGA TUNIS",
+      "name_normalized": "uga tunis",
+      "address": "3 star rating. Centre Urbain Nord |Immeuble Nour City 1082 Cité Mahrajène - Tunis",
+      "postal_code": "1082",
+      "locality_published": "Cité Mahrajène - Tunis",
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 948 305",
+          "normalized": "+21671948305"
+        },
+        {
+          "published": "71 948 221",
+          "normalized": "+21671948221"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 843 384",
+          "normalized": "+21671843384"
+        }
+      ],
+      "email": "imen@uga.com.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-tunisie-courtage-21671947471",
+      "company_id": "co-at-takafulia",
+      "name": "Tunisie courtage",
+      "name_normalized": "tunisie courtage",
+      "address": "TUNISIE COURTAGE Yasmine Tower Bloc C, 5 eme étage Centre Urbain Nord 1082,Tunis Mahrajène",
+      "postal_code": "1082",
+      "locality_published": "Tunis Mahrajène",
+      "governorate": "Tunis",
+      "governorate_source": "postal_code_table",
+      "phones": [
+        {
+          "published": "71 947 471",
+          "normalized": "+21671947471"
+        },
+        {
+          "published": "71 186 300",
+          "normalized": "+21671186300"
+        },
+        {
+          "published": "71 947 473",
+          "normalized": "+21671947473"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 947 497",
+          "normalized": "+21671947497"
+        },
+        {
+          "published": "71 947 496",
+          "normalized": "+21671947496"
+        }
+      ],
+      "email": "tc@gnet.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "governorate_source_detail": {
+        "url": "https://www.poste.tn/codes.php",
+        "consulted_on": "2026-12-05",
+        "rule": "La Poste Tunisienne postal code search: row matching both the published postal code and locality",
+        "matched_row": {
+          "governorate": "TUNIS",
+          "delegation": "EL MENZAH",
+          "locality": "CITE EL MAHRAJENE",
+          "postal_code": "1082"
+        }
+      },
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-medcar-21671712748",
+      "company_id": "co-at-takafulia",
+      "name": "MEDCAR",
+      "name_normalized": "medcar",
+      "address": "81 AV. Habib Bourguiba 3-5 Mamia Palace 2080 Ariana",
+      "postal_code": "2080",
+      "locality_published": "Ariana",
+      "governorate": "Ariana",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 712 748",
+          "normalized": "+21671712748"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 712 748",
+          "normalized": "+21671712748"
+        }
+      ],
+      "email": "dg@medcar.com.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-marsh-tunisia-21671797095",
+      "company_id": "co-at-takafulia",
+      "name": "MARSH Tunisia",
+      "name_normalized": "marsh tunisia",
+      "address": "6, Rue d'Argentine 1002 TUNIS BELVEDERE TUNIS",
+      "postal_code": "1002",
+      "locality_published": "TUNIS BELVEDERE TUNIS",
+      "governorate": "Tunis",
+      "governorate_source": "postal_code_table",
+      "phones": [
+        {
+          "published": "71 797 095",
+          "normalized": "+21671797095"
+        },
+        {
+          "published": "71 840 660",
+          "normalized": "+21671840660"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 797 251",
+          "normalized": "+21671797251"
+        }
+      ],
+      "email": "ichettali.marshtun@gmail.com",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "governorate_source_detail": {
+        "url": "https://www.poste.tn/codes.php",
+        "consulted_on": "2026-12-05",
+        "rule": "La Poste Tunisienne postal code search: row matching both the published postal code and locality",
+        "matched_row": {
+          "governorate": "TUNIS",
+          "delegation": "EL MENZAH",
+          "locality": "TUNIS BELVEDERE",
+          "postal_code": "1002"
+        }
+      },
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-simcar-21671783654",
+      "company_id": "co-at-takafulia",
+      "name": "SIMCAR",
+      "name_normalized": "simcar",
+      "address": "83 Avenue Mohamed V 1002 Tunis Belvédère, Tunis",
+      "postal_code": "1002",
+      "locality_published": "Tunis Belvédère, Tunis",
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 783 654",
+          "normalized": "+21671783654"
+        },
+        {
+          "published": "71 799 555",
+          "normalized": "+21671799555"
+        }
+      ],
+      "fax": [],
+      "email": "simcar@gnet.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-arco-21671908722",
+      "company_id": "co-at-takafulia",
+      "name": "ARCO",
+      "name_normalized": "arco",
+      "address": "Espace Tunis - Montplaisir - Tunis",
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": "Tunis",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 908 722",
+          "normalized": "+21671908722"
+        },
+        {
+          "published": "71 901 278",
+          "normalized": "+21671901278"
+        },
+        {
+          "published": "71 909 274",
+          "normalized": "+21671909274"
+        }
+      ],
+      "fax": [],
+      "email": "arco@topnet.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-al-baraka-courtage-21671701226",
+      "company_id": "co-at-takafulia",
+      "name": "Al BARAKA Courtage",
+      "name_normalized": "al baraka courtage",
+      "address": "IMB FARAH 67 AVENUE HABIB BOURGUIBA 2080 ARIANA",
+      "postal_code": "2080",
+      "locality_published": "ARIANA",
+      "governorate": "Ariana",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 701 226",
+          "normalized": "+21671701226"
+        }
+      ],
+      "fax": [
+        {
+          "published": "70 732 904",
+          "normalized": "+21670732904"
+        }
+      ],
+      "email": null,
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-scar-21671763653",
+      "company_id": "co-at-takafulia",
+      "name": "SCAR",
+      "name_normalized": "scar",
+      "address": "08 Rue Abbés Mahmoud El Akkad 2083 El Ghazella- Ariana",
+      "postal_code": "2083",
+      "locality_published": "El Ghazella- Ariana",
+      "governorate": "Ariana",
+      "governorate_source": "address",
+      "phones": [
+        {
+          "published": "71 763 653",
+          "normalized": "+21671763653"
+        }
+      ],
+      "fax": [
+        {
+          "published": "71 763 653",
+          "normalized": "+21671763653"
+        }
+      ],
+      "email": "contact@scar.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "in-gras-savoye-21671906767",
+      "company_id": "co-at-takafulia",
+      "name": "Gras Savoye",
+      "name_normalized": "gras savoye",
+      "address": "Av. du Japon - Immeuble Ennouzha Bloc A- 5ème étage Montpaisir -1073 Tunis yamina",
+      "postal_code": "1073",
+      "locality_published": "Tunis yamina",
+      "governorate": null,
+      "governorate_source": null,
+      "phones": [
+        {
+          "published": "71 906 767",
+          "normalized": "+21671906767"
+        }
+      ],
+      "fax": [],
+      "email": "grassavoye.t@planet.tn",
+      "sources": [
+        {
+          "url": "http://www.attakafulia.tn/Fr/les-courtiers-et-les-points-de-vente_8_120",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtiers",
+      "linked_company_ids": [
+        "co-at-takafulia"
+      ],
+      "missing_fields": [
+        "governorate"
+      ],
+      "status": "incomplete"
+    }
+  ]
+}

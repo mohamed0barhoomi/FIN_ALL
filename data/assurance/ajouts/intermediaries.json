@@ -1,0 +1,111 @@
+{
+  "meta": {
+    "entity": "intermediary",
+    "generated_on": "2026-12-05",
+    "count": 3
+  },
+  "records": [
+    {
+      "id": "brk-irys-courtage",
+      "company_id": null,
+      "name": "IRYS Courtage en Assurances",
+      "name_normalized": "irys courtage en assurances",
+      "address": "34, Rue Ali Darghouth, 1000 Tunis",
+      "postal_code": "1000",
+      "locality_published": "Tunis",
+      "governorate": "Tunis",
+      "governorate_source": "official_contact_page",
+      "phones": [
+        "+216 71.355.137",
+        "+216 28.475.240"
+      ],
+      "fax": [],
+      "email": "contact@iryscourtage.com.tn",
+      "sources": [
+        {
+          "url": "https://www.iryscourtage.com.tn/contact",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "Nos Coordonnées 34, Rue Ali Darghouth 1000-Tunis +216 71.355.137 contact@iryscourtage.com.tn"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Cabinet de courtage en assurances",
+      "linked_company_ids": [],
+      "missing_fields": [],
+      "status": "verified"
+    },
+    {
+      "id": "brk-ars-tunisie",
+      "company_id": null,
+      "name": "ARS (Assurance Réassurance Solutions)",
+      "name_normalized": "ars assurance reassurance solutions",
+      "address": null,
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": null,
+      "governorate_source": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "sources": [
+        {
+          "url": "https://www.arstunisie.com/a-propos/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "ARS : Assurance Réassurance Solutions Dommages aux biens, Cyber-risques, Assurance Groupe Maladie"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Courtier en assurance et réassurance",
+      "linked_company_ids": [],
+      "missing_fields": [
+        "address",
+        "governorate",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete"
+    },
+    {
+      "id": "brk-iris-tunisie",
+      "company_id": null,
+      "name": "IRIS (Impact Risks & Insurance Solutions)",
+      "name_normalized": "iris impact risks insurance solutions",
+      "address": null,
+      "postal_code": null,
+      "locality_published": null,
+      "governorate": null,
+      "governorate_source": null,
+      "phones": [],
+      "fax": [],
+      "email": null,
+      "sources": [
+        {
+          "url": "https://www.impactrisks.com/contact/",
+          "type": "official_company_site",
+          "consulted_on": "2026-12-05",
+          "evidence": "IRIS Tunisia (formerly Marsh Tunisia): insurance and reinsurance brokerage"
+        }
+      ],
+      "conflicts": [],
+      "notes": [],
+      "intermediary_type": "courtier",
+      "intermediary_type_published": "Insurance and reinsurance brokerage",
+      "linked_company_ids": [
+        "co-tunis-re"
+      ],
+      "missing_fields": [
+        "address",
+        "governorate",
+        "phones",
+        "email"
+      ],
+      "status": "incomplete"
+    }
+  ]
+}
